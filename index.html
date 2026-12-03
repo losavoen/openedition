@@ -505,6 +505,25 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .hcopy{z-index:4!important}
 /* Room for descenders on the big headings */
 .site h2.big{padding-bottom:.1em}
+/* Wardrobe, event by event */
+.wearlist{display:flex;flex-direction:column}
+.wear{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;padding:32px 0 40px;border-top:1px solid rgba(28,28,26,.28)}
+.wear-t{grid-column:1/6;display:flex;flex-direction:column;gap:8px}
+.wear-when{display:flex;align-items:center;gap:8px;text-transform:uppercase;margin:0}
+.wear-dot{width:10px;height:10px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(28,28,26,.25)}
+.wear-name{font-size:clamp(28px,2.6vw,40px);line-height:1.02;letter-spacing:-.03em;font-weight:550;margin:8px 0 0}
+.wear-lvl{margin:0;text-transform:uppercase;color:#55524F}
+.wear-vibe{font-size:16px;line-height:1.45;margin:16px 0 0;max-width:480px}
+.wear-dl{display:grid;grid-template-columns:64px 1fr;gap:8px 16px;margin:16px 0 0;font-size:14px;line-height:1.4;max-width:480px}
+.wear-dl dt{text-transform:uppercase;padding-top:2px}.wear-dl dd{margin:0}
+.wear-ph{grid-column:6/13;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-self:start}
+.wear-ph[data-n="1"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wear-ph[data-n="2"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wear-ph[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wear-ph figure{margin:0;aspect-ratio:3/4;overflow:hidden}
+.wear-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.wear-ph figure:hover img{transform:scale(1.04)}
+@media (max-width:760px){.wear{display:flex;flex-direction:column;gap:20px;padding:24px 0 32px}.wear-ph,.wear-ph[data-n]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wear-ph[data-n="3"] figure:first-child{grid-column:1/-1;aspect-ratio:4/3}}
 </style>
 <script src="rsvp.js" defer></script>
 <script src="guests.js" defer></script>
@@ -629,7 +648,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 </svg>
 
 </figure>
-<div><p class="mono lbl ip" style="margin:0 0 12px">The weekend on a map</p><ol><li data-i="0"><span>01</span><b>MIA or FLL</b><small>Fri · whenever you land · Share an Uber</small></li><li data-i="1"><span>02</span><b>Downtown</b><small>Fri · 22:30 · Welcome dinner at Mangrove, after the 19:00 mixer in Wynwood</small></li><li data-i="2"><span>03</span><b>Wynwood</b><small>Sat · 10:00 · Libertino Cafe, and tacos at 20:00</small></li><li data-i="3"><span>04</span><b>Design District</b><small>Sat · 11:30 · Galleries and ICA Miami</small></li><li data-i="4"><span>05</span><b>Venetian Marina</b><small>Sat · 13:45 · Free water taxi across the bay</small></li><li data-i="5"><span>06</span><b>Art Basel</b><small>Sat · 14:15 · Miami Beach Convention Center</small></li><li data-i="6"><span>07</span><b>Little River</b><small>Sun · 12:15 · Magic City Flea Market at Ironside</small></li><li data-i="7"><span>08</span><b>Wynwood Walls</b><small>Sun · 13:45 · After the flea market</small></li><li data-i="8"><span>09</span><b>Miami River</b><small>Sun · 15:30 · Casa Neos, the day party</small></li></ol></div>
+<div><p class="mono lbl ip" style="margin:0 0 12px">The weekend on a map</p><ol><li data-i="0"><span>01</span><b>MIA or FLL</b><small>Fri · whenever you land · Share an Uber</small></li><li data-i="1"><span>02</span><b>Downtown</b><small>Fri · 22:30 · Welcome dinner at Mangrove, after the 19:00 mixer in Wynwood</small></li><li data-i="2"><span>03</span><b>Wynwood</b><small>Sat · 10:00 · Libertino Cafe, and Soulection that night</small></li><li data-i="3"><span>04</span><b>Design District</b><small>Sat · 11:30 · Galleries and ICA Miami</small></li><li data-i="4"><span>05</span><b>Venetian Marina</b><small>Sat · 13:45 · Free water taxi across the bay</small></li><li data-i="5"><span>06</span><b>Art Basel</b><small>Sat · 14:15 · Miami Beach Convention Center</small></li><li data-i="6"><span>07</span><b>Little River</b><small>Sun · 12:15 · Magic City Flea Market at Ironside</small></li><li data-i="7"><span>08</span><b>Wynwood Walls</b><small>Sun · 13:45 · After the flea market</small></li><li data-i="8"><span>09</span><b>Miami River</b><small>Sun · 15:30 · Casa Neos, the day party</small></li></ol></div>
 </div>
 <div class="arr sv" id="arrivals-board">
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 8px"><p class="mono lbl ip">Who lands when</p><p class="mono cap">This fills in as people RSVP.</p></div>
@@ -678,7 +697,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <p class="mono cap" style="display: flex; justify-content: space-between; text-transform: uppercase"><span class="ir">Day 02</span><span>Sat · Dec 5</span></p>
 <h3 class="big">Saturday</h3>
 <p class="mono cap shot">Frame 03 · The galleries</p>
-<p style="max-width: 400px; font-size: 16px; line-height: 1.4">Breakfast, the galleries and the fair, the beach at sunset, then tacos and a night out.</p>
+<p style="max-width: 400px; font-size: 16px; line-height: 1.4">Breakfast, the galleries and the fair, the beach at sunset, then a low-key dinner and Soulection.</p>
 <div class="sc" style="flex: 1; min-height: 320px; overflow: hidden"><img class="im" src="assets/ce9c479ce68a77630ab0c0e8cee3ed96.jpg" alt="Standing in front of a striped painting in a white gallery"></div>
 </div>
 <div class="page" style="background: #FFFFFF">
@@ -691,9 +710,8 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <div class="ros"><span class="mono cap">14:15</span><div><p style="font-weight: 550">Art Basel Miami Beach</p><p class="cap">Miami Beach Convention Center. The $92 day ticket is all we need, and there’s food inside if you get hungry. <a class="lk" href="https://www.artbasel.com/miami-beach" target="_blank" rel="noopener">Tickets ↗</a></p></div></div>
 <div class="ros"><span class="mono cap">16:30</span><div><p style="font-weight: 550">The beach</p><p class="cap">The fair is a ten-minute walk from the sand. Bring a swimsuit or just sit and watch the sunset, around 5:30.</p></div></div>
 <div class="ros"><span class="mono cap">18:30</span><div><p style="font-weight: 550">Home to get ready</p><p class="cap">Water taxi back, or a shared ride.</p></div></div>
-<div class="ros"><span class="mono cap">20:00</span><div><p style="font-weight: 550">Dinner at The Taco Stand</p><p class="cap">Wynwood, 313 NW 25th St, around the corner from Everyday People. Fish tacos and carne asada fries. Cheap and quick before the party. <a class="lk" href="https://letstaco.com" target="_blank" rel="noopener">Menu ↗</a> <a class="lk" href="https://www.google.com/maps/search/?api=1&query=The%20Taco%20Stand%2C%20313%20NW%2025th%20St%2C%20Miami%2C%20FL" target="_blank" rel="noopener">Map ↗</a></p></div></div>
-<div class="ros"><span class="mono cap">22:00</span><div><p style="font-weight: 550">Everyday People</p><p class="cap">The Art Week party, Saturday, December 5 at Wynwood Marketplace. Last year tickets were about $35. <a class="lk" href="https://dice.fm/partner/tickets/event/q2wkl9-everyday-people-miami-5th-dec-wynwood-marketplace-miami-tickets" target="_blank" rel="noopener">Tickets on DICE ↗</a></p></div></div>
-<div class="ros"><span class="mono cap">Late</span><div><p style="font-weight: 550">Or Soulection, if we get off the waitlist</p><p class="cap">We’re on the waitlist. If we get in, we’ll go to Soulection instead of Everyday People. I’ll confirm in the group chat.</p></div></div>
+<div class="ros"><span class="mono cap">20:00</span><div><p style="font-weight: 550">Dinner, place to be decided</p><p class="cap">Something low-key before the night. I’ll share the spot in the group chat.</p></div></div>
+<div class="ros"><span class="mono cap">Late</span><div><p style="font-weight: 550">Soulection</p><p class="cap">We all have tickets. Details and timing in the group chat.</p></div></div>
 </div>
 </div>
 </article>
@@ -797,32 +815,84 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <div class="two" style="align-items: start; row-gap: 24px; margin-bottom: 48px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <h2 class="big trk">Wardrobe</h2>
-<p class="lead sv" style="max-width: 520px">A few ideas for the trip: <span class="is">green</span>, <span class="ir">red</span>, animal print, satin and gold. Wear whatever you feel good in.</p>
+<p class="lead sv" style="max-width: 560px">Easy for the walking days, done up for the nights, and the most effort for Casa Neos on Sunday. The palette is <span class="is">green</span>, <span class="ir">red</span>, animal print, satin and gold. Wear whatever you feel good in.</p>
 </div>
 <div class="mono cap sv" style="justify-self: end; display: grid; grid-template-columns: auto auto; column-gap: 28px; row-gap: 4px; text-transform: uppercase">
-<span>Trip</span><span>Miami Art Week</span><span>Weather</span><span>Highs around 77°F / 25°C</span><span>Nights</span><span>Around 64°F / 18°C</span><span>Pack</span><span>A layer for the evenings, swimwear</span>
+<span>Trip</span><span>Miami Art Week</span><span>Weather</span><span>Highs around 77°F / 25°C</span><span>Nights</span><span>Around 64°F / 18°C</span><span>Pack</span><span>A layer for the evenings, swimwear</span><span>Shoes</span><span>Sneakers, flat sandals, one low heel</span>
 </div>
 </div>
-<div class="board">
-<figure class="sc" style="grid-column: 1 / span 4; aspect-ratio: 3/4"><img src="assets/ea779c2ca30ecbc6d23bf9da96b75bd7.jpg" alt="Oversized blue shirt with a white ruffle skirt" style="object-position: 50% 30%"></figure>
-<figure class="sc" style="grid-column: 5 / span 3; aspect-ratio: 3/4; margin-top: 64px"><img src="assets/b623c243cec2470ab93878bfe7d2a8d6.jpg" alt="Red and black polka-dot dress"></figure>
-<figure class="sc" style="grid-column: 8 / span 2; aspect-ratio: 3/5"><img src="assets/655077faec7526d79f067b045fa33331.jpg" alt="Chartreuse ruffle mini dress" style="object-position: 50% 30%"></figure>
-<figure class="sc" style="grid-column: 10 / span 3; aspect-ratio: 4/5; margin-top: 120px"><img src="assets/510c825130cd998c859381d9f157f10e.jpg" alt="Black top and floral wrap skirt at sunset"></figure>
-<figure class="sc" style="grid-column: 2 / span 3; aspect-ratio: 3/4"><img src="assets/f5c5a091e9af32afc7746a8036899c27.jpg" alt="Zebra-print halter with a green sequin skirt" style="object-position: 50% 30%"></figure>
-<figure class="sc" style="grid-column: 5 / span 3; aspect-ratio: 1"><img src="assets/88f0eb29b662472738110e66db71790d.jpg" alt="Four pairs of statement heels"></figure>
-<figure class="sc" style="grid-column: 8 / span 3; aspect-ratio: 3/4; margin-top: 40px"><img src="assets/4526c458362b2ddf060bc5dc0df3cc9c.jpg" alt="Cheetah-print halter maxi dress" style="object-position: 50% 30%"></figure>
-<figure class="sc" style="grid-column: 11 / span 2; aspect-ratio: 3/5"><img src="assets/830d005a80498e5ed3c28d50b719a619.jpg" alt="Flat lay: blue top, zebra skirt, red heels"></figure>
-<figure class="sc" style="grid-column: 1 / span 3; aspect-ratio: 3/4; margin-top: -40px"><img src="assets/4162d8da2fed462358edbdeed8c6e5f1.jpg" alt="Orange ruffle top with a leopard skirt" style="object-position: 50% 30%"></figure>
-<figure class="sc" style="grid-column: 4 / span 4; aspect-ratio: 4/3"><img src="assets/b4aac791aef9cee6353068dc6be5861f.jpg" alt="Yellow scarf with wide-leg jeans" style="object-position: 40% 40%"></figure>
-<figure class="sc" style="grid-column: 8 / span 3; aspect-ratio: 4/5; margin-top: 40px"><img src="assets/7f4ac3b6abcd570b56f20d804e7046e3.jpg" alt="Black halter top with long denim shorts and flip flops" style="object-position: 50% 40%"></figure>
-<figure class="sc" style="grid-column: 11 / span 2; aspect-ratio: 3/5"><img src="assets/ce9c479ce68a77630ab0c0e8cee3ed96.jpg" alt="Feather top and white trousers in a gallery" style="object-position: 45% 50%"></figure>
-<figure class="sc" style="grid-column: 1 / span 3; aspect-ratio: 3/5"><img src="assets/129874ecaee1daab39ba1658abed4daa.jpg" alt="Olive draped top with wide-leg jeans" style="object-position: 50% 30%"></figure>
-<figure class="sc" style="grid-column: 4 / span 3; aspect-ratio: 3/4; margin-top: 64px"><img src="assets/d6d17608513a701b079d98bc3ec87c83.jpg" alt="Silver knit cape top with black capri leggings" style="object-position: 50% 35%"></figure>
-<figure class="sc" style="grid-column: 7 / span 3; aspect-ratio: 4/5"><img src="assets/982880e2200e74c486dbc6610cd84e2f.jpg" alt="Striped bandeau with a chartreuse skirt and purple heels" style="object-position: 50% 40%"></figure>
-<figure class="sc" style="grid-column: 10 / span 3; aspect-ratio: 3/5; margin-top: 40px"><img src="assets/04489c978cf8f115fbac43843951a9a7.jpg" alt="Teal satin corset top with a brown fringe skirt" style="object-position: 50% 30%"></figure>
-<figure class="sc" style="grid-column: 2 / span 3; aspect-ratio: 3/5"><img src="assets/7bee7a48a0d9848817b4b22d4c5151e4.jpg" alt="Oversized white shirt dress, printed cap and yellow heels" style="object-position: 50% 45%"></figure>
-<figure class="sc" style="grid-column: 5 / span 4; aspect-ratio: 3/4; margin-top: 56px"><img src="assets/ad825815a1adc46bdf5b2dbdbb544e6d.jpg" alt="Blue linen shirt and trousers over a striped bikini, with a striped tote" style="object-position: 50% 40%"></figure>
-<figure class="sc" style="grid-column: 9 / span 4; aspect-ratio: 3/4"><img src="assets/534f7c8849ccf34dee84dda23f9163d5.jpg" alt="Striped knit top, coral necklace and olive linen trousers at night" style="object-position: 50% 40%"></figure>
+<div class="wearlist">
+<p class="mono lbl ip" style="margin: 0 0 8px">Event by event</p>
+<article class="wear sv">
+<div class="wear-t">
+<p class="mono cap wear-when"><span class="wear-dot" style="background: var(--mist)"></span>Fri · Dec 4</p>
+<h3 class="wear-name">Flying in</h3>
+<p class="mono cap wear-lvl">Easy</p>
+<p class="wear-vibe">Comfortable enough for the flight and the Uber, put together enough to drop your bags and keep going. Soft layers and relaxed denim.</p>
+<dl class="wear-dl"><dt class="mono cap">Think</dt><dd>A draped or knit top, wide-leg jeans or linen trousers, a big tote</dd><dt class="mono cap">Shoes</dt><dd>Flats or sneakers. Keep your mixer shoes in your carry-on.</dd></dl>
+</div>
+<div class="wear-ph" data-n="1"><figure class="sc"><img src="assets/129874ecaee1daab39ba1658abed4daa.jpg" alt="Olive draped top with wide-leg jeans" loading="lazy" style="object-position: 50% 30%"></figure></div>
+</article>
+<article class="wear sv">
+<div class="wear-t">
+<p class="mono cap wear-when"><span class="wear-dot" style="background: var(--mist)"></span>Fri · 19:00</p>
+<h3 class="wear-name">The mixer, then Mangrove</h3>
+<p class="mono cap wear-lvl">Dressed up</p>
+<p class="wear-vibe">An industry mixer in Wynwood, then dinner and a DJ downtown. One outfit for both: polished, a little playful, and easy to stand around in for a few hours. Satin, print and texture over anything too formal.</p>
+<dl class="wear-dl"><dt class="mono cap">Think</dt><dd>A satin shirt or a printed dress, a fringe or knit piece, gold jewellery</dd><dt class="mono cap">Shoes</dt><dd>Low heels or dressy flat sandals. It’s a long night on your feet.</dd></dl>
+</div>
+<div class="wear-ph" data-n="3"><figure class="sc"><img src="assets/b623c243cec2470ab93878bfe7d2a8d6.jpg" alt="Red and white polka-dot dress with flat sandals" loading="lazy" style="object-position: 50% 40%"></figure><figure class="sc"><img src="assets/04489c978cf8f115fbac43843951a9a7.jpg" alt="Teal satin shirt with a brown fringe skirt" loading="lazy" style="object-position: 50% 30%"></figure><figure class="sc"><img src="assets/d6d17608513a701b079d98bc3ec87c83.jpg" alt="Silver knit cape top with black capri leggings" loading="lazy" style="object-position: 50% 35%"></figure></div>
+</article>
+<article class="wear sv">
+<div class="wear-t">
+<p class="mono cap wear-when"><span class="wear-dot" style="background: var(--peri)"></span>Sat · Dec 5, day</p>
+<h3 class="wear-name">Galleries, the fair and the beach</h3>
+<p class="mono cap wear-lvl">Easy, with an edge</p>
+<p class="wear-vibe">The longest day on foot: breakfast, Wynwood and the Design District, the water taxi, Art Basel and sunset on the sand. Dress like you’re going to a gallery, in clean lines, one statement piece and a bag that holds everything.</p>
+<dl class="wear-dl"><dt class="mono cap">Think</dt><dd>An oversized shirt or a statement top, trousers, shorts or a skirt you can walk in, sunglasses, a swimsuit underneath</dd><dt class="mono cap">Shoes</dt><dd>Sneakers or flat sandals only. This is the most walking of the trip.</dd></dl>
+</div>
+<div class="wear-ph" data-n="4"><figure class="sc"><img src="assets/ce9c479ce68a77630ab0c0e8cee3ed96.jpg" alt="Feather top and white trousers in a gallery" loading="lazy" style="object-position: 45% 50%"></figure><figure class="sc"><img src="assets/ea779c2ca30ecbc6d23bf9da96b75bd7.jpg" alt="Oversized blue shirt, white ruffle skirt and sneakers" loading="lazy" style="object-position: 50% 30%"></figure><figure class="sc"><img src="assets/7f4ac3b6abcd570b56f20d804e7046e3.jpg" alt="Black halter top with long denim shorts and flip flops" loading="lazy" style="object-position: 50% 40%"></figure><figure class="sc"><img src="assets/7bee7a48a0d9848817b4b22d4c5151e4.jpg" alt="Oversized white shirt dress with a printed cap" loading="lazy" style="object-position: 50% 45%"></figure></div>
+</article>
+<article class="wear sv">
+<div class="wear-t">
+<p class="mono cap wear-when"><span class="wear-dot" style="background: var(--peri)"></span>Sat · Dec 5, night</p>
+<h3 class="wear-name">Dinner, then Soulection</h3>
+<p class="mono cap wear-lvl">Going out</p>
+<p class="wear-vibe">Dinner is still to be decided and will be low-key, so dress for the night: Soulection is about the music and dancing. Bold print, colour and a bit of shine, in pieces you can move in.</p>
+<dl class="wear-dl"><dt class="mono cap">Think</dt><dd>Animal print, a sequin or ruffle skirt, a bandeau or halter, wide-leg jeans if you’d rather</dd><dt class="mono cap">Shoes</dt><dd>Something you can dance in for hours. Low heels, flat sandals or clean sneakers.</dd></dl>
+</div>
+<div class="wear-ph" data-n="4"><figure class="sc"><img src="assets/f5c5a091e9af32afc7746a8036899c27.jpg" alt="Zebra-print halter with a green sequin skirt" loading="lazy" style="object-position: 50% 30%"></figure><figure class="sc"><img src="assets/4162d8da2fed462358edbdeed8c6e5f1.jpg" alt="Orange ruffle top with a leopard skirt" loading="lazy" style="object-position: 50% 30%"></figure><figure class="sc"><img src="assets/982880e2200e74c486dbc6610cd84e2f.jpg" alt="Striped bandeau with a chartreuse skirt and purple heels" loading="lazy" style="object-position: 50% 40%"></figure><figure class="sc"><img src="assets/b4aac791aef9cee6353068dc6be5861f.jpg" alt="Yellow scarf worn as a top with wide-leg jeans" loading="lazy" style="object-position: 40% 40%"></figure></div>
+</article>
+<article class="wear sv">
+<div class="wear-t">
+<p class="mono cap wear-when"><span class="wear-dot" style="background: var(--sage)"></span>Sun · Dec 6, morning</p>
+<h3 class="wear-name">Church, matcha and the flea market</h3>
+<p class="mono cap wear-lvl">Easy</p>
+<p class="wear-vibe">Church at 10, then matcha, the flea market and Wynwood Walls before we head home to change. Covered and comfortable, with room to layer.</p>
+<dl class="wear-dl"><dt class="mono cap">Think</dt><dd>A soft top or one-shoulder knit, a midi skirt or relaxed trousers</dd><dt class="mono cap">Shoes</dt><dd>Flats or kitten heels.</dd></dl>
+</div>
+<div class="wear-ph" data-n="1"><figure class="sc"><img src="assets/830d005a80498e5ed3c28d50b719a619.jpg" alt="Flat lay: pale blue top, zebra midi skirt, red slingbacks" loading="lazy" style="object-position: 50% 50%"></figure></div>
+</article>
+<article class="wear sv">
+<div class="wear-t">
+<p class="mono cap wear-when"><span class="wear-dot" style="background: var(--sage)"></span>Sun · 15:30</p>
+<h3 class="wear-name">Casa Neos</h3>
+<p class="mono cap wear-lvl">The dressiest</p>
+<p class="wear-vibe">Our big night. A beach club on the Miami River: sand, umbrellas, Afrobeats and the skyline at sunset. Go full beach-club glam. Flowing prints, a slip or halter maxi, a short ruffle dress, swimwear under a sheer layer. Bring a layer for after dark.</p>
+<dl class="wear-dl"><dt class="mono cap">Think</dt><dd>Animal print or floral maxis, a ruffle mini, a wrap skirt with a fitted top, gold jewellery, a small bag</dd><dt class="mono cap">Shoes</dt><dd>Mules, kitten heels or dressy flat sandals. Stilettos sink in the sand.</dd></dl>
+</div>
+<div class="wear-ph" data-n="4"><figure class="sc"><img src="assets/4526c458362b2ddf060bc5dc0df3cc9c.jpg" alt="Cheetah-print halter maxi dress" loading="lazy" style="object-position: 50% 30%"></figure><figure class="sc"><img src="assets/655077faec7526d79f067b045fa33331.jpg" alt="Chartreuse ruffle mini dress" loading="lazy" style="object-position: 50% 30%"></figure><figure class="sc"><img src="assets/510c825130cd998c859381d9f157f10e.jpg" alt="Black top and floral wrap skirt at sunset" loading="lazy" style="object-position: 50% 40%"></figure><figure class="sc"><img src="assets/88f0eb29b662472738110e66db71790d.jpg" alt="Four pairs of mules and kitten heels" loading="lazy" style="object-position: 50% 50%"></figure></div>
+</article>
+<article class="wear sv">
+<div class="wear-t">
+<p class="mono cap wear-when"><span class="wear-dot" style="background: var(--blush)"></span>Mon · Dec 7</p>
+<h3 class="wear-name">Last day and the flight home</h3>
+<p class="mono cap wear-lvl">Easy</p>
+<p class="wear-vibe">We check out at 11 and carry our bags all day, so wear something that works for a café, Nikki Beach and the plane. Linen over a swimsuit is the easy answer.</p>
+<dl class="wear-dl"><dt class="mono cap">Think</dt><dd>A linen shirt and trousers, a striped knit, a swimsuit underneath, a big tote</dd><dt class="mono cap">Shoes</dt><dd>Flat sandals, then whatever you fly in.</dd></dl>
+</div>
+<div class="wear-ph" data-n="2"><figure class="sc"><img src="assets/ad825815a1adc46bdf5b2dbdbb544e6d.jpg" alt="Blue linen shirt and trousers over a striped bikini, with a striped tote" loading="lazy" style="object-position: 50% 40%"></figure><figure class="sc"><img src="assets/534f7c8849ccf34dee84dda23f9163d5.jpg" alt="Striped knit top, coral necklace and olive linen trousers" loading="lazy" style="object-position: 50% 40%"></figure></div>
+</article>
 </div>
 <div style="margin-top: 72px; border-top: 1px solid #1C1C1A; padding-top: 14px">
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap"><p class="mono lbl ip">Fits of the weekend</p><button type="button" class="pill" id="fit-open">Add today’s fit</button></div>
@@ -926,11 +996,11 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <p class="lbl costhead"><span>Per person</span><span>USD unless noted</span></p>
 <div class="cost sv"><span>The house, Fri–Mon</span><span class="mono cap">$175 CAD (about $125 USD), half covered</span><span class="mono cap is">Core</span></div>
 <div class="cost sv"><span>Art Basel day ticket</span><span class="mono cap">$92</span><span class="mono cap is">Core</span></div>
-<div class="cost sv"><span>Everyday People</span><span class="mono cap">About $35</span><span class="mono cap is">Core</span></div>
+<div class="cost sv"><span>Soulection</span><span class="mono cap">Already bought</span><span class="mono cap is">Paid</span></div>
 <div class="cost sv"><span>Wynwood Walls</span><span class="mono cap">About $12–15</span><span class="mono cap is">Core</span></div>
 <div class="cost sv"><span>Casa Neos</span><span class="mono cap">$100–150</span><span class="mono cap ip">Estimate</span></div>
 <div class="cost sv"><span>Friday: welcome dinner at Mangrove</span><span class="mono cap">About $30–50</span><span class="mono cap ip">Estimate</span></div>
-<div class="cost sv"><span>Saturday: dinner at The Taco Stand</span><span class="mono cap">About $15–25</span><span class="mono cap ip">Estimate</span></div>
+<div class="cost sv"><span>Saturday: dinner, place to be decided</span><span class="mono cap">About $20–40</span><span class="mono cap ip">Estimate</span></div>
 <div class="cost sv"><span>Getting around: shared rides</span><span class="mono cap">Split by group. The water taxi is free.</span><span class="mono cap ip">To plan</span></div>
 <div class="cost sv" style="color: #55524F"><span>Superblue</span><span class="mono cap">$42</span><span class="mono cap">Optional</span></div>
 <div class="cost sv" style="color: #55524F"><span>Nikki Beach on Monday, table</span><span class="mono cap">From $50 minimum spend</span><span class="mono cap">If you join</span></div>
@@ -938,8 +1008,8 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 </div>
 <div class="costsum">
 <div style="display: flex; flex-direction: column; gap: 8px">
-<p class="tot" style="line-height: 0.82; font-weight: 550; letter-spacing: -0.045em">$284–367</p>
-<p class="mono cap" style="text-transform: uppercase"><span class="is">Core $139–142</span> · <span class="ip">dinners $145–225</span></p>
+<p class="tot" style="line-height: 0.82; font-weight: 550; letter-spacing: -0.045em">$254–347</p>
+<p class="mono cap" style="text-transform: uppercase"><span class="is">Core $104–107</span> · <span class="ip">dinners $150–240</span></p>
 </div>
 <p class="cap" style="max-width: 280px; font-size: 13px">A rough total per person in USD, not including the house ($175 CAD, or about $125 USD, after I cover half). Rides and lunches are extra. If it’s more than you want to spend, tell me in the RSVP and we’ll adjust.</p>
 </div>
