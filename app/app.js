@@ -145,7 +145,7 @@
         '<div class="bx-hero" style="--dc:' + hero.color + '"><img src="/assets/drinks/' + hero.id + '.png" alt=""><div><p class="bx-no">No. ' + hero.no + ' · The house pour</p><p class="bx-hn">' + esc(hero.name) + '</p><p class="bx-w">' + esc(hero.what) + '</p><p class="small">' + esc(hero.note) + '</p></div></div>' +
         '<div class="bx-grid">' + rest.map(function (d) {
           return '<div class="bx-c" style="--dc:' + d.color + '"><img src="/assets/drinks/' + d.id + '.png" alt="" loading="lazy"><p class="bx-no">No. ' + d.no + (d.zero ? ' · No alcohol' : '') + '</p><p class="bx-n">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p></div>';
-        }).join('') + '</div><p class="small" style="text-align:center">Drink water between rounds. Nobody drives.</p></div>');
+        }).join('') + '</div><a class="btn sec" href="/screen?only=bar" style="background:#F2F0EC">Show on a big screen</a><p class="small" style="text-align:center">Drink water between rounds. Nobody drives.</p></div>');
       $('#sheet').classList.add('dark');
     };
     if (DRINKS) return go2();

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Open Edition · Screen</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#151514">
+<style>
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-550.woff2') format('woff2');font-weight:550;font-display:swap}
+/* A display for the iPad and the projector: one idea per slide, readable from across the room. */
+:root{--bg:#151514;--fg:#F2F0EC;--mute:rgba(242,240,236,.58);--line:rgba(242,240,236,.18);--dc:#F2A65A;--u:min(1vw,1.78vh)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;cursor:none}
+p,h1,h2{margin:0}
+.slide{position:fixed;inset:0;padding:calc(5*var(--u)) calc(6*var(--u));display:flex;flex-direction:column;opacity:0;transition:opacity .9s ease;pointer-events:none}
+.slide.on{opacity:1;pointer-events:auto}
+.meta{display:flex;justify-content:space-between;font-size:calc(1.5*var(--u));letter-spacing:.04em;color:var(--mute)}
+.meta b{font-weight:400;color:var(--fg)}
+/* welcome */
+.welcome{justify-content:space-between}
+.welcome h1{font-size:calc(17*var(--u));line-height:.86;letter-spacing:-.05em;font-weight:550}
+.welcome .sub{font-size:calc(3*var(--u));color:var(--mute);margin-top:calc(3*var(--u))}
+.dots{display:flex;gap:calc(1*var(--u))}
+.dots i{width:calc(2.4*var(--u));height:calc(2.4*var(--u));border-radius:50%}
+/* today */
+.today{gap:calc(2.4*var(--u))}
+.rows{min-height:0}
+.today h2{font-size:calc(7*var(--u));line-height:.9;letter-spacing:-.045em;font-weight:550;display:flex;align-items:center;gap:calc(2.5*var(--u))}
+.today h2 i{width:calc(5*var(--u));height:calc(5*var(--u));border-radius:50%;flex:none}
+.rows{display:flex;flex-direction:column;flex:1;justify-content:flex-start;overflow:hidden}
+.row{display:grid;grid-template-columns:calc(16*var(--u)) 1fr;gap:calc(3*var(--u));padding:0;border-top:1px solid var(--line);font-size:calc(2.3*var(--u));align-items:center;flex:1 1 0;min-height:0;max-height:calc(9*var(--u))}
+.row:last-child{border-bottom:1px solid var(--line)}
+.row span{color:var(--mute);font-variant-numeric:tabular-nums;font-size:calc(2*var(--u))}
+.row.now{color:var(--dc)}
+.row.now span{color:var(--dc)}
+/* bar title */
+.bartitle{justify-content:center;gap:calc(3*var(--u))}
+.bartitle h2{font-size:calc(22*var(--u));line-height:.84;letter-spacing:-.055em;font-weight:550}
+.bartitle p{font-size:calc(3*var(--u));color:var(--mute);max-width:calc(70*var(--u))}
+/* one drink */
+.drink{display:grid;grid-template-columns:42% 1fr;gap:calc(5*var(--u));align-items:center;padding-top:calc(4*var(--u));padding-bottom:calc(4*var(--u))}
+.drink .glass{height:100%;display:flex;align-items:flex-end;justify-content:center;position:relative}
+.drink .glass::after{content:"";position:absolute;bottom:0;left:15%;right:15%;height:calc(3*var(--u));border-radius:50%;background:radial-gradient(closest-side,var(--dc),transparent);opacity:.35;filter:blur(8px)}
+.drink img{max-height:100%;max-width:100%;object-fit:contain;position:relative;z-index:1;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5));transform:translateY(4%) scale(.96);transition:transform 6s ease-out}
+.drink.on img{transform:none}
+.drink .t{display:flex;flex-direction:column;gap:calc(2.2*var(--u))}
+.no{font-size:calc(1.8*var(--u));letter-spacing:.06em;color:var(--mute);display:flex;align-items:center;gap:calc(1*var(--u))}
+.no::before{content:"";width:calc(1.4*var(--u));height:calc(1.4*var(--u));border-radius:50%;background:var(--dc)}
+.name{font-size:calc(11*var(--u));line-height:.88;letter-spacing:-.05em;font-weight:550;color:var(--dc)}
+.what{font-size:calc(3.4*var(--u));line-height:1.25;max-width:calc(56*var(--u))}
+.note{font-size:calc(2.4*var(--u));color:var(--mute)}
+/* menu grid */
+.menu{gap:calc(2*var(--u))}
+.menu h2{font-size:calc(5*var(--u));letter-spacing:-.04em;font-weight:550}
+.mgrid{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:calc(1.6*var(--u)) calc(2*var(--u));min-height:0}
+.mc{display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line);padding-top:calc(1*var(--u))}
+.mc .im{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+.mc img{max-height:100%;max-width:80%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
+.mc b{font-weight:550;font-size:calc(2.2*var(--u));margin-top:calc(1*var(--u))}
+.mc span{font-size:calc(1.35*var(--u));color:var(--mute);line-height:1.35}
+/* portrait iPad: stack the drink */
+@media (orientation:portrait){
+  :root{--u:min(1.35vw,1vh)}
+  .drink{grid-template-columns:1fr;grid-template-rows:55% auto;gap:calc(3*var(--u))}
+  .mgrid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}
+}
+/* controls: show on tap, then hide */
+.ctl{position:fixed;left:50%;bottom:calc(2*var(--u) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(242,240,236,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .3s;z-index:5;cursor:auto}
+.ctl.on{opacity:1}
+.ctl button{border:0;border-radius:999px;background:transparent;color:var(--fg);font:550 15px 'Aspekta',sans-serif;padding:12px 18px;cursor:pointer}
+.ctl button:hover{background:rgba(242,240,236,.14)}
+.prog{position:fixed;left:0;bottom:0;height:3px;background:var(--dc);width:0;z-index:4;opacity:.8}
+@media (prefers-reduced-motion:reduce){.slide,.drink img{transition:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="prog" id="prog"></div>
+<div class="ctl" id="ctl"><button id="b-prev" aria-label="Previous">←</button><button id="b-play">Pause</button><button id="b-next" aria-label="Next">→</button><button id="b-full">Full screen</button></div>
+<script>
+(function(){
+  'use strict';
+  var Q=new URLSearchParams(location.search), ONLY=Q.get('only'); // ?only=bar loops just the drinks
+  var DAYS={'2026-12-04':0,'2026-12-05':1,'2026-12-06':2,'2026-12-07':3};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function miami(){var o={};new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).forEach(function(p){o[p.type]=p.value;});return{date:o.year+'-'+o.month+'-'+o.day,min:(parseInt(o.hour,10)%24)*60+parseInt(o.minute,10)};}
+  function toMin(t){var m=String(t).match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null;}
+  function clock(t){var m=toMin(t);if(m==null)return t;var h=Math.floor(m/60),mm=m%60,ap=h>=12?'pm':'am';h=h%12||12;return h+(mm?':'+String(mm).padStart(2,'0'):'')+ap;}
+  var slides=[], i=0, playing=true, timer=null, started=0;
+  function build(days,drinks){
+    var n=miami(), di=DAYS[n.date]; var d=days[di==null?(n.date>'2026-12-07'?3:0):di];
+    var meta=function(r){return '<div class="meta"><span><b>Open Edition</b> · Miami Art Week</span><span>'+(r||'December 4–7, 2026')+'</span></div>';};
+    if(ONLY!=='bar'){
+      slides.push({ms:9000,col:'#D8E2DC',html:'<section class="slide welcome">'+meta('Welcome')+'<div><h1>Open<br>Edition</h1><p class="sub">Welcome to the house. Miami Art Week, December 4–7.</p></div><div class="dots">'+days.map(function(x){return '<i style="background:'+x.color+'"></i>';}).join('')+'</div></section>'});
+      if(d){var cur=null;if(di!=null)d.rows.forEach(function(r,k){var m=toMin(r.time);if(m!=null&&m<=n.min)cur=k;});
+        slides.push({ms:12000,col:d.color,html:'<section class="slide today" style="--dc:'+d.color+'">'+meta(di==null?'Starting Friday':'Today, Miami time')+'<h2><i style="background:'+d.color+'"></i>'+esc(d.day)+'</h2><div class="rows">'+d.rows.filter(function(r){return !/^Or /.test(r.title);}).map(function(r,k){return '<div class="row'+(d.rows.indexOf(r)===cur?' now':'')+'"><span>'+esc(clock(r.time))+'</span><div>'+esc(r.title)+'</div></div>';}).join('')+'</div></section>'});}
+    }
+    slides.push({ms:7000,col:'#F2A65A',html:'<section class="slide bartitle">'+meta('The bar')+'<h2>The<br>bar</h2><p>Ten drinks, each named for a moment of the weekend. Ask whoever’s behind the counter.</p></section>'});
+    drinks.forEach(function(x){slides.push({ms:7500,col:x.color,html:'<section class="slide drink" style="--dc:'+x.color+'"><div class="glass"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><div class="t"><p class="no">No. '+x.no+(x.no==='01'?' · The house pour':'')+(x.zero?' · No alcohol':'')+'</p><p class="name">'+esc(x.name)+'</p><p class="what">'+esc(x.what)+'</p><p class="note">'+esc(x.note)+'</p></div></section>'});});
+    slides.push({ms:14000,col:'#F2F0EC',html:'<section class="slide menu">'+meta('Drink water between rounds. Nobody drives.')+'<h2>The bar</h2><div class="mgrid">'+drinks.map(function(x){return '<div class="mc"><div class="im"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><b style="color:'+x.color+'">'+esc(x.name)+'</b><span>'+esc(x.what)+'</span></div>';}).join('')+'</div></section>'});
+    document.getElementById('stage').innerHTML=slides.map(function(s){return s.html;}).join('');
+    show(0);
+  }
+  function show(k){
+    var els=document.querySelectorAll('.slide');i=(k+els.length)%els.length;
+    els.forEach(function(e,j){e.classList.toggle('on',j===i);});
+    document.getElementById('prog').style.background=slides[i].col;
+    clearTimeout(timer);started=Date.now();if(playing)timer=setTimeout(function(){show(i+1);},slides[i].ms);
+  }
+  (function tick(){var p=document.getElementById('prog');if(slides[i]){p.style.width=playing?Math.min(100,(Date.now()-started)/slides[i].ms*100)+'%':'0';}requestAnimationFrame(tick);})();
+  // controls
+  var ctl=document.getElementById('ctl'),hide=null;
+  function poke(){ctl.classList.add('on');document.body.style.cursor='auto';clearTimeout(hide);hide=setTimeout(function(){ctl.classList.remove('on');document.body.style.cursor='none';},3000);}
+  document.addEventListener('pointermove',poke);document.addEventListener('pointerdown',function(e){if(!ctl.contains(e.target))poke();});
+  document.getElementById('b-prev').onclick=function(){show(i-1);};
+  document.getElementById('b-next').onclick=function(){show(i+1);};
+  document.getElementById('b-play').onclick=function(){playing=!playing;this.textContent=playing?'Pause':'Play';show(i);};
+  document.getElementById('b-full').onclick=function(){var el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else if(f){f.call(el);}};
+  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')show(i+1);if(e.key==='ArrowLeft')show(i-1);if(e.key===' '){e.preventDefault();document.getElementById('b-play').click();}if(e.key==='f')document.getElementById('b-full').click();});
+  // keep the screen on while it's showing
+  var lock=null;function wake(){if(navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(function(l){lock=l;}).catch(function(){});}
+  wake();document.addEventListener('visibilitychange',wake);
+  // refresh today's plan every 10 minutes
+  setInterval(function(){location.reload();},600000);
+  Promise.all([fetch('/app/itinerary.json').then(function(r){return r.json();}),fetch('/assets/drinks/drinks.json').then(function(r){return r.json();})])
+    .then(function(a){build(a[0].days||[],a[1]);}).catch(function(){document.getElementById('stage').innerHTML='<section class="slide on welcome"><h1>Open<br>Edition</h1></section>';});
+})();
+</script>
+</body>
+</html>
