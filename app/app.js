@@ -73,6 +73,13 @@
     }
     return Promise.all(jobs);
   }
+  // Preview only: the site's own trip photos stand in for the album.
+  if (SAMPLE) {
+    var DEMO = [['Friday', ['f63505a42750c5a52910c41fafde0526', '33b2dca8bf23bad75dc01309e0e0694f', 'c4eb66219cdb3bccb6a3bd147e0dcdea']],
+      ['Saturday', ['11a1b42b2656fccd82af0047a0a10060', '487dd456b4007dab547d2dbdda5fdc60', '9839b35cc0a19e6c28087d20bc1d638b']],
+      ['Sunday', ['f74d28082aed0a2416fb3f59121b5f88', 'a84798b4498739329e65cf17fed751f2', '45d3085f470d21e1b85bcaedd49351e5', 'd95dbf2f141cda43394cd25cdb42755f']]];
+    DEMO.forEach(function (d, i) { S.memories.push({ id: 'demo' + i, name: 'Ilelosa', day: d[0], media: d[1].map(function (h) { return { url: A + h + '.jpg', type: 'image' }; }) }); });
+  }
   function loadPhotos() { return api('/api/memories').then(function (j) { S.memories = j.memories || []; }).catch(function () {}); }
 
   // ---------- navigation ----------
@@ -85,7 +92,12 @@
   }
   $$('.tabs [data-tab]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-tab')); }; });
   function setDay(d) { document.documentElement.style.setProperty('--day', d ? d.color : '#D8E2DC'); }
-  function who() { $('#who').textContent = S.name ? S.name : 'Add your name'; }
+  function who() { var b = $('#who'); b.textContent = S.name ? S.name.charAt(0).toUpperCase() : '+'; b.setAttribute('aria-label', S.name ? 'Your name: ' + S.name : 'Add your name'); }
+  function tickClock() {
+    var p = phase(), d = S.days[p.i], el = $('#clock span'); if (!el) return;
+    var h = Math.floor(p.n.min / 60), m = p.n.min % 60, ap = h >= 12 ? 'pm' : 'am';
+    el.textContent = (p.before ? 'Miami ' : (d ? d.day.slice(0, 3) + ' ' : '')) + ((h % 12) || 12) + ':' + String(m).padStart(2, '0') + ap;
+  }
   $('#who').onclick = function () { askName(); };
 
   function linksHTML(r) {
@@ -115,13 +127,30 @@
         '<button class="qa" data-q="house">' + ICON.home + '<div><b>The house</b><span>' + (S.house ? 'Address and directions' : 'Sign in to see it') + '</span></div></button>' +
         '<button class="qa" data-q="photo">' + ICON.cam + '<div><b>Add photos</b><span>To the shared album</span></div></button>' +
         '<a class="qa" href="' + PLAYLIST + '" target="_blank" rel="noopener">' + ICON.music + '<div><b>Soundtrack</b><span>Open in Spotify</span></div></a>' +
-        '<a class="qa" href="/#costs">' + ICON.site + '<div><b>The site</b><span>Costs, FAQs and more</span></div></a>' +
+        '<button class="qa" data-q="bar">' + ICON.glass + '<div><b>The bar</b><span>Ten drinks at the house</span></div></button>' +
       '</section>' +
       '<section><div class="sec-h"><h3 class="h3">What to wear</h3><a class="small" href="/#wardrobe" style="text-decoration:none">All looks →</a></div><div class="stack">' +
         (WEAR[d.day] || []).map(function (w) { return '<div class="wear"><div class="stack"><p class="label">' + esc(w.when) + '</p><p class="lvl">' + esc(w.level) + '</p><p style="font-size:14px">' + esc(w.tip) + '</p></div><img src="' + A + w.img + '.jpg" alt="" loading="lazy"></div>'; }).join('') +
       '</div></section>' +
+      '<a class="btn sec" href="/">Open the site: costs, FAQs and more</a>' +
       '</div>';
     wire(el);
+  }
+
+  // ---------- The bar ----------
+  var DRINKS = null;
+  function barSheet() {
+    var go2 = function () {
+      var hero = DRINKS[0], rest = DRINKS.slice(1);
+      sheet('<div class="barx"><p class="eyebrow">Mixed at the house · Fri–Mon</p><h2 class="h1">The bar</h2>' +
+        '<div class="bx-hero" style="--dc:' + hero.color + '"><img src="/assets/drinks/' + hero.id + '.jpg" alt=""><div><p class="bx-no">No. ' + hero.no + ' · The house pour</p><p class="bx-hn">' + esc(hero.name) + '</p><p class="bx-w">' + esc(hero.what) + '</p><p class="small">' + esc(hero.note) + '</p></div></div>' +
+        '<div class="bx-grid">' + rest.map(function (d) {
+          return '<div class="bx-c" style="--dc:' + d.color + '"><img src="/assets/drinks/' + d.id + '.jpg" alt="" loading="lazy"><p class="bx-no">No. ' + d.no + (d.zero ? ' · No alcohol' : '') + '</p><p class="bx-n">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p></div>';
+        }).join('') + '</div><p class="small" style="text-align:center">Drink water between rounds. Nobody drives.</p></div>');
+      $('#sheet').classList.add('dark');
+    };
+    if (DRINKS) return go2();
+    fetch('/assets/drinks/drinks.json').then(function (r) { return r.json(); }).then(function (j) { DRINKS = j; go2(); }).catch(function () { toast('Couldn’t load the menu'); });
   }
 
   // ---------- Plan ----------
@@ -260,7 +289,7 @@
 
   // ---------- sheets ----------
   function sheet(html) { $('#sheet-body').innerHTML = html; $('#sheet').classList.add('on'); }
-  function closeSheet() { $('#sheet').classList.remove('on'); }
+  function closeSheet() { $('#sheet').classList.remove('on'); $('#sheet').classList.remove('dark'); }
   $$('[data-close]').forEach(function (b) { b.onclick = closeSheet; });
   function askName(then) {
     sheet('<p class="eyebrow">Your name</p><h2 class="h2">What should we call you?</h2><p class="small">It goes on the photos you add.</p>' +
@@ -275,7 +304,7 @@
     $('#cp').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(S.house.address) : Promise.reject()).then(function () { toast('Copied'); }).catch(function () { toast('Couldn’t copy'); }); };
   }
   function wire(el) {
-    $$('[data-q]', el).forEach(function (b) { b.onclick = function () { var q = b.getAttribute('data-q'); if (q === 'house') houseSheet(); if (q === 'photo') pickPhotos(); }; });
+    $$('[data-q]', el).forEach(function (b) { b.onclick = function () { var q = b.getAttribute('data-q'); if (q === 'house') houseSheet(); if (q === 'photo') pickPhotos(); if (q === 'bar') barSheet(); }; });
     $$('[data-go]', el).forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-go')); }; });
   }
 
@@ -284,6 +313,7 @@
     cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg>',
     music: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
     site: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z"/></svg>',
+    glass: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14l-7 8z"/><path d="M12 12v8M8 20h8"/><path d="M15.5 4l2-2"/></svg>',
     plus: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     vid: '<svg class="vid" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>'
   };
@@ -292,7 +322,7 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(function () {});
   who();
   var first = Q.get('tab');
-  load().then(function () { go(['today', 'plan', 'photos', 'people'].indexOf(first) >= 0 ? first : 'today'); });
+  load().then(function () { tickClock(); setInterval(tickClock, 30000); go(['today', 'plan', 'photos', 'people'].indexOf(first) >= 0 ? first : 'today'); });
   // Keep the album fresh while the app is open.
   setInterval(function () { if (SAMPLE || document.hidden) return; loadPhotos().then(function () { if (tab === 'photos' && !$('#viewer').classList.contains('on') && !$('#up').textContent) renderPhotos(); }); }, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && tab === 'today') renderToday(); });

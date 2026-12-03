@@ -523,6 +523,38 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .wear-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
 .wear-ph figure:hover img{transform:scale(1.04)}
 @media (max-width:760px){.wear{display:flex;flex-direction:column;gap:20px;padding:24px 0 32px}.wear-ph,.wear-ph[data-n]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wear-ph[data-n="3"] figure:first-child{grid-column:1/-1;aspect-ratio:4/3}}
+/* The bar: the drink menu, set like a magazine spread */
+.barsec{background:#151514;color:#F2F0EC}
+.bar-in{padding:72px 27px 64px;display:flex;flex-direction:column;gap:56px;max-width:1400px;margin:0 auto}
+.barsec .mono{color:rgba(242,240,236,.6)}
+.bar-head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px 24px;align-items:end}
+.bar-head>p.mono{grid-column:1/-1;margin:0}
+.bar-head h2{grid-column:1/8;margin:0;color:#F2F0EC}
+.bar-lead{grid-column:8/13;margin:0;color:rgba(242,240,236,.82)}
+.bar-ph{margin:0;overflow:hidden;background:#EDE8E1;aspect-ratio:3/5}
+.bar-ph img{display:block;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.bar-card:hover .bar-ph img,.bar-hero:hover .bar-ph img{transform:scale(1.04)}
+.bar-no{margin:0;display:flex;align-items:center;gap:8px}
+.bar-no::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--dc)}
+.bar-hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:end;border-top:1px solid rgba(242,240,236,.22);padding-top:24px}
+.bar-hero .bar-ph{grid-column:1/6}
+.bar-hero-t{grid-column:6/13;display:flex;flex-direction:column;gap:16px;padding-bottom:8px}
+.bar-hname{font-size:clamp(56px,9vw,148px);line-height:.88;letter-spacing:-.05em;font-weight:550;margin:0;color:var(--dc)}
+.bar-what{margin:0;font-size:17px;line-height:1.4;color:#F2F0EC}
+.bar-note{margin:0;font-size:14px;line-height:1.45;color:rgba(242,240,236,.6)}
+.bar-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 24px}
+.bar-card{display:flex;flex-direction:column;gap:12px;border-top:1px solid rgba(242,240,236,.22);padding-top:16px}
+.bar-card .bar-ph{margin-bottom:4px}
+.bar-name{font-size:clamp(26px,2.4vw,36px);line-height:1.02;letter-spacing:-.03em;font-weight:550;margin:0;color:#F2F0EC}
+.bar-card .bar-what{font-size:15px}
+.bar-zero{display:flex;flex-direction:column;gap:16px;border-top:1px solid rgba(242,240,236,.22);padding-top:16px}
+.bar-zero>p{margin:0}
+.bar-zgrid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.bar-z{display:grid;grid-template-columns:140px 1fr;gap:20px;align-items:start;background:rgba(242,240,236,.05);padding:16px}
+.bar-z>div{display:flex;flex-direction:column;gap:10px}
+.bar-foot{margin:0;text-align:center}
+@media (max-width:900px){.bar-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bar-head h2,.bar-lead{grid-column:1/-1}.bar-hero .bar-ph{grid-column:1/7}.bar-hero-t{grid-column:7/13}}
+@media (max-width:600px){.bar-in{padding:48px 16px;gap:40px}.bar-hero{display:flex;flex-direction:column;align-items:stretch}.bar-hero .bar-ph{aspect-ratio:4/5}.bar-grid{gap:32px 12px}.bar-zgrid{grid-template-columns:1fr}.bar-z{grid-template-columns:96px 1fr}}
 </style>
 </helmet>
 <div class="site">
@@ -979,6 +1011,21 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 </div>
 </section>
 
+<!-- 07b · THE BAR -->
+<section id="bar" class="sec barsec" aria-label="The bar" style="scroll-margin-top: 56px">
+<div class="bar-in">
+<div class="bar-head">
+<p class="mono cap">Mixed at the house · Friday to Monday</p>
+<h2 class="big trk">The bar</h2>
+<p class="lead sv bar-lead">Ten drinks, each named for a moment of the weekend. Whoever’s behind the counter makes them.</p>
+</div>
+<article class="bar-hero sv" style="--dc:#F2A65A"><figure class="bar-ph"><img src="/assets/drinks/open-edition.jpg" alt="Open Edition: Aperol, prosecco, soda, an orange slice"></figure>
+<div class="bar-hero-t"><p class="mono cap bar-no">No. 01 · The house pour</p><h3 class="bar-hname">Open Edition</h3><p class="bar-what">Aperol, prosecco, soda, an orange slice</p><p class="bar-note">The house spritz. Pour it all weekend.</p></div></article>
+<div class="bar-grid"><article class="bar-card sv" style="--dc:#F4C3B8"><figure class="bar-ph"><img src="/assets/drinks/wheels-down.jpg" alt="Wheels Down: Tequila, fresh lime, grapefruit soda, salted rim" loading="lazy"></figure><p class="mono cap bar-no">No. 02</p><h3 class="bar-name">Wheels Down</h3><p class="bar-what">Tequila, fresh lime, grapefruit soda, salted rim</p><p class="bar-note">For Friday, when everyone lands.</p></article><article class="bar-card sv" style="--dc:#C9DBB4"><figure class="bar-ph"><img src="/assets/drinks/wall-label.jpg" alt="Wall Label: Gin, elderflower liqueur, cucumber, soda" loading="lazy"></figure><p class="mono cap bar-no">No. 03</p><h3 class="bar-name">Wall Label</h3><p class="bar-what">Gin, elderflower liqueur, cucumber, soda</p><p class="bar-note">Light and clean, for after the fair.</p></article><article class="bar-card sv" style="--dc:#F3E3B0"><figure class="bar-ph"><img src="/assets/drinks/water-taxi.jpg" alt="Water Taxi: White rum, pineapple juice, coconut cream, lime" loading="lazy"></figure><p class="mono cap bar-no">No. 04</p><h3 class="bar-name">Water Taxi</h3><p class="bar-what">White rum, pineapple juice, coconut cream, lime</p><p class="bar-note">Over crushed ice, nutmeg on top.</p></article><article class="bar-card sv" style="--dc:#F6B44C"><figure class="bar-ph"><img src="/assets/drinks/golden-hour.jpg" alt="Golden Hour: Tequila, mango, lime, agave, Tajín rim" loading="lazy"></figure><p class="mono cap bar-no">No. 05</p><h3 class="bar-name">Golden Hour</h3><p class="bar-what">Tequila, mango, lime, agave, Tajín rim</p><p class="bar-note">Shake hard, serve at sunset.</p></article><article class="bar-card sv" style="--dc:#EED56A"><figure class="bar-ph"><img src="/assets/drinks/little-river.jpg" alt="Little River: Vodka, passion fruit, lime, a splash of soda" loading="lazy"></figure><p class="mono cap bar-no">No. 06</p><h3 class="bar-name">Little River</h3><p class="bar-what">Vodka, passion fruit, lime, a splash of soda</p><p class="bar-note">Named for the neighbourhood we’re staying in.</p></article><article class="bar-card sv" style="--dc:#F2A3A0"><figure class="bar-ph"><img src="/assets/drinks/casa-neos.jpg" alt="Casa Neos: Rosé, sliced strawberries, lemon, a splash of soda" loading="lazy"></figure><p class="mono cap bar-no">No. 07</p><h3 class="bar-name">Casa Neos</h3><p class="bar-what">Rosé, sliced strawberries, lemon, a splash of soda</p><p class="bar-note">Make a pitcher before Sunday.</p></article><article class="bar-card sv" style="--dc:#C8A27A"><figure class="bar-ph"><img src="/assets/drinks/afterparty.jpg" alt="Afterparty: Espresso, vodka, coffee liqueur, a little syrup" loading="lazy"></figure><p class="mono cap bar-no">No. 08</p><h3 class="bar-name">Afterparty</h3><p class="bar-what">Espresso, vodka, coffee liqueur, a little syrup</p><p class="bar-note">For the nights we go back out.</p></article><article class="bar-card sv" style="--dc:#B7C79A"><figure class="bar-ph"><img src="/assets/drinks/matcha-hour.jpg" alt="Matcha Hour: Iced matcha, oat milk, vanilla" loading="lazy"></figure><p class="mono cap bar-no">No. 09 · No alcohol</p><h3 class="bar-name">Matcha Hour</h3><p class="bar-what">Iced matcha, oat milk, vanilla</p><p class="bar-note">For mornings and the drive to the fair.</p></article><article class="bar-card sv" style="--dc:#C9607A"><figure class="bar-ph"><img src="/assets/drinks/soft-opening.jpg" alt="Soft Opening: Hibiscus iced tea, lime, soda, mint" loading="lazy"></figure><p class="mono cap bar-no">No. 10 · No alcohol</p><h3 class="bar-name">Soft Opening</h3><p class="bar-what">Hibiscus iced tea, lime, soda, mint</p><p class="bar-note">All the colour, none of the alcohol.</p></article></div>
+<p class="mono cap bar-foot">Drink water between rounds. Nobody drives.</p>
+</div>
+</section>
+
 <!-- 08 · COSTS -->
 <section id="costs" class="sec wrap" aria-label="Costs" style="scroll-margin-top: 56px">
 <div class="sv" style="background: #FFFFFF; padding: clamp(28px, 3vw, 44px) clamp(16px, 2.4vw, 36px) 32px">
@@ -1237,7 +1284,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <div class="dk-tabs" id="dk-tabs"><a href="#plan" data-ch="0">The trip</a><a href="#itinerary" data-ch="1">Itinerary</a><a href="#wardrobe" data-ch="2">What to bring</a><a href="#costs" data-ch="3">Costs</a><a href="#rsvp" data-ch="4">RSVP</a></div>
 <button type="button" class="dk-idx" id="dk-idx" aria-expanded="false" aria-controls="dk-list"><span>All sections</span><i aria-hidden="true"></i></button>
 </div>
-<div class="dk-list" id="dk-list" hidden><div class="dk-groups"><div class="dk-g"><p class="mono">The trip</p><ul><li><a href="#plan" data-ch="0">The plan</a></li><li><a href="#stay" data-ch="0">Where we’re staying</a></li><li><a href="#around" data-ch="0">Getting around</a></li></ul></div><div class="dk-g"><p class="mono">Itinerary</p><ul><li><a href="#itinerary" data-ch="1">Itinerary</a></li><li><a href="#boat" data-ch="1">The boat</a></li></ul></div><div class="dk-g"><p class="mono">What to bring</p><ul><li><a href="#wardrobe" data-ch="2">Wardrobe and your closet</a></li><li><a href="#kit" data-ch="2">The kit</a></li><li><a href="#soundtrack" data-ch="2">Soundtrack</a></li></ul></div><div class="dk-g"><p class="mono">Costs</p><ul><li><a href="#costs" data-ch="3">Costs</a></li><li><a href="#faq" data-ch="3">Questions</a></li></ul></div><div class="dk-g"><p class="mono">RSVP</p><ul><li><a href="#rsvp" data-ch="4">RSVP</a></li><li><a href="#guests" data-ch="4">Who’s coming</a></li><li><a href="#memories" data-ch="4">Memories</a></li></ul></div></div><div class="dk-out"><a href="/tape">The Tape ↗</a><a href="/app/">The app ↗</a></div></div>
+<div class="dk-list" id="dk-list" hidden><div class="dk-groups"><div class="dk-g"><p class="mono">The trip</p><ul><li><a href="#plan" data-ch="0">The plan</a></li><li><a href="#stay" data-ch="0">Where we’re staying</a></li><li><a href="#around" data-ch="0">Getting around</a></li></ul></div><div class="dk-g"><p class="mono">Itinerary</p><ul><li><a href="#itinerary" data-ch="1">Itinerary</a></li><li><a href="#boat" data-ch="1">The boat</a></li></ul></div><div class="dk-g"><p class="mono">What to bring</p><ul><li><a href="#wardrobe" data-ch="2">Wardrobe and your closet</a></li><li><a href="#kit" data-ch="2">The kit</a></li><li><a href="#soundtrack" data-ch="2">Soundtrack</a></li><li><a href="#bar" data-ch="2">The bar</a></li></ul></div><div class="dk-g"><p class="mono">Costs</p><ul><li><a href="#costs" data-ch="3">Costs</a></li><li><a href="#faq" data-ch="3">Questions</a></li></ul></div><div class="dk-g"><p class="mono">RSVP</p><ul><li><a href="#rsvp" data-ch="4">RSVP</a></li><li><a href="#guests" data-ch="4">Who’s coming</a></li><li><a href="#memories" data-ch="4">Memories</a></li></ul></div></div><div class="dk-out"><a href="/tape">The Tape ↗</a><a href="/app/">The app ↗</a></div></div>
 </nav>
 <div class="grain" aria-hidden="true"></div>
 <!-- FOOTER -->
