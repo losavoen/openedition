@@ -63,9 +63,12 @@ p,h1,h2{margin:0}
 .mc b{font-weight:550;font-size:calc(2.2*var(--u));margin-top:calc(1*var(--u))}
 .mc span{font-size:calc(1.35*var(--u));color:var(--mute);line-height:1.35}
 /* drinks in their own colours */
-.drink,.bartitle{background:color-mix(in srgb,var(--dc) 58%,#fff);color:#1C1C1A}
-.drink .meta,.drink .no,.drink .note,.bartitle p,.bartitle .meta{color:rgba(28,28,26,.6)}
-.drink .meta b,.bartitle .meta b{color:#1C1C1A}
+.drink{background:color-mix(in srgb,var(--dc) 58%,#fff);color:#1C1C1A}
+.bartitle{background:#151514;color:#F2F0EC}
+.drink.house{background:#151514;color:#F2F0EC}.drink.house .name{color:#F2F0EC}.drink.house .no,.drink.house .note,.drink.house .meta{color:rgba(242,240,236,.6)}
+.drink .meta,.drink .no,.drink .note{color:rgba(28,28,26,.6)}
+.drink .meta b{color:#1C1C1A}
+.bartitle p,.bartitle .meta{color:rgba(242,240,236,.6)}
 .drink .name{color:#1C1C1A}
 .drink .glass::after{display:none}
 .drink img{filter:drop-shadow(0 24px 30px rgba(28,28,26,.22))}
@@ -74,6 +77,19 @@ p,h1,h2{margin:0}
 .mc{border:0;border-radius:calc(1.6*var(--u));padding:calc(1*var(--u)) calc(1.2*var(--u)) calc(1.4*var(--u))}
 .mc span{color:rgba(28,28,26,.65)}
 .mc img{filter:drop-shadow(0 8px 10px rgba(28,28,26,.2))}
+/* order queue */
+body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
+.queue{background:#F7F5F3;color:#1C1C1A;gap:calc(2*var(--u))}
+.queue .meta{color:rgba(28,28,26,.6)}.queue .meta b{color:#1C1C1A}
+.queue h2{font-size:calc(7*var(--u));letter-spacing:-.045em;font-weight:550}
+.qgrid{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(26*var(--u)),1fr));gap:calc(1.6*var(--u));align-content:start;overflow:auto}
+.qc{border:0;border-radius:calc(2*var(--u));background:color-mix(in srgb,var(--dc) 45%,#fff);padding:calc(1.6*var(--u));display:grid;grid-template-columns:calc(9*var(--u)) 1fr;grid-template-rows:auto auto 1fr;column-gap:calc(1.4*var(--u));text-align:left;font-family:inherit;color:#1C1C1A;cursor:pointer;min-height:calc(15*var(--u))}
+.qc img{grid-row:1/4;height:calc(13*var(--u));width:100%;object-fit:contain;object-position:bottom}
+.qn{font-size:calc(3*var(--u));font-weight:550;letter-spacing:-.03em;line-height:1}
+.qw{font-size:calc(2*var(--u));margin-top:calc(.6*var(--u))}
+.qt{font-size:calc(1.4*var(--u));color:rgba(28,28,26,.6);align-self:end}
+.qe{font-size:calc(3*var(--u));color:rgba(28,28,26,.6)}
+@media (orientation:portrait){.qgrid{grid-template-columns:1fr 1fr}}
 /* portrait iPad: stack the drink */
 @media (orientation:portrait){
   :root{--u:min(1.35vw,1vh)}
@@ -112,7 +128,7 @@ p,h1,h2{margin:0}
         slides.push({ms:12000,col:d.color,html:'<section class="slide today" style="--dc:'+d.color+'">'+meta(di==null?'Starting Friday':'Today, Miami time')+'<h2><i style="background:'+d.color+'"></i>'+esc(d.day)+'</h2><div class="rows">'+d.rows.filter(function(r){return !/^Or /.test(r.title);}).map(function(r,k){return '<div class="row'+(d.rows.indexOf(r)===cur?' now':'')+'"><span>'+esc(clock(r.time))+'</span><div>'+esc(r.title)+'</div></div>';}).join('')+'</div></section>'});}
     }
     slides.push({ms:7000,col:'#F2A65A',html:'<section class="slide bartitle" style="--dc:#F2A65A">'+meta('The bar')+'<h2>The<br>bar</h2><p>Ten drinks, each named for a moment of the weekend. Ask whoever’s behind the counter.</p></section>'});
-    drinks.forEach(function(x){slides.push({ms:7500,col:x.color,html:'<section class="slide drink" style="--dc:'+x.color+'"><div class="glass"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><div class="t"><p class="no">No. '+x.no+(x.no==='01'?' · The house pour':'')+(x.zero?' · No alcohol':'')+'</p><p class="name">'+esc(x.name)+'</p><p class="what">'+esc(x.what)+'</p><p class="note">'+esc(x.note)+'</p></div></section>'});});
+    drinks.forEach(function(x){slides.push({ms:7500,col:x.color,html:'<section class="slide drink'+(x.no==='01'?' house':'')+'" style="--dc:'+x.color+'"><div class="glass"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><div class="t"><p class="no">No. '+x.no+(x.no==='01'?' · The house pour':'')+(x.zero?' · No alcohol':'')+'</p><p class="name">'+esc(x.name)+'</p><p class="what">'+esc(x.what)+'</p><p class="note">'+esc(x.note)+'</p></div></section>'});});
     slides.push({ms:14000,col:'#F2F0EC',html:'<section class="slide menu">'+meta('Drink water between rounds. Nobody drives.')+'<h2>The bar</h2><div class="mgrid">'+drinks.map(function(x){return '<div class="mc" style="background:color-mix(in srgb,'+x.color+' 45%,#fff)"><div class="im"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><b>'+esc(x.name)+'</b><span>'+esc(x.what)+'</span></div>';}).join('')+'</div></section>'});
     document.getElementById('stage').innerHTML=slides.map(function(s){return s.html;}).join('');
     show(0);
@@ -138,6 +154,18 @@ p,h1,h2{margin:0}
   wake();document.addEventListener('visibilitychange',wake);
   // refresh today's plan every 10 minutes
   setInterval(function(){location.reload();},600000);
+  // ?only=orders: the order queue for the bar counter
+  if(ONLY==='orders'){
+    var drinks={};document.body.classList.add('q');
+    var drawQ=function(list){var open=list.filter(function(o){return !o.done;});
+      document.getElementById('stage').innerHTML='<section class="slide on queue"><div class="meta"><span><b>Open Edition</b> · The bar</span><span>'+(open.length?open.length+' waiting':'All caught up')+'</span></div><h2>Orders</h2><div class="qgrid">'+(open.length?open.slice().reverse().map(function(o){var d=drinks[o.drink]||{name:o.drink,color:'#ddd'};var m=Math.max(0,Math.round((Date.now()-o.at)/60000));
+        return '<button class="qc" data-id="'+esc(o.id)+'" style="--dc:'+d.color+'"><img src="/assets/drinks/'+esc(o.drink)+'.png" alt=""><span class="qn">'+esc(d.name)+'</span><span class="qw">For '+esc(o.name)+(o.note?' · '+esc(o.note):'')+'</span><span class="qt">'+(m<1?'Just now':m+' min ago')+' · tap when made</span></button>';}).join(''):'<p class="qe">No drinks waiting. Orders from the app show up here.</p>')+'</div></section>';
+      document.querySelectorAll('.qc').forEach(function(b){b.onclick=function(){b.style.opacity=.3;fetch('/api/orders',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'done',id:b.getAttribute('data-id')})}).then(pull);};});};
+    var pull=function(){fetch('/api/orders',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(j){drawQ(j.orders||[]);}).catch(function(){});};
+    fetch('/assets/drinks/drinks.json').then(function(r){return r.json();}).then(function(a){a.forEach(function(d){drinks[d.id]=d;});pull();setInterval(pull,5000);});
+    document.getElementById('ctl').style.display='none';document.body.style.cursor='auto';
+    return;
+  }
   Promise.all([fetch('/app/itinerary.json').then(function(r){return r.json();}),fetch('/assets/drinks/drinks.json').then(function(r){return r.json();})])
     .then(function(a){build(a[0].days||[],a[1]);}).catch(function(){document.getElementById('stage').innerHTML='<section class="slide on welcome"><h1>Open<br>Edition</h1></section>';});
 })();
