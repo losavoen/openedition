@@ -19,8 +19,7 @@
       { when: 'The mixer, then Mangrove', level: 'Dressed up', tip: 'One outfit for both: satin, print and texture. Low heels or dressy flat sandals.', img: 'b623c243cec2470ab93878bfe7d2a8d6' }
     ],
     Saturday: [
-      { when: 'Galleries, the fair and the beach', level: 'Easy, with an edge', tip: 'Clean lines and one statement piece, swimsuit underneath. Sneakers or flat sandals only.', img: 'ce9c479ce68a77630ab0c0e8cee3ed96' },
-      { when: 'Dinner, then Soulection', level: 'Going out', tip: 'Bold print, colour and a bit of shine you can dance in. Low heels, flat sandals or clean sneakers.', img: 'f5c5a091e9af32afc7746a8036899c27' }
+      { when: 'Untitled, Art Basel, then Soulection', level: 'One look, morning to late', tip: 'No stop at the house, so dress once: a gallery look with colour and shine you can dance in. Clean sneakers or flat sandals.', img: 'f5c5a091e9af32afc7746a8036899c27' }
     ],
     Sunday: [
       { when: 'Church, matcha and the flea market', level: 'Easy', tip: 'Covered and comfortable. Flats or kitten heels.', img: '830d005a80498e5ed3c28d50b719a619' },
