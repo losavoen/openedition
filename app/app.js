@@ -129,7 +129,7 @@
         '<button class="qa" data-q="bar">' + ICON.glass + '<div><b>The bar</b><span>Ten drinks at the house</span></div></button>' +
       '</section>' +
       '<section><div class="sec-h"><h3 class="h3">What to wear</h3><a class="small" href="/#wardrobe" style="text-decoration:none">All looks →</a></div><div class="stack">' +
-        (WEAR[d.day] || []).map(function (w) { return '<div class="wear"><div class="stack"><p class="label">' + esc(w.when) + '</p><p class="lvl">' + esc(w.level) + '</p><p style="font-size:14px">' + esc(w.tip) + '</p></div><img src="' + A + w.img + '.jpg" alt="" loading="lazy"></div>'; }).join('') +
+        (WEAR[d.day] || []).map(function (w) { return '<div class="wear"><div class="stack"><p class="label">' + esc(w.when) + '</p><p class="lvl">' + esc(w.level) + '</p><p style="font-size:14px">' + esc(w.tip) + '</p></div><img src="' + A + w.img + '.png" alt="" loading="lazy"></div>'; }).join('') +
       '</div></section>' +
       '<a class="btn sec" href="/">Open the site: costs, FAQs and more</a>' +
       '</div>';
@@ -142,9 +142,9 @@
     var go2 = function () {
       var hero = DRINKS[0], rest = DRINKS.slice(1);
       sheet('<div class="barx"><p class="eyebrow">Mixed at the house · Fri–Mon</p><h2 class="h1">The bar</h2>' +
-        '<div class="bx-hero" style="--dc:' + hero.color + '"><img src="/assets/drinks/' + hero.id + '.jpg" alt=""><div><p class="bx-no">No. ' + hero.no + ' · The house pour</p><p class="bx-hn">' + esc(hero.name) + '</p><p class="bx-w">' + esc(hero.what) + '</p><p class="small">' + esc(hero.note) + '</p></div></div>' +
+        '<div class="bx-hero" style="--dc:' + hero.color + '"><img src="/assets/drinks/' + hero.id + '.png" alt=""><div><p class="bx-no">No. ' + hero.no + ' · The house pour</p><p class="bx-hn">' + esc(hero.name) + '</p><p class="bx-w">' + esc(hero.what) + '</p><p class="small">' + esc(hero.note) + '</p></div></div>' +
         '<div class="bx-grid">' + rest.map(function (d) {
-          return '<div class="bx-c" style="--dc:' + d.color + '"><img src="/assets/drinks/' + d.id + '.jpg" alt="" loading="lazy"><p class="bx-no">No. ' + d.no + (d.zero ? ' · No alcohol' : '') + '</p><p class="bx-n">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p></div>';
+          return '<div class="bx-c" style="--dc:' + d.color + '"><img src="/assets/drinks/' + d.id + '.png" alt="" loading="lazy"><p class="bx-no">No. ' + d.no + (d.zero ? ' · No alcohol' : '') + '</p><p class="bx-n">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p></div>';
         }).join('') + '</div><p class="small" style="text-align:center">Drink water between rounds. Nobody drives.</p></div>');
       $('#sheet').classList.add('dark');
     };
