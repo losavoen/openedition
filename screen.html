@@ -62,6 +62,18 @@ p,h1,h2{margin:0}
 .mc img{max-height:100%;max-width:80%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
 .mc b{font-weight:550;font-size:calc(2.2*var(--u));margin-top:calc(1*var(--u))}
 .mc span{font-size:calc(1.35*var(--u));color:var(--mute);line-height:1.35}
+/* drinks in their own colours */
+.drink,.bartitle{background:color-mix(in srgb,var(--dc) 58%,#fff);color:#1C1C1A}
+.drink .meta,.drink .no,.drink .note,.bartitle p,.bartitle .meta{color:rgba(28,28,26,.6)}
+.drink .meta b,.bartitle .meta b{color:#1C1C1A}
+.drink .name{color:#1C1C1A}
+.drink .glass::after{display:none}
+.drink img{filter:drop-shadow(0 24px 30px rgba(28,28,26,.22))}
+.menu{background:#F7F5F3;color:#1C1C1A}
+.menu .meta{color:rgba(28,28,26,.6)}.menu .meta b{color:#1C1C1A}
+.mc{border:0;border-radius:calc(1.6*var(--u));padding:calc(1*var(--u)) calc(1.2*var(--u)) calc(1.4*var(--u))}
+.mc span{color:rgba(28,28,26,.65)}
+.mc img{filter:drop-shadow(0 8px 10px rgba(28,28,26,.2))}
 /* portrait iPad: stack the drink */
 @media (orientation:portrait){
   :root{--u:min(1.35vw,1vh)}
@@ -99,9 +111,9 @@ p,h1,h2{margin:0}
       if(d){var cur=null;if(di!=null)d.rows.forEach(function(r,k){var m=toMin(r.time);if(m!=null&&m<=n.min)cur=k;});
         slides.push({ms:12000,col:d.color,html:'<section class="slide today" style="--dc:'+d.color+'">'+meta(di==null?'Starting Friday':'Today, Miami time')+'<h2><i style="background:'+d.color+'"></i>'+esc(d.day)+'</h2><div class="rows">'+d.rows.filter(function(r){return !/^Or /.test(r.title);}).map(function(r,k){return '<div class="row'+(d.rows.indexOf(r)===cur?' now':'')+'"><span>'+esc(clock(r.time))+'</span><div>'+esc(r.title)+'</div></div>';}).join('')+'</div></section>'});}
     }
-    slides.push({ms:7000,col:'#F2A65A',html:'<section class="slide bartitle">'+meta('The bar')+'<h2>The<br>bar</h2><p>Ten drinks, each named for a moment of the weekend. Ask whoever’s behind the counter.</p></section>'});
+    slides.push({ms:7000,col:'#F2A65A',html:'<section class="slide bartitle" style="--dc:#F2A65A">'+meta('The bar')+'<h2>The<br>bar</h2><p>Ten drinks, each named for a moment of the weekend. Ask whoever’s behind the counter.</p></section>'});
     drinks.forEach(function(x){slides.push({ms:7500,col:x.color,html:'<section class="slide drink" style="--dc:'+x.color+'"><div class="glass"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><div class="t"><p class="no">No. '+x.no+(x.no==='01'?' · The house pour':'')+(x.zero?' · No alcohol':'')+'</p><p class="name">'+esc(x.name)+'</p><p class="what">'+esc(x.what)+'</p><p class="note">'+esc(x.note)+'</p></div></section>'});});
-    slides.push({ms:14000,col:'#F2F0EC',html:'<section class="slide menu">'+meta('Drink water between rounds. Nobody drives.')+'<h2>The bar</h2><div class="mgrid">'+drinks.map(function(x){return '<div class="mc"><div class="im"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><b style="color:'+x.color+'">'+esc(x.name)+'</b><span>'+esc(x.what)+'</span></div>';}).join('')+'</div></section>'});
+    slides.push({ms:14000,col:'#F2F0EC',html:'<section class="slide menu">'+meta('Drink water between rounds. Nobody drives.')+'<h2>The bar</h2><div class="mgrid">'+drinks.map(function(x){return '<div class="mc" style="background:color-mix(in srgb,'+x.color+' 45%,#fff)"><div class="im"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><b>'+esc(x.name)+'</b><span>'+esc(x.what)+'</span></div>';}).join('')+'</div></section>'});
     document.getElementById('stage').innerHTML=slides.map(function(s){return s.html;}).join('');
     show(0);
   }
