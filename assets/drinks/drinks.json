@@ -1,12 +1,7 @@
 [
-{"id":"open-edition","no":"01","name":"Open Edition","what":"Aperol, prosecco, soda, an orange slice","note":"The house spritz. Pour it all weekend.","color":"#F2A65A","zero":false},
-{"id":"wheels-down","no":"02","name":"Wheels Down","what":"Tequila, fresh lime, grapefruit soda, salted rim","note":"For Friday, when everyone lands.","color":"#F4C3B8","zero":false},
-{"id":"wall-label","no":"03","name":"Wall Label","what":"Gin, elderflower liqueur, cucumber, soda","note":"Light and clean, for after the fair.","color":"#C9DBB4","zero":false},
-{"id":"water-taxi","no":"04","name":"Water Taxi","what":"White rum, pineapple juice, coconut cream, lime","note":"Over crushed ice, nutmeg on top.","color":"#F3E3B0","zero":false},
-{"id":"golden-hour","no":"05","name":"Golden Hour","what":"Tequila, mango, lime, agave, Tajín rim","note":"Shake hard, serve at sunset.","color":"#F6B44C","zero":false},
-{"id":"little-river","no":"06","name":"Little River","what":"Vodka, passion fruit, lime, a splash of soda","note":"Named for the neighbourhood we’re staying in.","color":"#EED56A","zero":false},
-{"id":"casa-neos","no":"07","name":"Casa Neos","what":"Rosé, sliced strawberries, lemon, a splash of soda","note":"Make a pitcher before Sunday.","color":"#F2A3A0","zero":false},
-{"id":"afterparty","no":"08","name":"Afterparty","what":"Espresso, vodka, coffee liqueur, a little syrup","note":"For the nights we go back out.","color":"#C8A27A","zero":false},
-{"id":"matcha-hour","no":"09","name":"Matcha Hour","what":"Iced matcha, oat milk, vanilla","note":"For mornings and the drive to the fair.","color":"#B7C79A","zero":true},
-{"id":"soft-opening","no":"10","name":"Soft Opening","what":"Hibiscus iced tea, lime, soda, mint","note":"All the colour, none of the alcohol.","color":"#C9607A","zero":true}
+{"id":"artists-proof","no":"01","name":"Artist’s Proof","what":"Aperol, prosecco, soda, orange","note":"Bright, bittersweet, bubbly","color":"#F2A65A","zero":false},
+{"id":"signed-and-numbered","no":"02","name":"Signed & Numbered","what":"Tequila, lime, grapefruit soda, salted rim","note":"Tart, salty, cold","color":"#F4C3B8","zero":false},
+{"id":"golden-ratio","no":"03","name":"Golden Ratio","what":"Tequila, mango, lime, agave, Tajín rim","note":"Sweet, with a little heat","color":"#F6B44C","zero":false},
+{"id":"private-view","no":"04","name":"Private View","what":"Espresso, vodka, coffee liqueur","note":"Rich and wide awake","color":"#C8A27A","zero":false},
+{"id":"unframed","no":"05","name":"Unframed","what":"Hibiscus iced tea, lime, soda, mint","note":"Floral and tart, no alcohol","color":"#C9607A","zero":true}
 ]

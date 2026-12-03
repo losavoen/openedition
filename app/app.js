@@ -129,7 +129,7 @@
         '<button class="qa" style="--qc:#D8E2DC" data-q="house">' + ICON.home + '<div><b>The house</b><span>' + (S.house ? 'Address and directions' : 'Sign in to see it') + '</span></div></button>' +
         '<button class="qa" style="--qc:#A2AEDA" data-q="photo">' + ICON.cam + '<div><b>Add photos</b><span>To the shared album</span></div></button>' +
         '<a class="qa" style="--qc:#DCE2BE" href="' + PLAYLIST + '" target="_blank" rel="noopener">' + ICON.music + '<div><b>Soundtrack</b><span>Open in Spotify</span></div></a>' +
-        '<button class="qa" style="--qc:#F8D9C8" data-q="bar">' + ICON.glass + '<div><b>The bar</b><span>Ten drinks at the house</span></div></button>' +
+        '<button class="qa" style="--qc:#F8D9C8" data-q="bar">' + ICON.glass + '<div><b>The bar</b><span>Order a drink</span></div></button>' +
       '</section>' +
       '<section><div class="sec-h"><h3 class="h3">What to wear</h3><a class="small" href="/#wardrobe" style="text-decoration:none">All looks →</a></div><div class="wearx">' +
         (WEAR[d.day] || []).map(function (w) { return '<div class="wx"><img src="' + A + w.img + '.jpg" alt="" loading="lazy"><div class="wx-t"><p class="lvl">' + esc(w.level) + '</p><p class="label">' + esc(w.when) + '</p><p class="small">' + esc(w.tip) + '</p></div></div>'; }).join('') +
@@ -155,15 +155,12 @@
   }
   function barSheet() {
     var draw = function () {
-      var hero = DRINKS[0], rest = DRINKS.slice(1);
-      var card = function (d, big) {
-        return big
-          ? '<div class="bx-hero" style="--dc:' + d.color + '"><img src="/assets/drinks/' + d.id + '.png" alt=""><div><p class="bx-no">No. ' + d.no + ' · The house pour</p><p class="bx-hn">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p><button class="bx-ord" data-order="' + d.id + '">Order</button></div></div>'
-          : '<div class="bx-c" style="--dc:' + d.color + '"><img src="/assets/drinks/' + d.id + '.png" alt="" loading="lazy"><p class="bx-no">No. ' + d.no + (d.zero ? ' · No alcohol' : '') + '</p><p class="bx-n">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p><button class="bx-ord" data-order="' + d.id + '">Order</button></div>';
-      };
-      sheet('<div class="barx"><div class="sec-h" style="margin:0"><p class="eyebrow">Mixed at the house · Fri–Mon</p><button class="small" data-close style="border:0;background:none;padding:0">Close</button></div><h2 class="h1">The bar</h2>' +
-        '<div id="bx-orders">' + ordersHTML() + '</div>' + card(hero, true) + '<div class="bx-grid">' + rest.map(function (d) { return card(d); }).join('') + '</div>' +
-        '<a class="btn" href="/screen?only=orders">Open the order screen for the bar</a><a class="btn sec" href="/screen?only=bar">Show the menu on a big screen</a><p class="small" style="text-align:center">Drink water between rounds. Nobody drives.</p></div>');
+      sheet('<div class="barx"><div class="sec-h" style="margin:0"><p class="eyebrow">The bar · Mixed at the house</p><button class="small" data-close style="border:0;background:none;padding:0;color:inherit">Close</button></div><h2 class="h1">The bar</h2>' +
+        '<div id="bx-orders">' + ordersHTML() + '</div><div class="mlist">' + DRINKS.map(function (d) {
+          return '<div class="mr" style="--dc:' + d.color + '"><div class="mr-t"><p class="bx-no">' + d.no + (d.zero ? ' · No alcohol' : '') + '</p><p class="bx-n">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p><button class="bx-ord" data-order="' + d.id + '">Order</button></div><img src="/assets/drinks/' + d.id + '.png" alt="" loading="lazy"></div>';
+        }).join('') + '</div>' +
+        '<a class="btn" href="/screen?only=orders" style="background:#F2F0EC;color:#151514">Open the order screen for the bar</a><a class="btn sec" href="/screen?only=bar" style="background:transparent;color:#F2F0EC;box-shadow:inset 0 0 0 1px rgba(242,240,236,.3)">Show the menu on a big screen</a><p class="small" style="text-align:center">Water between rounds. Nobody drives.</p></div>');
+      $('#sheet').classList.add('dark');
       $$('[data-close]', $('#sheet')).forEach(function (b) { b.onclick = closeSheet; });
       wireOrders();
     };

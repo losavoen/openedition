@@ -56,7 +56,7 @@ p,h1,h2{margin:0}
 /* menu grid */
 .menu{gap:calc(2*var(--u))}
 .menu h2{font-size:calc(5*var(--u));letter-spacing:-.04em;font-weight:550}
-.mgrid{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr 1fr;gap:calc(1.6*var(--u)) calc(2*var(--u));min-height:0}
+.mgrid{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:1fr;gap:calc(1.6*var(--u)) calc(2*var(--u));min-height:0}
 .mc{display:flex;flex-direction:column;min-height:0;border-top:1px solid var(--line);padding-top:calc(1*var(--u))}
 .mc .im{flex:1;min-height:0;display:flex;align-items:flex-end;justify-content:center}
 .mc img{max-height:100%;max-width:80%;object-fit:contain;filter:drop-shadow(0 12px 16px rgba(0,0,0,.5))}
@@ -77,6 +77,18 @@ p,h1,h2{margin:0}
 .mc{border:0;border-radius:calc(1.6*var(--u));padding:calc(1*var(--u)) calc(1.2*var(--u)) calc(1.4*var(--u))}
 .mc span{color:rgba(28,28,26,.65)}
 .mc img{filter:drop-shadow(0 8px 10px rgba(28,28,26,.2))}
+/* the bar, dark like the site menu */
+.drink,.drink.house{background:#151514!important;color:#F2F0EC}
+.drink .name,.drink.house .name{color:#F2F0EC}
+.drink .no,.drink .note,.drink .meta{color:rgba(242,240,236,.55)}
+.drink .meta b{color:#F2F0EC}
+.drink img{filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
+.menu{background:#151514!important;color:#F2F0EC!important}
+.menu .meta{color:rgba(242,240,236,.55)!important}.menu .meta b{color:#F2F0EC!important}
+.mc{background:none!important;border-radius:0!important;border-top:1px solid rgba(242,240,236,.25)!important;padding:calc(1.4*var(--u)) 0 0!important}
+.mc b{font-size:calc(2.6*var(--u))!important}
+.mc span{color:rgba(242,240,236,.6)!important}
+.mc img{filter:drop-shadow(0 16px 20px rgba(0,0,0,.6))!important}
 /* order queue */
 body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
 .queue{background:#F7F5F3;color:#1C1C1A;gap:calc(2*var(--u))}
@@ -127,8 +139,8 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
       if(d){var cur=null;if(di!=null)d.rows.forEach(function(r,k){var m=toMin(r.time);if(m!=null&&m<=n.min)cur=k;});
         slides.push({ms:12000,col:d.color,html:'<section class="slide today" style="--dc:'+d.color+'">'+meta(di==null?'Starting Friday':'Today, Miami time')+'<h2><i style="background:'+d.color+'"></i>'+esc(d.day)+'</h2><div class="rows">'+d.rows.filter(function(r){return !/^Or /.test(r.title);}).map(function(r,k){return '<div class="row'+(d.rows.indexOf(r)===cur?' now':'')+'"><span>'+esc(clock(r.time))+'</span><div>'+esc(r.title)+'</div></div>';}).join('')+'</div></section>'});}
     }
-    slides.push({ms:7000,col:'#F2A65A',html:'<section class="slide bartitle" style="--dc:#F2A65A">'+meta('The bar')+'<h2>The<br>bar</h2><p>Ten drinks, each named for a moment of the weekend. Ask whoever’s behind the counter.</p></section>'});
-    drinks.forEach(function(x){slides.push({ms:7500,col:x.color,html:'<section class="slide drink'+(x.no==='01'?' house':'')+'" style="--dc:'+x.color+'"><div class="glass"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><div class="t"><p class="no">No. '+x.no+(x.no==='01'?' · The house pour':'')+(x.zero?' · No alcohol':'')+'</p><p class="name">'+esc(x.name)+'</p><p class="what">'+esc(x.what)+'</p><p class="note">'+esc(x.note)+'</p></div></section>'});});
+    slides.push({ms:7000,col:'#F2A65A',html:'<section class="slide bartitle" style="--dc:#F2A65A">'+meta('The bar')+'<h2>The<br>bar</h2><p>Five drinks, made at the house all weekend. Order from the app.</p></section>'});
+    drinks.forEach(function(x){slides.push({ms:7500,col:x.color,html:'<section class="slide drink'+(x.no==='01'?' house':'')+'" style="--dc:'+x.color+'"><div class="glass"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><div class="t"><p class="no">No. '+x.no+''+(x.zero?' · No alcohol':'')+'</p><p class="name">'+esc(x.name)+'</p><p class="what">'+esc(x.what)+'</p><p class="note">'+esc(x.note)+'</p></div></section>'});});
     slides.push({ms:14000,col:'#F2F0EC',html:'<section class="slide menu">'+meta('Drink water between rounds. Nobody drives.')+'<h2>The bar</h2><div class="mgrid">'+drinks.map(function(x){return '<div class="mc" style="background:color-mix(in srgb,'+x.color+' 45%,#fff)"><div class="im"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><b>'+esc(x.name)+'</b><span>'+esc(x.what)+'</span></div>';}).join('')+'</div></section>'});
     document.getElementById('stage').innerHTML=slides.map(function(s){return s.html;}).join('');
     show(0);

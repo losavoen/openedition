@@ -6,7 +6,7 @@
 import { put, list, del } from '@vercel/blob';
 import { checkPassword } from '../lib/guests.js';
 
-const DRINKS = ['open-edition', 'wheels-down', 'wall-label', 'water-taxi', 'golden-hour', 'little-river', 'casa-neos', 'afterparty', 'matcha-hour', 'soft-opening'];
+const DRINKS = ['artists-proof', 'signed-and-numbered', 'golden-ratio', 'private-view', 'unframed'];
 const clip = (v, n) => String(v ?? '').trim().slice(0, n);
 const DAY = 24 * 60 * 60 * 1000;
 
