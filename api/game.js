@@ -6,6 +6,7 @@
 // POST /api/game { action: 'untally', counter, key }    -> undo your own +1
 import { put, list, del } from '@vercel/blob';
 import { checkPassword } from '../lib/guests.js';
+import { ordersHandler } from '../lib/orders.js';
 
 const SQUARES = 16;
 const COUNTERS = ['giving', 'lost', 'lambo', 'uber', 'skip', 'banana'];
@@ -32,6 +33,8 @@ function score(spotted) {
 }
 
 export default async function handler(req, res) {
+  // The bar's orders share this function (Hobby plans allow 12): /api/orders is rewritten here.
+  if ((req.query && req.query.r === 'orders') || /^\/api\/orders/.test(req.url || '')) return ordersHandler(req, res);
   res.setHeader('Cache-Control', 'no-store');
   if (!checkPassword(req)) return res.status(401).json({ error: 'Wrong password' });
   try {
