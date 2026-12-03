@@ -119,21 +119,73 @@ img{display:block}
 .tabs button span{display:none}
 .tabs button.on{background:var(--day);color:var(--ink);padding:0 18px 0 14px}
 .tabs button.on span{display:inline}
-/* The bar sheet */
-.sheet.dark .pane{background:#151514;color:#F2F0EC}
-.sheet.dark .small,.sheet.dark .eyebrow{color:rgba(242,240,236,.6)}
-.barx{display:flex;flex-direction:column;gap:24px}
-.bx-hero{display:grid;grid-template-columns:120px 1fr;gap:16px;align-items:end;border-top:1px solid rgba(242,240,236,.2);padding-top:16px}
-.bx-hero img,.bx-c img{width:100%;aspect-ratio:3/4;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 12px 16px rgba(0,0,0,.45))}
+/* The bar sheet: each drink on a tile in its own colour */
+.barx{display:flex;flex-direction:column;gap:16px}
+.bx-hero{display:grid;grid-template-columns:44% 1fr;gap:12px;align-items:end;background:color-mix(in srgb,var(--dc) 55%,#fff);border-radius:24px;padding:20px 20px 20px 8px;overflow:hidden}
+.bx-hero img,.bx-c img{width:100%;aspect-ratio:3/4;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 10px 12px rgba(28,28,26,.18))}
 .bx-hero>div{display:flex;flex-direction:column;gap:8px}
-.bx-no{font-size:12px;letter-spacing:.04em;color:rgba(242,240,236,.6);display:flex;align-items:center;gap:6px}
-.bx-no::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--dc)}
-.bx-hn{font-size:40px;line-height:.9;letter-spacing:-.045em;font-weight:550;color:var(--dc)}
+.bx-no{font-size:12px;font-weight:550;letter-spacing:.04em;color:rgba(28,28,26,.6)}
+.bx-hn{font-size:40px;line-height:.9;letter-spacing:-.045em;font-weight:550}
 .bx-n{font-size:20px;line-height:1.05;letter-spacing:-.02em;font-weight:550}
 .bx-w{font-size:14px;line-height:1.4}
-.bx-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px 12px}
-.bx-c{display:flex;flex-direction:column;gap:6px;border-top:1px solid rgba(242,240,236,.2);padding-top:12px}
-.bx-c .bx-w{font-size:13px;color:rgba(242,240,236,.75)}
+.bx-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bx-c{display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--dc) 40%,#fff);border-radius:20px;padding:14px}
+.bx-c .bx-w{font-size:13px;color:rgba(28,28,26,.72)}
+/* Play */
+.score{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.score>div{background:var(--card);border-radius:var(--r);padding:12px;text-align:left}
+.score b{display:block;font-size:24px;font-weight:550;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.score b span{font-size:14px;color:var(--muted);font-weight:400}
+.score p{font-size:12px;color:var(--muted)}
+.bingo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bingo button{position:relative;aspect-ratio:1;border:0;border-radius:12px;background:var(--card);padding:7px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;font-size:10.5px;line-height:1.15;hyphens:auto}
+.bingo .n{font-size:10px;color:var(--muted);position:relative;z-index:1}
+.bingo .t{position:relative;z-index:1;font-weight:550}
+.bingo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bingo button.hit{background:var(--day)}
+.bingo button.hit img+.n,.bingo button.hit img~.t{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.bingo button.lit{box-shadow:inset 0 0 0 2px var(--ink)}
+.bingo .ok{position:absolute;right:6px;top:6px;z-index:1;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;display:grid;place-items:center}
+.lbr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px}
+.lbr .small{grid-column:1}
+.lbr b{grid-column:2;grid-row:1/3;font-size:22px;font-weight:550}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.counter{background:var(--card);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:8px}
+.counter b{font-size:32px;font-weight:550;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.counter b.pop{animation:pop .35s ease}
+@keyframes pop{50%{transform:scale(1.2)}}
+.counter p{font-size:13px;color:var(--muted);flex:1}
+.cbt{display:flex;gap:6px}
+.cbt button{border:0;border-radius:999px;height:36px;min-width:36px;background:var(--bg);font-weight:550}
+.cbt .plus{flex:1;background:var(--ink);color:#fff}
+.tabs button{padding:0 12px}
+/* Bolder pass: a day-coloured masthead, a dark Now card, coloured tiles */
+.hero{background:var(--day);margin:0 -16px;transition:background .4s}
+.hero-in{padding:24px 16px 28px;display:flex;flex-direction:column;gap:12px}
+.hero-k{font-size:13px;font-weight:550;letter-spacing:.02em}
+.hero-d{margin:0;display:flex;flex-direction:column;line-height:.86;letter-spacing:-.055em;font-weight:550}
+.hero-d span{font-size:76px}
+.hero-d b{font-size:76px;font-weight:550;color:rgba(28,28,26,.38)}
+.page{padding-top:24px}
+.now{background:var(--ink);color:#F7F5F3}
+.now .tag{background:var(--day);color:var(--ink)}
+.now .h2{font-size:26px}
+.now p.d{color:rgba(247,245,243,.72)}
+.now .links a{background:rgba(247,245,243,.12);color:#F7F5F3}
+.tl{display:flex;flex-direction:column;border-left:2px solid var(--day);margin-left:6px}
+.tl-r{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:10px 0 10px 16px;position:relative}
+.tl-r::before{content:"";position:absolute;left:-7px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--ink)}
+.tl-r .t{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-r p{font-weight:550;font-size:16px}
+.qa{background:var(--qc,var(--card));min-height:120px}
+.qa svg{width:28px;height:28px}
+.wearx{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.wearx::-webkit-scrollbar{display:none}
+.wx{flex:0 0 78%;scroll-snap-align:start;background:var(--card);border-radius:var(--r);overflow:hidden}
+.wx img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 25%}
+.wx-t{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px}
+.wx .lvl{font-size:12px;font-weight:550;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.seg button.on{background:var(--day)}
 /* Sheet and viewer */
 .sheet{position:fixed;inset:0;z-index:50;display:none}
 .sheet.on{display:block}
@@ -162,6 +214,7 @@ img{display:block}
 <button data-tab="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg><span>Today</span></button>
 <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Plan</span></button>
 <button data-tab="photos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="12" cy="12.5" r="3.5"/><path d="M8 5l1.5-2h5L16 5"/></svg><span>Photos</span></button>
+<button data-tab="play"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/></svg><span>Play</span></button>
 <button data-tab="people"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M17 14.5c2.4 0 4.1 1.6 4.5 4"/></svg><span>People</span></button>
 </div></nav>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="bg" data-close></div><div class="pane"><div class="wrap" id="sheet-body"></div></div></div>

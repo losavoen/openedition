@@ -1,5 +1,5 @@
 // Open Edition — the app for the four days in Miami.
-// Four tabs: Today (what's on now, the house, what to wear), Plan (each day's schedule),
+// Five tabs: Today (what's on now, the house, what to wear), Plan (each day's schedule),
 // Photos (one shared album, visible to everyone straight away) and People (who's coming).
 // URL switches: ?at=fri-14:30 pretends it's that day and time in Miami; ?sample shows the app with no server data.
 (function () {
@@ -74,8 +74,8 @@
   }
   // Preview only: the site's own trip photos stand in for the album.
   if (SAMPLE) {
-    var DEMO = [['Friday', ['f63505a42750c5a52910c41fafde0526', '33b2dca8bf23bad75dc01309e0e0694f', 'c4eb66219cdb3bccb6a3bd147e0dcdea']],
-      ['Saturday', ['11a1b42b2656fccd82af0047a0a10060', '487dd456b4007dab547d2dbdda5fdc60', '9839b35cc0a19e6c28087d20bc1d638b']],
+    var DEMO = [['Friday', ['f63505a42750c5a52910c41fafde0526', 'c4eb66219cdb3bccb6a3bd147e0dcdea', '9208bb2aa1b5568c58d43073ad5e76c6']],
+      ['Saturday', ['11a1b42b2656fccd82af0047a0a10060', '487dd456b4007dab547d2dbdda5fdc60', '6d5b2c5b16a2856583fe6d970384b8b9']],
       ['Sunday', ['f74d28082aed0a2416fb3f59121b5f88', 'a84798b4498739329e65cf17fed751f2', '45d3085f470d21e1b85bcaedd49351e5', 'd95dbf2f141cda43394cd25cdb42755f']]];
     DEMO.forEach(function (d, i) { S.memories.push({ id: 'demo' + i, name: 'Ilelosa', day: d[0], media: d[1].map(function (h) { return { url: A + h + '.jpg', type: 'image' }; }) }); });
   }
@@ -86,7 +86,8 @@
   function go(t) {
     tab = t;
     $$('.tabs [data-tab]').forEach(function (b) { var on = b.getAttribute('data-tab') === t; b.classList.toggle('on', on); b.setAttribute('aria-current', on ? 'page' : 'false'); });
-    ({ today: renderToday, plan: renderPlan, photos: renderPhotos, people: renderPeople })[t]();
+    ({ today: renderToday, plan: renderPlan, photos: renderPhotos, play: renderPlay, people: renderPeople })[t]();
+    if (t === 'play') loadGame().then(function () { if (tab === 'play') renderPlay(); });
     window.scrollTo(0, 0);
   }
   $$('.tabs [data-tab]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-tab')); }; });
@@ -117,19 +118,21 @@
     var start = rows.indexOf(focus);
     var later = rows.slice(start + 1, start + 4);
 
-    el.innerHTML = '<div class="page">' +
-      '<div class="stack"><p class="eyebrow">' + (p.before ? 'Miami Art Week · Dec 4–7' : 'Day ' + (p.i + 1) + ' of 4') + '</p><h1 class="h1">' + esc(title) + '</h1></div>' +
+    var dn = p.before ? 'Friday' : d.day, dd = p.before ? 4 : +d.date.slice(8);
+    el.innerHTML = '<div class="hero"><div class="hero-in"><p class="hero-k">' + (p.before ? 'Miami Art Week · starts ' + (p.daysTo === 1 ? 'tomorrow' : 'in ' + p.daysTo + ' days') : 'Day ' + (p.i + 1) + ' of 4 · Miami') + '</p>' +
+        '<h1 class="hero-d"><span>' + esc(dn) + '</span><b>Dec ' + dd + '</b></h1></div></div>' +
+      '<div class="page">' +
       (focus ? '<section class="now"><span class="tag"><i></i>' + esc(tag) + (toMin(focus.time) != null ? ' · ' + esc(clock(focus.time)) : '') + '</span><h2 class="h2">' + esc(focus.title) + '</h2>' + (focus.desc ? '<p class="d">' + esc(focus.desc) + '</p>' : '') + linksHTML(focus) + '</section>' : '') +
-      (later.length ? '<section><div class="sec-h"><h3 class="h3">Later</h3><button class="small" style="border:0;background:none;padding:0" data-go="plan">Full day →</button></div><div class="list">' +
-        later.map(function (r) { return '<div class="item"><span class="t">' + esc(clock(r.time)) + '</span><div><p class="h3" style="font-size:16px">' + esc(r.title) + '</p></div></div>'; }).join('') + '</div></section>' : '') +
+      (later.length ? '<section><div class="sec-h"><h3 class="h3">Later</h3><button class="small" style="border:0;background:none;padding:0" data-go="plan">Full day →</button></div><div class="tl">' +
+        later.map(function (r) { return '<div class="tl-r"><span class="t">' + esc(clock(r.time)) + '</span><p>' + esc(r.title) + '</p></div>'; }).join('') + '</div></section>' : '') +
       '<section class="quick">' +
-        '<button class="qa" data-q="house">' + ICON.home + '<div><b>The house</b><span>' + (S.house ? 'Address and directions' : 'Sign in to see it') + '</span></div></button>' +
-        '<button class="qa" data-q="photo">' + ICON.cam + '<div><b>Add photos</b><span>To the shared album</span></div></button>' +
-        '<a class="qa" href="' + PLAYLIST + '" target="_blank" rel="noopener">' + ICON.music + '<div><b>Soundtrack</b><span>Open in Spotify</span></div></a>' +
-        '<button class="qa" data-q="bar">' + ICON.glass + '<div><b>The bar</b><span>Ten drinks at the house</span></div></button>' +
+        '<button class="qa" style="--qc:#D8E2DC" data-q="house">' + ICON.home + '<div><b>The house</b><span>' + (S.house ? 'Address and directions' : 'Sign in to see it') + '</span></div></button>' +
+        '<button class="qa" style="--qc:#A2AEDA" data-q="photo">' + ICON.cam + '<div><b>Add photos</b><span>To the shared album</span></div></button>' +
+        '<a class="qa" style="--qc:#DCE2BE" href="' + PLAYLIST + '" target="_blank" rel="noopener">' + ICON.music + '<div><b>Soundtrack</b><span>Open in Spotify</span></div></a>' +
+        '<button class="qa" style="--qc:#F8D9C8" data-q="bar">' + ICON.glass + '<div><b>The bar</b><span>Ten drinks at the house</span></div></button>' +
       '</section>' +
-      '<section><div class="sec-h"><h3 class="h3">What to wear</h3><a class="small" href="/#wardrobe" style="text-decoration:none">All looks →</a></div><div class="stack">' +
-        (WEAR[d.day] || []).map(function (w) { return '<div class="wear"><div class="stack"><p class="label">' + esc(w.when) + '</p><p class="lvl">' + esc(w.level) + '</p><p style="font-size:14px">' + esc(w.tip) + '</p></div><img src="' + A + w.img + '.png" alt="" loading="lazy"></div>'; }).join('') +
+      '<section><div class="sec-h"><h3 class="h3">What to wear</h3><a class="small" href="/#wardrobe" style="text-decoration:none">All looks →</a></div><div class="wearx">' +
+        (WEAR[d.day] || []).map(function (w) { return '<div class="wx"><img src="' + A + w.img + '.jpg" alt="" loading="lazy"><div class="wx-t"><p class="lvl">' + esc(w.level) + '</p><p class="label">' + esc(w.when) + '</p><p class="small">' + esc(w.tip) + '</p></div></div>'; }).join('') +
       '</div></section>' +
       '<a class="btn sec" href="/">Open the site: costs, FAQs and more</a>' +
       '</div>';
@@ -145,8 +148,8 @@
         '<div class="bx-hero" style="--dc:' + hero.color + '"><img src="/assets/drinks/' + hero.id + '.png" alt=""><div><p class="bx-no">No. ' + hero.no + ' · The house pour</p><p class="bx-hn">' + esc(hero.name) + '</p><p class="bx-w">' + esc(hero.what) + '</p><p class="small">' + esc(hero.note) + '</p></div></div>' +
         '<div class="bx-grid">' + rest.map(function (d) {
           return '<div class="bx-c" style="--dc:' + d.color + '"><img src="/assets/drinks/' + d.id + '.png" alt="" loading="lazy"><p class="bx-no">No. ' + d.no + (d.zero ? ' · No alcohol' : '') + '</p><p class="bx-n">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p></div>';
-        }).join('') + '</div><a class="btn sec" href="/screen?only=bar" style="background:#F2F0EC">Show on a big screen</a><p class="small" style="text-align:center">Drink water between rounds. Nobody drives.</p></div>');
-      $('#sheet').classList.add('dark');
+        }).join('') + '</div><a class="btn" href="/screen?only=bar">Show on a big screen</a><p class="small" style="text-align:center">Drink water between rounds. Nobody drives.</p></div>');
+      
     };
     if (DRINKS) return go2();
     fetch('/assets/drinks/drinks.json').then(function (r) { return r.json(); }).then(function (j) { DRINKS = j; go2(); }).catch(function () { toast('Couldn’t load the menu'); });
@@ -271,6 +274,99 @@
     });
   }
 
+
+  // ---------- Play: Spotted, the trip game ----------
+  var SQ = [
+    'A banana taped to a wall', 'Head-to-toe white linen', 'A Lambo or a Rolls on Collins', 'A neon sign with a quote',
+    'A dog dressed better than us', 'Art or a fire exit?', 'An artist at their own booth', 'Two of us in matching outfits',
+    'A pink building', 'A flamingo, real or not', 'Someone filming a “day in my life”', 'A celebrity sighting',
+    'A piece that costs more than a house', 'A stranger compliments your fit', 'Cafecito at a ventanita', 'Sunset from the water'
+  ];
+  var COUNTERS = [
+    { id: 'giving', label: 'Times someone said “it’s giving”' }, { id: 'lost', label: 'Times we lost someone at the fair' },
+    { id: 'lambo', label: 'Lambos spotted' }, { id: 'uber', label: 'Ubers called' },
+    { id: 'skip', label: 'Songs skipped on the aux' }, { id: 'banana', label: 'Bananas on walls' }
+  ];
+  var LINES = (function () { var L = [], r, c; for (r = 0; r < 4; r++) L.push([0, 1, 2, 3].map(function (x) { return r * 4 + x; })); for (c = 0; c < 4; c++) L.push([0, 1, 2, 3].map(function (x) { return x * 4 + c; })); L.push([0, 5, 10, 15], [3, 6, 9, 12]); return L; })();
+  S.game = { players: [], tallies: {} };
+  function scoreOf(sp) { var has = {}; Object.keys(sp || {}).forEach(function (k) { has[k] = 1; }); var b = LINES.filter(function (l) { return l.every(function (i) { return has[i]; }); }).length; var n = Object.keys(has).length; return { squares: n, bingos: b, points: n + b * 3 }; }
+  function firstName(n) { return String(n || '').toLowerCase().split(' ')[0]; }
+  function me() { var k = firstName(S.name); return S.game.players.filter(function (p) { return firstName(p.name) === k; })[0] || { name: S.name, spotted: {}, squares: 0, bingos: 0, points: 0 }; }
+  function loadGame() { if (SAMPLE) return Promise.resolve(); return api('/api/game').then(function (j) { S.game = j; S.game.players = j.players || []; S.game.tallies = j.tallies || {}; }).catch(function () {}); }
+
+  function renderPlay() {
+    var el = $('#main'); setDay(S.days[phase().i]);
+    var mine = me(), sp = mine.spotted || {}, sc = scoreOf(sp);
+    var rank = S.game.players.indexOf(S.game.players.filter(function (p) { return firstName(p.name) === firstName(S.name); })[0]) + 1;
+    var lit = {}; LINES.forEach(function (l) { if (l.every(function (i) { return sp[i]; })) l.forEach(function (i) { lit[i] = 1; }); });
+    el.innerHTML = '<div class="page">' +
+      '<div class="stack"><p class="eyebrow">The trip game</p><h1 class="h1">Spotted</h1><p class="small">See it, snap it, tap it. One point a square, three more for every full line.</p></div>' +
+      '<div class="score"><div><b>' + sc.squares + '<span>/16</span></b><p>Spotted</p></div><div><b>' + sc.bingos + '</b><p>Lines</p></div><div><b>' + sc.points + '</b><p>Points</p></div><div><b>' + (rank > 0 ? '#' + rank : '–') + '</b><p>Place</p></div></div>' +
+      '<div class="bingo">' + SQ.map(function (t, i) {
+        var hit = sp[i], ph = hit && hit.photo;
+        return '<button data-sq="' + i + '" class="' + (hit ? 'hit' : '') + (lit[i] ? ' lit' : '') + '">' + (ph ? '<img src="' + esc(ph) + '" alt="">' : '') + '<span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t">' + esc(t) + '</span>' + (hit ? '<span class="ok">✓</span>' : '') + '</button>';
+      }).join('') + '</div>' +
+      '<section><div class="sec-h"><h2 class="h3">Leaderboard</h2><span class="small">Live</span></div><div class="list">' + (S.game.players.length ? S.game.players.map(function (p, i) {
+        return '<div class="item lb' + (firstName(p.name) === firstName(S.name) ? ' cur' : '') + '"><span class="t">' + String(i + 1).padStart(2, '0') + '</span><div class="lbr"><p class="h3" style="font-size:16px">' + esc(p.name) + '</p><span class="small">' + p.squares + ' squares · ' + p.bingos + ' lines</span><b>' + p.points + '</b></div></div>';
+      }).join('') : '<div class="item"><span class="t">–</span><p class="small">Nobody’s on the board yet. Spot something.</p></div>') + '</div></section>' +
+      '<section><div class="sec-h"><h2 class="h3">Keep count</h2><span class="small">Everyone adds to these</span></div><div class="counters">' + COUNTERS.map(function (c) {
+        return '<div class="counter"><b>' + (S.game.tallies[c.id] || 0) + '</b><p>' + c.label + '</p><div class="cbt"><button data-undo="' + c.id + '" aria-label="Undo">↺</button><button data-plus="' + c.id + '" class="plus" aria-label="Add one">+1</button></div></div>';
+      }).join('') + '</div></section>' +
+      '</div>';
+    $$('[data-sq]', el).forEach(function (b) { b.onclick = function () { if (!S.name) { askName(function () { spotSheet(+b.getAttribute('data-sq')); }); return; } spotSheet(+b.getAttribute('data-sq')); }; });
+    $$('[data-plus]', el).forEach(function (b) { b.onclick = function () { tally(b.getAttribute('data-plus'), b); }; });
+    $$('[data-undo]', el).forEach(function (b) { b.onclick = function () { untally(b.getAttribute('data-undo')); }; });
+  }
+  function spotSheet(i) {
+    var hit = (me().spotted || {})[i];
+    if (hit) {
+      sheet('<p class="eyebrow">Square ' + String(i + 1).padStart(2, '0') + ' · spotted</p><h2 class="h2">' + esc(SQ[i]) + '</h2>' + (hit.photo ? '<img src="' + esc(hit.photo) + '" alt="" style="width:100%;border-radius:16px">' : '') + '<button class="btn sec" id="sq-un">Unmark this square</button>');
+      $('#sq-un').onclick = function () { saveSpot(i, 'unspot'); };
+      return;
+    }
+    sheet('<p class="eyebrow">Square ' + String(i + 1).padStart(2, '0') + '</p><h2 class="h2">' + esc(SQ[i]) + '</h2><p class="small">Add a photo as proof. It goes on your card and into the shared album.</p>' +
+      '<label class="btn">Take a photo<input type="file" accept="image/*" capture="environment" id="sq-cam" hidden></label>' +
+      '<label class="btn sec">Choose from library<input type="file" accept="image/*" id="sq-lib" hidden></label>' +
+      '<button class="btn sec" id="sq-trust">I saw it, no photo</button>');
+    ['#sq-cam', '#sq-lib'].forEach(function (sel) { $(sel).onchange = function (e) { var f = e.target.files && e.target.files[0]; if (f) proof(i, f); }; });
+    $('#sq-trust').onclick = function () { saveSpot(i, 'spot'); };
+  }
+  function proof(i, f) {
+    if (SAMPLE) { saveSpot(i, 'spot', URL.createObjectURL(f)); return; }
+    toast('Uploading…');
+    prep(f).then(function (blob) { return window.OEUpload('album/spotted-' + Date.now() + '.jpg', blob, { access: 'public', handleUploadUrl: '/api/upload', clientPayload: '{}', contentType: 'image/jpeg' }); })
+      .then(function (b) {
+        var p = phase(), day = !p.before && !p.after ? S.days[p.i].day : '';
+        api('/api/memories', { method: 'POST', body: JSON.stringify({ kind: 'memory', name: S.name, day: day, note: 'Spotted: ' + SQ[i], media: [{ url: b.url, type: 'image/jpeg' }] }) }).then(function (j) { if (j.id && j.token) { S.mine[j.id] = j.token; store.set('mine', S.mine); } loadPhotos(); }).catch(function () {});
+        saveSpot(i, 'spot', b.url);
+      }).catch(function (err) { toast(err.message || 'Upload failed'); });
+  }
+  function saveSpot(i, action, photo) {
+    var before = me().bingos || 0;
+    var after = function () { closeSheet(); var m = me(), sc = scoreOf(m.spotted); toast(action === 'spot' ? (sc.bingos > before ? 'Line! +3' : 'Spotted. +1') : 'Unmarked'); renderPlay(); };
+    if (SAMPLE) {
+      var m = me(); if (S.game.players.indexOf(m) < 0) S.game.players.push(m);
+      if (action === 'spot') m.spotted[i] = { photo: photo || '' }; else delete m.spotted[i];
+      var sc = scoreOf(m.spotted); m.squares = sc.squares; m.bingos = sc.bingos; m.points = sc.points;
+      S.game.players.sort(function (a, b) { return b.points - a.points; }); after(); return;
+    }
+    api('/api/game', { method: 'POST', body: JSON.stringify({ action: action, name: S.name, id: i, photo: photo || '' }) }).then(loadGame).then(after).catch(function (err) { toast(err.message); });
+  }
+  function tally(id, btn) {
+    S.game.tallies[id] = (S.game.tallies[id] || 0) + 1;
+    var b = btn.closest('.counter').querySelector('b'); b.textContent = S.game.tallies[id]; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
+    if (SAMPLE) return;
+    api('/api/game', { method: 'POST', body: JSON.stringify({ action: 'tally', counter: id }) }).then(function (j) { var k = store.get('taps', {}); (k[id] = k[id] || []).push(j.key); store.set('taps', k); }).catch(function () { toast('Couldn’t save that one'); });
+  }
+  function untally(id) {
+    var k = store.get('taps', {}), key = (k[id] || []).pop();
+    if (!key && !SAMPLE) { toast('Nothing of yours to undo'); return; }
+    S.game.tallies[id] = Math.max(0, (S.game.tallies[id] || 0) - 1); renderPlay();
+    if (SAMPLE) return;
+    store.set('taps', k);
+    api('/api/game', { method: 'POST', body: JSON.stringify({ action: 'untally', counter: id, key: key }) }).catch(function () {});
+  }
+
   // ---------- People ----------
   function renderPeople() {
     var el = $('#main'); setDay(S.days[phase().i]);
@@ -321,7 +417,7 @@
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(function () {});
   who();
   var first = Q.get('tab');
-  load().then(function () { tickClock(); setInterval(tickClock, 30000); go(['today', 'plan', 'photos', 'people'].indexOf(first) >= 0 ? first : 'today'); });
+  load().then(function () { tickClock(); setInterval(tickClock, 30000); go(['today', 'plan', 'photos', 'play', 'people'].indexOf(first) >= 0 ? first : 'today'); });
   // Keep the album fresh while the app is open.
   setInterval(function () { if (SAMPLE || document.hidden) return; loadPhotos().then(function () { if (tab === 'photos' && !$('#viewer').classList.contains('on') && !$('#up').textContent) renderPhotos(); }); }, 60000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && tab === 'today') renderToday(); });
