@@ -108,6 +108,21 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
   .drink{grid-template-columns:1fr;grid-template-rows:55% auto;gap:calc(3*var(--u))}
   .mgrid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}
 }
+/* live photo wall */
+.wall{background:#0E0E0D;color:#F2F0EC;gap:calc(2*var(--u))}
+.wall h2{font-size:calc(5*var(--u));letter-spacing:-.04em;font-weight:550}
+.wgrid{flex:1;min-height:0;display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:calc(1.2*var(--u))}
+.wgrid figure{margin:0;position:relative;overflow:hidden;border-radius:calc(1.2*var(--u));background:#222}
+.wgrid figure:first-child{grid-row:1/3}
+.wgrid img,.wgrid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.slide.on .wgrid img{animation:wkb 12s linear both}
+@keyframes wkb{from{transform:scale(1)}to{transform:scale(1.08)}}
+.wgrid figcaption{position:absolute;left:calc(1.2*var(--u));bottom:calc(1*var(--u));font-size:calc(1.4*var(--u));letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+/* now pouring */
+.pour{position:fixed;right:calc(3*var(--u));top:calc(3*var(--u));z-index:6;display:flex;align-items:center;gap:calc(1.2*var(--u));padding:calc(.8*var(--u)) calc(2*var(--u)) calc(.8*var(--u)) calc(.8*var(--u));border-radius:999px;background:rgba(242,240,236,.95);color:#151514;font-size:calc(1.7*var(--u));transform:translateY(-160%);transition:transform .7s cubic-bezier(.2,.7,0,1);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.pour.on{transform:none}
+.pour img{height:calc(5*var(--u));width:calc(4*var(--u));object-fit:contain}
+.pour b{font-weight:550}
 /* controls: show on tap, then hide */
 .ctl{position:fixed;left:50%;bottom:calc(2*var(--u) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:8px;padding:6px;border-radius:999px;background:rgba(242,240,236,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;transition:opacity .3s;z-index:5;cursor:auto}
 .ctl.on{opacity:1}
@@ -120,6 +135,7 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
 <body>
 <div id="stage"></div>
 <div class="prog" id="prog"></div>
+<div class="pour" id="pour"><img alt=""><span></span></div>
 <div class="ctl" id="ctl"><button id="b-prev" aria-label="Previous">←</button><button id="b-play">Pause</button><button id="b-next" aria-label="Next">→</button><button id="b-full">Full screen</button></div>
 <script>
 (function(){
@@ -131,7 +147,7 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
   function toMin(t){var m=String(t).match(/^(\d{1,2}):(\d{2})/);return m?+m[1]*60+ +m[2]:null;}
   function clock(t){var m=toMin(t);if(m==null)return t;var h=Math.floor(m/60),mm=m%60,ap=h>=12?'pm':'am';h=h%12||12;return h+(mm?':'+String(mm).padStart(2,'0'):'')+ap;}
   var slides=[], i=0, playing=true, timer=null, started=0;
-  function build(days,drinks){
+  function build(days,drinks,mem){
     var n=miami(), di=DAYS[n.date]; var d=days[di==null?(n.date>'2026-12-07'?3:0):di];
     var meta=function(r){return '<div class="meta"><span><b>Open Edition</b> · Miami Art Week</span><span>'+(r||'December 4–7, 2026')+'</span></div>';};
     if(ONLY!=='bar'){
@@ -139,6 +155,8 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
       if(d){var cur=null;if(di!=null)d.rows.forEach(function(r,k){var m=toMin(r.time);if(m!=null&&m<=n.min)cur=k;});
         slides.push({ms:12000,col:d.color,html:'<section class="slide today" style="--dc:'+d.color+'">'+meta(di==null?'Starting Friday':'Today, Miami time')+'<h2><i style="background:'+d.color+'"></i>'+esc(d.day)+'</h2><div class="rows">'+d.rows.filter(function(r){return !/^Or /.test(r.title);}).map(function(r,k){return '<div class="row'+(d.rows.indexOf(r)===cur?' now':'')+'"><span>'+esc(clock(r.time))+'</span><div>'+esc(r.title)+'</div></div>';}).join('')+'</div></section>'});}
     }
+    var pics=[];(mem||[]).slice().sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt));}).forEach(function(m){(m.media||[]).forEach(function(x){if(x.type!=='video'&&pics.length<5)pics.push({u:x.url,n:String(m.name||'').split(/\s+/)[0],d:m.day||''});});});
+    if(ONLY!=='bar'&&pics.length>=3){slides.push({ms:12000,col:'#F2F0EC',html:'<section class="slide wall">'+meta('Live from the album')+'<h2>Just in</h2><div class="wgrid">'+pics.map(function(p){return '<figure><img src="'+esc(p.u)+'" alt=""><figcaption>'+esc(p.d)+(p.n?' · '+esc(p.n):'')+'</figcaption></figure>';}).join('')+'</div></section>'});}
     slides.push({ms:7000,col:'#F2A65A',html:'<section class="slide bartitle" style="--dc:#F2A65A">'+meta('The bar')+'<h2>The<br>bar</h2><p>Five drinks, made at the house all weekend. Order from the app.</p></section>'});
     drinks.forEach(function(x){slides.push({ms:7500,col:x.color,html:'<section class="slide drink'+(x.no==='01'?' house':'')+'" style="--dc:'+x.color+'"><div class="glass"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><div class="t"><p class="no">No. '+x.no+''+(x.zero?' · No alcohol':'')+'</p><p class="name">'+esc(x.name)+'</p><p class="what">'+esc(x.what)+'</p><p class="note">'+esc(x.note)+'</p></div></section>'});});
     slides.push({ms:14000,col:'#F2F0EC',html:'<section class="slide menu">'+meta('Drink water between rounds. Nobody drives.')+'<h2>The bar</h2><div class="mgrid">'+drinks.map(function(x){return '<div class="mc" style="background:color-mix(in srgb,'+x.color+' 45%,#fff)"><div class="im"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><b>'+esc(x.name)+'</b><span>'+esc(x.what)+'</span></div>';}).join('')+'</div></section>'});
@@ -178,8 +196,18 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
     document.getElementById('ctl').style.display='none';document.body.style.cursor='auto';
     return;
   }
-  Promise.all([fetch('/app/itinerary.json').then(function(r){return r.json();}),fetch('/assets/drinks/drinks.json').then(function(r){return r.json();})])
-    .then(function(a){build(a[0].days||[],a[1]);}).catch(function(){document.getElementById('stage').innerHTML='<section class="slide on welcome"><h1>Open<br>Edition</h1></section>';});
+  // now pouring: the newest drink order slides in at the top
+  function pour(drinks){
+    if(Q.has('sample')||Q.has('still'))return;var by={},seen=null;drinks.forEach(function(d){by[d.id]=d;});var el=document.getElementById('pour');
+    var go=function(){fetch('/api/orders',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(j){var os=(j.orders||[]);
+      if(seen){var f=os.filter(function(o){return !seen[o.id]&&!o.done;})[0];if(f){var d=by[f.drink]||{name:f.drink};el.querySelector('img').src='/assets/drinks/'+f.drink+'.png';el.querySelector('span').innerHTML='Now pouring · <b>'+esc(d.name)+'</b> for '+esc(f.name);el.classList.add('on');setTimeout(function(){el.classList.remove('on');},9000);}}
+      seen={};os.forEach(function(o){seen[o.id]=1;});}).catch(function(){});};
+    go();setInterval(go,10000);
+  }
+  var SAMPLE=Q.has('sample');
+  var memP=SAMPLE?Promise.resolve({memories:[{name:'Ilelosa',day:'Friday',createdAt:'1',media:[{url:'/assets/f63505a42750c5a52910c41fafde0526.jpg'}]},{name:'Ilelosa',day:'Saturday',createdAt:'2',media:[{url:'/assets/11a1b42b2656fccd82af0047a0a10060.jpg'},{url:'/assets/487dd456b4007dab547d2dbdda5fdc60.jpg'}]},{name:'Ilelosa',day:'Sunday',createdAt:'3',media:[{url:'/assets/f74d28082aed0a2416fb3f59121b5f88.jpg'},{url:'/assets/a84798b4498739329e65cf17fed751f2.jpg'}]}]}):fetch('/api/memories',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};});
+  Promise.all([fetch('/app/itinerary.json').then(function(r){return r.json();}),fetch('/assets/drinks/drinks.json').then(function(r){return r.json();}),memP])
+    .then(function(a){build(a[0].days||[],a[1],a[2].memories||[]);pour(a[1]);}).catch(function(){document.getElementById('stage').innerHTML='<section class="slide on welcome"><h1>Open<br>Edition</h1></section>';});
 })();
 </script>
 </body>

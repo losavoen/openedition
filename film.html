@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Film · Open Edition</title>
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<style>
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-550.woff2') format('woff2');font-weight:550;font-display:swap}
+/* The recap as a film: everyone's photos and b-roll, cut by day, with titles and credits.
+   Made for the projector and the iPad. ?sample plays it with site photos. */
+:root{--fg:#F2F0EC;--mute:rgba(242,240,236,.6);--u:min(1vw,1.78vh);--dc:#D8E2DC}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+p,h1,h2{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.screen{position:fixed;inset:0;overflow:hidden;background:#000}
+.shot{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
+.shot.on{opacity:1}
+.shot img,.shot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.06) saturate(.92) sepia(.08)}
+.shot .bg{filter:blur(40px) brightness(.45) saturate(1.2);transform:scale(1.2)}
+.shot .fit{object-fit:contain}
+.kb{animation:kb var(--d,4s) linear both}
+@keyframes kb{from{transform:scale(1.02) translate(var(--x0,0),var(--y0,0))}to{transform:scale(1.14) translate(var(--x1,0),var(--y1,0))}}
+/* titles */
+.card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:calc(2*var(--u));padding:0 8vw;opacity:0;transition:opacity 1.1s ease;z-index:3}
+.card.on{opacity:1}
+.card .k{font-size:calc(1.6*var(--u));letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.card h1{font-size:calc(15*var(--u));line-height:.84;letter-spacing:-.055em;font-weight:550}
+.card h2{font-size:calc(9*var(--u));line-height:.9;letter-spacing:-.05em;font-weight:550}
+.card .s{font-size:calc(2.2*var(--u));color:var(--mute)}
+.card .dot{width:calc(2*var(--u));height:calc(2*var(--u));border-radius:50%;background:var(--dc)}
+.card.chap{background:radial-gradient(50% 60% at 50% 55%,color-mix(in srgb,var(--dc) 35%,transparent),transparent 70%)}
+.card .cast{display:flex;flex-wrap:wrap;justify-content:center;gap:calc(1*var(--u)) calc(4*var(--u));font-size:calc(5*var(--u));letter-spacing:-.04em;font-weight:550;max-width:80vw}
+.card .cast span{opacity:0;transform:translateY(10px);transition:opacity .8s ease,transform .8s ease}
+.card.on .cast span{opacity:1;transform:none}
+.big{font-size:calc(18*var(--u))!important}
+/* lower third */
+.lt{position:absolute;left:calc(5*var(--u));bottom:calc(9*var(--u));z-index:4;display:flex;flex-direction:column;gap:6px;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+.lt.on{opacity:1;transform:none}
+.lt .a{font-size:calc(1.5*var(--u));letter-spacing:.18em;text-transform:uppercase;color:rgba(242,240,236,.8);display:flex;gap:10px;align-items:center}
+.lt .a i{width:8px;height:8px;border-radius:50%;background:var(--dc)}
+.lt .b{font-size:calc(3*var(--u));letter-spacing:-.02em;font-weight:550;max-width:60vw}
+.tc{position:absolute;right:calc(5*var(--u));bottom:calc(9*var(--u));z-index:4;font-size:calc(1.5*var(--u));letter-spacing:.14em;color:rgba(242,240,236,.75);font-variant-numeric:tabular-nums;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+/* letterbox, grain, vignette */
+.lb{position:fixed;left:0;right:0;height:6.5vh;background:#000;z-index:5;transition:height 1.2s ease}
+.lb.t{top:0}.lb.b{bottom:0}
+body.open .lb{height:0}
+.grain{position:fixed;inset:-50%;z-index:6;pointer-events:none;opacity:.09;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:grain .5s steps(4) infinite}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+.vig{position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(120% 90% at 50% 50%,transparent 55%,rgba(0,0,0,.55))}
+/* credits */
+.roll{position:absolute;left:0;right:0;top:100%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:calc(5*var(--u));text-align:center;padding-bottom:40vh}
+.roll section{display:flex;flex-direction:column;gap:calc(1*var(--u))}
+.roll .k{font-size:calc(1.5*var(--u));letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.roll p{font-size:calc(3*var(--u));letter-spacing:-.02em}
+.roll h1{font-size:calc(9*var(--u));letter-spacing:-.055em;font-weight:550;line-height:.9}
+/* start + controls */
+.start{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(3*var(--u));background:#0B0B0A;text-align:center;padding:24px}
+.start h1{font-size:calc(11*var(--u));letter-spacing:-.055em;line-height:.86;font-weight:550}
+.start p{color:var(--mute);font-size:calc(2*var(--u));max-width:640px;line-height:1.45}
+.start .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.start .play{background:var(--fg);color:#0B0B0A;border-radius:999px;padding:18px 34px;font-weight:550;font-size:19px;display:inline-flex;gap:12px;align-items:center}
+.start .ghost{border-radius:999px;padding:18px 26px;font-size:17px;background:rgba(242,240,236,.1)}
+.start .ghost.set{background:rgba(242,240,236,.22)}
+.start .meta{font-size:14px;color:var(--mute);letter-spacing:.06em}
+.start.off{display:none}
+.ctl{position:fixed;left:50%;bottom:calc(2*var(--u) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;display:flex;gap:6px;padding:6px;border-radius:999px;background:rgba(30,30,28,.75);opacity:0;transition:opacity .3s;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.ctl.on{opacity:1}
+.ctl button{padding:12px 18px;border-radius:999px;font-size:15px;font-weight:550}
+.ctl button:hover{background:rgba(242,240,236,.12)}
+.prog{position:fixed;left:0;bottom:0;height:2px;background:var(--fg);opacity:.5;z-index:9;width:0}
+</style>
+</head>
+<body>
+<div class="screen" id="screen"></div>
+<div class="lb t"></div><div class="lb b"></div><div class="vig"></div><div class="grain"></div>
+<div class="lt" id="lt"><p class="a"><i></i><span id="lt-a"></span></p><p class="b" id="lt-b"></p></div>
+<p class="tc" id="tc"></p>
+<div class="prog" id="prog"></div>
+
+<div class="start" id="start">
+  <p class="meta">OPEN EDITION PRESENTS</p>
+  <h1>The film</h1>
+  <p id="start-p">Everyone’s photos and b-roll from the weekend, cut together by day. Put it on the big screen, turn the lights down.</p>
+  <div class="row">
+    <button class="play" id="go">▶ Play the film</button>
+    <label class="ghost" id="music-l">♪ Add music<input type="file" accept="audio/*" id="music" hidden></label>
+  </div>
+  <p class="meta" id="count"></p>
+</div>
+<div class="ctl" id="ctl"><button id="b-pp">Pause</button><button id="b-next">Skip →</button><button id="b-full">Full screen</button><button id="b-again">Start over</button></div>
+
+<script>
+(function () {
+  'use strict';
+  var Q = new URLSearchParams(location.search), SAMPLE = Q.has('sample');
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var CH = [
+    { day: 'Friday', date: 'FRI 12.04', t: 'Wheels down', color: '#D8E2DC' },
+    { day: 'Saturday', date: 'SAT 12.05', t: 'The fairs', color: '#A2AEDA' },
+    { day: 'Sunday', date: 'SUN 12.06', t: 'Casa Neos', color: '#DCE2BE' },
+    { day: 'Monday', date: 'MON 12.07', t: 'Last swim', color: '#F8ECEA' }
+  ];
+  var A = '/assets/';
+  var DEMO = { Friday: ['f63505a42750c5a52910c41fafde0526', 'c4eb66219cdb3bccb6a3bd147e0dcdea', '9208bb2aa1b5568c58d43073ad5e76c6'], Saturday: ['11a1b42b2656fccd82af0047a0a10060', '487dd456b4007dab547d2dbdda5fdc60', '6d5b2c5b16a2856583fe6d970384b8b9', 'ce9c479ce68a77630ab0c0e8cee3ed96'], Sunday: ['f74d28082aed0a2416fb3f59121b5f88', '45d3085f470d21e1b85bcaedd49351e5'], Monday: ['a84798b4498739329e65cf17fed751f2', 'd95dbf2f141cda43394cd25cdb42755f'] };
+  var PER_DAY = 22, PHOTO = 3600, CLIP = 6000;
+
+  function load() {
+    if (SAMPLE) {
+      var mem = [];
+      CH.forEach(function (c) { (DEMO[c.day] || []).forEach(function (h, k) { mem.push({ name: 'Ilelosa', day: c.day, note: k === 0 ? '' : '', media: [{ url: A + h + '.jpg', type: 'image' }], createdAt: Date.now() }); }); });
+      return Promise.all([Promise.resolve(mem), drinks()]);
+    }
+    return Promise.all([fetch('/api/memories', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { memories: [] }; }).then(function (j) { return j.memories || []; }).catch(function () { return []; }), drinks()]);
+  }
+  function drinks() { return fetch('/assets/drinks/drinks.json').then(function (r) { return r.json(); }).catch(function () { return []; }); }
+
+  var reel = [], cast = [], DR = [], k = -1, timer = null, playing = false, started = 0, dur = 0, audio = null;
+
+  function build(mem, dr) {
+    DR = dr;
+    var people = {};
+    mem.forEach(function (m) { var n = String(m.name || '').trim().split(/\s+/)[0]; if (n && n !== 'Someone') people[n] = (people[n] || 0) + 1; });
+    cast = Object.keys(people).sort(function (a, b) { return people[b] - people[a]; });
+    var items = 0;
+    reel = [{ type: 'pre' }, { type: 'title' }];
+    if (cast.length) reel.push({ type: 'cast' });
+    CH.forEach(function (c, ci) {
+      var shots = [];
+      mem.filter(function (m) { return m.day === c.day; }).sort(function (a, b) { return String(a.createdAt).localeCompare(String(b.createdAt)); })
+        .forEach(function (m) { (m.media || []).forEach(function (x) { shots.push({ type: x.type === 'video' ? 'clip' : 'photo', url: x.url, who: String(m.name || '').split(/\s+/)[0], note: m.note || '', ch: c }); }); });
+      if (!shots.length) return;
+      // keep clips, thin photos evenly if there are too many
+      if (shots.length > PER_DAY) { var step = shots.length / PER_DAY, keep = []; for (var s = 0; s < PER_DAY; s++) keep.push(shots[Math.floor(s * step)]); shots.forEach(function (x) { if (x.type === 'clip' && keep.indexOf(x) < 0 && keep.length < PER_DAY + 6) keep.push(x); }); shots = keep; }
+      items += shots.length;
+      reel.push({ type: 'chap', ch: c, n: ci + 1 });
+      shots.forEach(function (x) { reel.push(x); });
+    });
+    if (dr.length) reel.push({ type: 'bar' });
+    reel.push({ type: 'end' }, { type: 'credits' });
+    $('#count').textContent = items ? items + ' photos and clips · ' + cast.length + (cast.length === 1 ? ' person' : ' people') : 'The film fills in as people add to the album.';
+    if (!items) $('#go').textContent = '▶ Play the titles';
+  }
+
+  function clearShots(keep) { [].slice.call($('#screen').children).forEach(function (e) { if (e !== keep) { e.classList.remove('on'); setTimeout(function () { if (e.parentNode) { var v = e.querySelector('video'); if (v) v.pause(); e.remove(); } }, 1300); } }); }
+  function lower(a, b) { $('#lt-a').textContent = a || ''; $('#lt-b').textContent = b || ''; $('#lt').classList.toggle('on', !!(a || b)); }
+  function card(html, cls, col) { var d = document.createElement('div'); d.className = 'card ' + (cls || ''); if (col) d.style.setProperty('--dc', col); d.innerHTML = html; $('#screen').appendChild(d); requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('on'); }); }); clearShots(d); return d; }
+  var rnd = function (a) { return (Math.random() * 2 - 1) * a + '%'; };
+
+  function show(n) {
+    clearTimeout(timer); k = n; if (k >= reel.length) { finish(); return; }
+    var r = reel[k], ms = 4000;
+    document.body.classList.toggle('open', r.type === 'credits' || r.type === 'pre');
+    lower(); $('#tc').textContent = '';
+    if (r.type === 'pre') { card('<p class="k">Open Edition presents</p>'); ms = 3200; }
+    else if (r.type === 'title') { card('<h1 class="big">Open<br>Edition</h1><p class="s">Miami Art Week · December 4–7, 2026</p>'); ms = 5200; }
+    else if (r.type === 'cast') { var c = card('<p class="k">Starring</p><div class="cast">' + cast.map(function (n, j) { return '<span style="transition-delay:' + (0.3 + j * 0.25) + 's">' + esc(n) + '</span>'; }).join('') + '</div>'); ms = 3000 + cast.length * 450; }
+    else if (r.type === 'chap') { document.documentElement.style.setProperty('--dc', r.ch.color); card('<span class="dot"></span><p class="k">Chapter ' + r.n + ' · ' + r.ch.day + '</p><h2>' + esc(r.ch.t) + '</h2>', 'chap', r.ch.color); ms = 3600; }
+    else if (r.type === 'photo' || r.type === 'clip') {
+      var d = document.createElement('div'); d.className = 'shot';
+      if (r.type === 'photo') {
+        d.innerHTML = '<img class="bg" src="' + esc(r.url) + '" alt=""><img class="kb" src="' + esc(r.url) + '" alt="">';
+        var im = d.querySelector('.kb'); im.style.setProperty('--d', (PHOTO + 1200) / 1000 + 's'); im.style.setProperty('--x0', rnd(1.5)); im.style.setProperty('--y0', rnd(1.5)); im.style.setProperty('--x1', rnd(2.5)); im.style.setProperty('--y1', rnd(2.5));
+        im.onload = function () { if (im.naturalHeight > im.naturalWidth * 1.05 && innerWidth > innerHeight) im.classList.add('fit'); };
+        ms = PHOTO;
+      } else {
+        d.innerHTML = '<video class="bg" muted playsinline preload="auto" src="' + esc(r.url) + '"></video><video muted playsinline preload="auto" src="' + esc(r.url) + '"></video>';
+        var vs = d.querySelectorAll('video'), v = vs[1];
+        v.addEventListener('loadedmetadata', function () { if (v.videoHeight > v.videoWidth * 1.05 && innerWidth > innerHeight) v.classList.add('fit'); var len = Math.min(CLIP, Math.max(2500, (v.duration || 6) * 1000 - 300)); clearTimeout(timer); timer = setTimeout(next, len); dur = len; started = Date.now(); });
+        vs.forEach(function (x) { var p = x.play(); if (p && p.catch) p.catch(function () {}); });
+        ms = CLIP;
+      }
+      $('#screen').appendChild(d); requestAnimationFrame(function () { requestAnimationFrame(function () { d.classList.add('on'); }); }); clearShots(d);
+      var prev = reel[k - 1];
+      if (r.note || !prev || prev.who !== r.who || prev.type === 'chap') setTimeout(function () { if (reel[k] === r) lower(r.ch.date + ' · ' + (r.type === 'clip' ? 'B-roll by ' : 'Shot by ') + r.who, r.note); }, 600);
+      $('#tc').textContent = r.ch.date;
+    }
+    else if (r.type === 'bar') { card('<p class="k">Intermission · The bar</p><h2>' + DR.map(function (x) { return esc(x.name); }).join('<br>') + '</h2>', '', '#F2A65A'); $('#screen').lastChild.querySelector('h2').style.fontSize = 'calc(5.4*var(--u))'; ms = 5200; }
+    else if (r.type === 'end') { card('<h1>Open<br>Edition</h1><p class="s">Thank you for coming</p>'); ms = 4800; }
+    else if (r.type === 'credits') {
+      var roll = document.createElement('div'); roll.className = 'roll';
+      roll.innerHTML = '<section><p class="k">Open Edition</p><h1>Miami Art Week</h1><p>December 4–7, 2026</p></section>' +
+        (cast.length ? '<section><p class="k">Starring</p>' + cast.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</section>' : '') +
+        '<section><p class="k">Shot by</p><p>Everyone, on our phones</p></section>' +
+        (DR.length ? '<section><p class="k">Drinks</p>' + DR.map(function (x) { return '<p>' + esc(x.name) + '</p>'; }).join('') + '</section>' : '') +
+        '<section><p class="k">Locations</p><p>Wynwood</p><p>Miami Beach</p><p>The Design District</p><p>Casa Neos</p></section>' +
+        '<section><p class="k">Designed and built by</p><p>Ilelosa</p></section>' +
+        '<section><p class="k">Built with</p><p>Claude</p><p>Hosted on Vercel</p></section>' +
+        '<section><h1>See you<br>next time</h1></section>';
+      $('#screen').appendChild(roll); clearShots(roll);
+      var H = roll.scrollHeight + innerHeight; ms = Math.max(16000, H * 22);
+      roll.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-' + H + 'px)' }], { duration: ms, easing: 'linear', fill: 'forwards' });
+    }
+    dur = ms; started = Date.now();
+    if (playing) timer = setTimeout(next, ms);
+  }
+  function next() { show(k + 1); }
+  function finish() { playing = false; if (audio) fadeAudio(); $('#start').classList.remove('off'); $('#go').textContent = '▶ Play it again'; }
+  function fadeAudio() { var a = audio, v = a.volume, t = setInterval(function () { v -= 0.05; if (v <= 0) { clearInterval(t); a.pause(); a.volume = 1; } else a.volume = v; }, 120); }
+
+  (function tick() { var p = $('#prog'); p.style.width = playing && reel.length ? Math.min(100, ((k + Math.min(1, (Date.now() - started) / dur)) / reel.length) * 100) + '%' : '0'; requestAnimationFrame(tick); })();
+
+  $('#music').onchange = function () { var f = this.files && this.files[0]; if (!f) return; audio = new Audio(URL.createObjectURL(f)); audio.loop = true; $('#music-l').classList.add('set'); $('#music-l').firstChild.textContent = '♪ ' + f.name.replace(/\.[^.]+$/, '').slice(0, 28); };
+  $('#go').onclick = function () {
+    $('#start').classList.add('off'); playing = true;
+    var el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen; if (fs && !Q.has('still')) try { fs.call(el); } catch (e) {}
+    if (audio) { audio.currentTime = 0; audio.play().catch(function () {}); }
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {});
+    show(0);
+  };
+  var ctl = $('#ctl'), hide;
+  document.addEventListener('pointermove', poke); document.addEventListener('pointerdown', function (e) { if (!ctl.contains(e.target)) poke(); });
+  function poke() { if ($('#start').classList.contains('off')) { ctl.classList.add('on'); clearTimeout(hide); hide = setTimeout(function () { ctl.classList.remove('on'); }, 2800); } }
+  $('#b-pp').onclick = function () { playing = !playing; this.textContent = playing ? 'Pause' : 'Play'; document.querySelectorAll('video').forEach(function (v) { playing ? v.play().catch(function () {}) : v.pause(); }); if (audio) playing ? audio.play() : audio.pause(); clearTimeout(timer); if (playing) timer = setTimeout(next, Math.max(800, dur - (Date.now() - started))); };
+  $('#b-next').onclick = function () { var j = k + 1; while (j < reel.length && reel[j].type !== 'chap' && reel[j].type !== 'end') j++; show(Math.min(j, reel.length - 1)); };
+  $('#b-again').onclick = function () { show(0); };
+  $('#b-full').onclick = function () { var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen; if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); else if (f) f.call(el); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') $('#b-next').click(); if (e.key === ' ') { e.preventDefault(); $('#b-pp').click(); } if (e.key === 'f') $('#b-full').click(); });
+
+  load().then(function (a) { build(a[0], a[1]); });
+  window.__film = { show: function (n) { playing = false; $('#start').classList.add('off'); show(n); }, reel: function () { return reel; } };
+})();
+</script>
+</body>
+</html>

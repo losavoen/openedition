@@ -159,7 +159,7 @@
         '<div id="bx-orders">' + ordersHTML() + '</div><div class="mlist">' + DRINKS.map(function (d) {
           return '<div class="mr" style="--dc:' + d.color + '"><div class="mr-t"><p class="bx-no">' + d.no + (d.zero ? ' · No alcohol' : '') + '</p><p class="bx-n">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p><button class="bx-ord" data-order="' + d.id + '">Order</button></div><img src="/assets/drinks/' + d.id + '.png" alt="" loading="lazy"></div>';
         }).join('') + '</div>' +
-        '<a class="btn" href="/screen?only=orders" style="background:#F2F0EC;color:#151514">Open the order screen for the bar</a><a class="btn sec" href="/screen?only=bar" style="background:transparent;color:#F2F0EC;box-shadow:inset 0 0 0 1px rgba(242,240,236,.3)">Show the menu on a big screen</a><p class="small" style="text-align:center">Water between rounds. Nobody drives.</p></div>');
+        '<a class="btn" href="/bar" style="background:#F2F0EC;color:#151514">Open the bar on the iPad</a><a class="btn sec" href="/screen" style="background:transparent;color:#F2F0EC;box-shadow:inset 0 0 0 1px rgba(242,240,236,.3)">Play the big screen</a><p class="small" style="text-align:center">Water between rounds. Nobody drives.</p></div>');
       $('#sheet').classList.add('dark');
       $$('[data-close]', $('#sheet')).forEach(function (b) { b.onclick = closeSheet; });
       wireOrders();
@@ -223,7 +223,7 @@
     var count = list.reduce(function (a, m) { return a + m.media.length; }, 0);
     el.innerHTML = '<div class="page">' +
       '<div class="stack"><p class="eyebrow">' + count + (count === 1 ? ' photo or video' : ' photos and videos') + ' · everyone can see them</p><h1 class="h1">Photos</h1></div>' +
-      '<button class="btn" data-q="photo">' + ICON.plus + 'Add photos or videos</button>' +
+      '<div class="row2"><button class="btn" data-q="photo">' + ICON.plus + 'Add photos or b-roll</button><a class="btn sec" href="/film' + (SAMPLE ? '?sample' : '') + '">' + ICON.vid + 'Watch the film</a></div>' +
       '<div id="up"></div>' +
       (order.length ? order.map(function (k) {
         var items = []; byDay[k].slice().reverse().forEach(function (m) { m.media.forEach(function (x, j) { items.push({ m: m, j: j, x: x }); }); });
