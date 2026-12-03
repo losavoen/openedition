@@ -14,9 +14,43 @@
      "desc": "MIA is about 20 minutes from the house and FLL is 40 to 50. Share an Uber with anyone landing around the same time."
     },
     {
-     "time": "Daytime",
-     "title": "If you’re in early",
-     "desc": "Rest at the house or walk around the Design District. Nothing’s planned until the mixer."
+     "time": "11:00",
+     "title": "Louis Vuitton at LVMH The Studio",
+     "desc": "For whoever’s in early. Louis Vuitton artisans give live demonstrations at LVMH’s Art Week space in the Design District, 140 NE 39th St, 3rd floor. Open 11 to 4.",
+     "links": [
+      {
+       "label": "Details",
+       "url": "https://thestudiomiami.lvmh.com/"
+      },
+      {
+       "label": "Map",
+       "url": "https://www.google.com/maps/search/?api=1&query=140%20NE%2039th%20St%2C%20Miami%2C%20FL"
+      }
+     ]
+    },
+    {
+     "time": "13:00",
+     "title": "Matcha, lunch or errands",
+     "desc": "Sayo and I will use this time for groceries, content and anything the house needs. Join us or rest."
+    },
+    {
+     "time": "15:00",
+     "title": "Untitled Art and InScope",
+     "desc": "Two beachfront fairs on Ocean Drive, four blocks apart: Untitled at 12th Street and InScope at 8th Street. InScope is open 11 to 7 with tickets from $60. Check Untitled’s hours on its site. Head back by 6 to change for the mixer.",
+     "links": [
+      {
+       "label": "Untitled",
+       "url": "https://untitledartfairs.com/tickets"
+      },
+      {
+       "label": "InScope",
+       "url": "https://www.miamiandbeaches.com/event/inscope/10895"
+      },
+      {
+       "label": "Map",
+       "url": "https://www.google.com/maps/search/?api=1&query=Ocean%20Drive%20and%2012th%20Street%2C%20Miami%20Beach%2C%20FL"
+      }
+     ]
     },
     {
      "time": "19:00",
@@ -144,34 +178,13 @@
     },
     {
      "time": "20:00",
-     "title": "Dinner at The Taco Stand",
-     "desc": "Wynwood, 313 NW 25th St, around the corner from Everyday People. Fish tacos and carne asada fries. Cheap and quick before the party.",
-     "links": [
-      {
-       "label": "Menu",
-       "url": "https://letstaco.com"
-      },
-      {
-       "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=The%20Taco%20Stand%2C%20313%20NW%2025th%20St%2C%20Miami%2C%20FL"
-      }
-     ]
-    },
-    {
-     "time": "22:00",
-     "title": "Everyday People",
-     "desc": "The Art Week party, Saturday, December 5 at Wynwood Marketplace. Last year tickets were about $35.",
-     "links": [
-      {
-       "label": "Tickets on DICE",
-       "url": "https://dice.fm/partner/tickets/event/q2wkl9-everyday-people-miami-5th-dec-wynwood-marketplace-miami-tickets"
-      }
-     ]
+     "title": "Dinner, place to be decided",
+     "desc": "Something low-key before the night. I’ll share the spot in the group chat."
     },
     {
      "time": "Late",
-     "title": "Or Soulection, if we get off the waitlist",
-     "desc": "We’re on the waitlist. If we get in, we’ll go to Soulection instead of Everyday People. I’ll confirm in the group chat."
+     "title": "Soulection",
+     "desc": "We all have tickets. Details and timing in the group chat."
     }
    ]
   },
