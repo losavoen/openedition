@@ -8,199 +8,109 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="The Bar">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#121211">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F4F1EA">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png">
 <style>
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-550.woff2') format('woff2');font-weight:550;font-display:swap}
-/* The bar on the iPad at the counter. Printed menu cards on a dark counter.
-   Type: Aspekta 400 for every title, name and label (labels in spaced capitals, like the site); 550 only on buttons. */
-:root{--table:#141312;--paper:#F3EFE6;--ink:#1C1C1A;--rule:rgba(28,28,26,.28);--inkm:rgba(28,28,26,.58);--fg:#F2F0EC;--mute:rgba(242,240,236,.55);--faint:rgba(242,240,236,.14);--dc:#F2A65A;
-  --u:min(1vw,1.42vh);--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
-  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .38 0 0 0 0 .32 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* The bar on the iPad at the counter: a printed menu, the recipe for whoever's mixing,
+   and rounds (who's in for the next one), since six friends drink in rounds, not orders. */
+:root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:rgba(28,28,26,.5);--rule:rgba(28,28,26,.18);--m:clamp(20px,3.2vw,40px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--table);color:var(--fg);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-p,h1,h2,h3{margin:0;font-weight:400}
-button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-.lab{font-size:calc(1.2*var(--u));letter-spacing:.08em;text-transform:uppercase}
-.app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;padding-top:var(--safe-t)}
-.paper{background-color:var(--paper);background-image:var(--grain);color:var(--ink)}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;overflow:hidden;-webkit-user-select:none;user-select:none}
+p,h1,h2,h3,ol,ul{margin:0;padding:0;font-weight:400}
+li{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.mute{color:var(--mute)}
+.app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:22px var(--m) 14px;border-bottom:1px solid var(--ink)}
+.top .wm{font-size:19px;letter-spacing:-.045em}
+.body{display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);min-height:0}
 
-/* top bar */
-.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:calc(2.4*var(--u)) calc(3.4*var(--u)) calc(1.6*var(--u))}
-.brand{color:var(--mute)}.brand b{font-weight:400;color:var(--fg)}
-.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(242,240,236,.08)}
-.seg button{padding:calc(1*var(--u)) calc(2.6*var(--u));border-radius:999px;font-size:calc(1.7*var(--u));font-weight:550;color:var(--mute);display:flex;align-items:center;gap:8px;transition:background .25s,color .25s}
-.seg button.on{background:var(--paper);color:var(--ink)}
-.seg .ct{min-width:1.7em;height:1.7em;border-radius:999px;background:var(--dc);color:var(--ink);font-size:.78em;display:inline-grid;place-items:center;padding:0 .45em}
-.seg .ct:empty{display:none}
-.clock{justify-self:end;color:var(--mute);display:flex;align-items:center;gap:10px}
-.clock i{width:8px;height:8px;border-radius:50%;background:#7BD88F}
-.clock i.off{background:#E0332F}
-.view{position:relative;min-height:0;display:none}
-.view.on{display:grid}
+/* the menu */
+.menu{padding:0 var(--m);display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--rule)}
+.menu .hd{display:flex;justify-content:space-between;padding:18px 0 10px}
+.menu ol{flex:1;display:flex;flex-direction:column;min-height:0}
+.menu li{flex:1 1 0;min-height:0;border-top:1px solid var(--rule)}
+.menu li:last-child{border-bottom:1px solid var(--rule)}
+.row{width:100%;height:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 56px;align-items:center;gap:12px;color:var(--mute);transition:color .25s}
+.row .n{font-size:12px;letter-spacing:.06em;font-variant-numeric:tabular-nums;align-self:start;padding-top:clamp(14px,2.4vh,22px)}
+.row .nm{display:block;font-size:clamp(26px,3.6vw,40px);letter-spacing:-.04em;line-height:1}
+.row .wt{display:block;font-size:14px;margin-top:6px;line-height:1.3}
+.row img{height:clamp(48px,9vh,76px);width:56px;object-fit:contain;opacity:.35;transition:opacity .25s}
+.row.on{color:var(--ink)}
+.row.on img{opacity:1}
+.row .in{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink)}
 
-/* menu */
-.menu{grid-template-columns:minmax(0,30fr) minmax(0,70fr)}
-.rail{display:flex;flex-direction:column;padding:calc(1*var(--u)) calc(2.4*var(--u)) calc(3*var(--u) + var(--safe-b)) calc(3.4*var(--u));min-height:0}
-.rail h1{font-size:calc(7.4*var(--u));line-height:.88;letter-spacing:-.05em;margin-bottom:calc(1.4*var(--u))}
-.rail .intro{color:var(--mute);font-size:calc(1.5*var(--u));line-height:1.45;margin-bottom:calc(2.4*var(--u));max-width:24em}
-.rail ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;flex:1;min-height:0}
-.rail li{flex:1 1 0;min-height:0;max-height:calc(11*var(--u));border-top:1px solid var(--faint)}
-.rail li:last-child{border-bottom:1px solid var(--faint)}
-.rail li button{width:100%;height:100%;display:grid;grid-template-columns:calc(5*var(--u)) 1fr auto;align-items:center;text-align:left;color:var(--mute);transition:color .3s}
-.rail .nm{font-size:calc(2.4*var(--u));letter-spacing:-.025em;line-height:1.05}
-.rail .sw{width:10px;height:10px;border-radius:50%;background:var(--c);opacity:0;transition:opacity .3s}
-.rail li button.on{color:var(--fg)}
-.rail li button.on .sw{opacity:1}
+/* the side: rounds + recipe */
+.side{display:flex;flex-direction:column;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 var(--m) 28px}
+.blk{padding:18px 0 22px;border-bottom:1px solid var(--rule)}
+.blk:last-child{border-bottom:0}
+.blk .hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.rounds li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:baseline;padding:12px 0;border-top:1px solid var(--rule)}
+.rounds li:first-child{border-top:0;padding-top:0}
+.rounds .rn{font-size:22px;letter-spacing:-.03em}
+.rounds .rn i{font-style:normal;color:var(--mute)}
+.rounds .who{grid-column:1;font-size:13px;color:var(--mute)}
+.rounds .pour{grid-row:1/3;grid-column:2;align-self:center;font-size:13px;border-bottom:1px solid var(--ink);padding-bottom:1px}
+.none{font-size:15px;color:var(--mute);line-height:1.45}
+.recipe h2{font-size:30px;letter-spacing:-.04em;line-height:1;margin-bottom:16px}
+.for{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.for button{width:34px;height:34px;border:1px solid var(--rule);border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;text-align:center}
+.for b{font-weight:400;font-size:20px;min-width:1.4em;text-align:center;font-variant-numeric:tabular-nums}
+.ing li{display:grid;grid-template-columns:84px 1fr;padding:7px 0;border-top:1px solid var(--rule);font-size:16px}
+.ing li:last-child{border-bottom:1px solid var(--rule)}
+.ing .q{font-variant-numeric:tabular-nums}
+.how{font-size:15px;line-height:1.5;margin-top:14px;max-width:34em}
+.join{margin-top:18px;display:inline-flex;gap:10px;align-items:baseline;font-size:17px;border-bottom:1px solid var(--ink);padding-bottom:2px}
 
-.stage{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;gap:calc(4*var(--u));padding:calc(1*var(--u)) calc(3.4*var(--u)) calc(3*var(--u) + var(--safe-b)) calc(1*var(--u));touch-action:pan-y}
-.card{position:relative;height:100%;max-height:calc(72*var(--u));aspect-ratio:5/7;border-radius:calc(1*var(--u));padding:calc(2.4*var(--u)) calc(2.6*var(--u));display:flex;flex-direction:column;box-shadow:0 calc(2.4*var(--u)) calc(5*var(--u)) rgba(0,0,0,.5),0 1px 0 rgba(255,255,255,.6) inset;transition:opacity .35s ease,transform .5s cubic-bezier(.2,.7,0,1)}
-.card.out{opacity:0;transform:translateY(calc(1.4*var(--u))) rotate(.6deg)}
-.card .hd{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:calc(1*var(--u));border-bottom:1px solid var(--rule);color:var(--inkm)}
-.card .im{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(1.4*var(--u)) 0}
-.card .im img{height:100%;max-width:80%;object-fit:contain;filter:drop-shadow(0 calc(1.2*var(--u)) calc(1.2*var(--u)) rgba(60,45,30,.25))}
-.card h2{text-align:center;font-size:calc(4.8*var(--u));line-height:.95;letter-spacing:-.045em;margin-bottom:calc(1.6*var(--u))}
-.ing{list-style:none;margin:0 auto;padding:0;width:78%;border:1px solid var(--ink)}
-.ing li{text-align:center;font-size:calc(1.45*var(--u));padding:calc(.55*var(--u)) 0;border-top:1px solid var(--ink)}
-.ing li:first-child{border-top:0}
-.card .ft{display:grid;grid-template-columns:auto 1fr;gap:calc(1.4*var(--u));align-items:baseline;margin-top:calc(1.8*var(--u));padding-top:calc(1*var(--u));border-top:1px solid var(--rule)}
-.card .ft .lab{color:var(--inkm)}
-.card .ft p:last-child{font-size:calc(1.5*var(--u));text-align:right}
-.aside{display:flex;flex-direction:column;gap:calc(2.4*var(--u));width:calc(22*var(--u))}
-.order{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--paper);color:var(--ink);border-radius:999px;padding:calc(1.8*var(--u)) calc(2.4*var(--u));font-size:calc(1.9*var(--u));font-weight:550;transition:transform .15s}
-.order:active{transform:scale(.96)}
-.order i{width:10px;height:10px;border-radius:50%;background:var(--dc)}
-.scan{display:flex;flex-direction:column;gap:calc(1.2*var(--u));padding-top:calc(2.4*var(--u));border-top:1px solid var(--faint);color:var(--mute)}
-.qr{width:calc(13*var(--u));aspect-ratio:1;padding:calc(1*var(--u));border-radius:calc(.8*var(--u))}
-.qr img{width:100%;height:100%;display:block}
-.pager{display:flex;gap:6px}
-.pager i{width:22px;height:2px;background:var(--faint)}
-.pager i.on{background:var(--fg)}
+/* who's in */
+.pick{position:fixed;inset:0;z-index:20;background:var(--paper);display:flex;flex-direction:column;padding:22px var(--m) 28px;opacity:0;pointer-events:none;transition:opacity .25s}
+.pick.on{opacity:1;pointer-events:auto}
+.pick .hd{display:flex;justify-content:space-between;align-items:baseline;padding-bottom:14px;border-bottom:1px solid var(--ink)}
+.pick h2{font-size:clamp(34px,5vw,56px);letter-spacing:-.05em;line-height:.95;margin:28px 0 22px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));border-top:1px solid var(--rule)}
+.names button{padding:18px 0;font-size:24px;letter-spacing:-.03em;border-bottom:1px solid var(--rule)}
+.other{display:flex;gap:16px;align-items:baseline;margin-top:22px}
+.other input{flex:1;max-width:360px;font:inherit;font-size:22px;letter-spacing:-.02em;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--ink);padding:8px 0;outline:none;border-radius:0;-webkit-user-select:text;user-select:text}
+.other button{font-size:15px;border-bottom:1px solid var(--ink)}
+.note{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;background:var(--ink);color:var(--paper);padding:12px 18px;font-size:15px;transition:opacity .25s,transform .3s;z-index:30;white-space:nowrap}
+.note.on{opacity:1;transform:translate(-50%,0)}
 
-/* orders: paper tickets */
-.orders{grid-template-rows:auto 1fr;padding:calc(1*var(--u)) calc(3.4*var(--u)) calc(3*var(--u) + var(--safe-b));gap:calc(2*var(--u))}
-.ohead{display:flex;justify-content:space-between;align-items:flex-end}
-.ohead h1{font-size:calc(7.4*var(--u));line-height:.88;letter-spacing:-.05em}
-.ohead p{color:var(--mute)}
-.olist{overflow:auto;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(26*var(--u)),1fr));gap:calc(2*var(--u));align-content:start;padding-bottom:calc(4*var(--u))}
-.tk{border-radius:calc(.8*var(--u));padding:calc(1.8*var(--u)) calc(2*var(--u));display:flex;flex-direction:column;gap:calc(1.2*var(--u));box-shadow:0 calc(1.4*var(--u)) calc(3*var(--u)) rgba(0,0,0,.45);animation:pop .5s cubic-bezier(.2,.7,0,1)}
-@keyframes pop{from{transform:translateY(14px) rotate(-1deg);opacity:0}}
-.tk .hd{display:flex;justify-content:space-between;padding-bottom:calc(.8*var(--u));border-bottom:1px solid var(--rule);color:var(--inkm)}
-.tk .hd b{font-weight:400;color:var(--ink)}
-.tk .bd{display:grid;grid-template-columns:calc(8*var(--u)) 1fr;gap:calc(1.4*var(--u));align-items:center}
-.tk img{width:100%;height:calc(12*var(--u));object-fit:contain}
-.tk h3{font-size:calc(3*var(--u));letter-spacing:-.04em;line-height:.95;margin-bottom:calc(.8*var(--u))}
-.tk .wt{font-size:calc(1.35*var(--u));color:var(--inkm);line-height:1.4}
-.tk .made{align-self:stretch;padding:calc(1.2*var(--u));border-radius:999px;background:var(--ink);color:var(--paper);font-weight:550;font-size:calc(1.6*var(--u))}
-.tk.doneit{opacity:.3}
-.tk.past{opacity:.5;box-shadow:none;animation:none;padding:calc(1.2*var(--u)) calc(1.6*var(--u))}
-.tk.past .bd{grid-template-columns:calc(4*var(--u)) 1fr}.tk.past img{height:calc(6*var(--u))}.tk.past h3{font-size:calc(2*var(--u));margin:0}
-.empty{grid-column:1/-1;padding:calc(8*var(--u)) 0;text-align:center;color:var(--mute);font-size:calc(1.9*var(--u));line-height:1.5}
-.empty b{display:block;font-weight:400;color:var(--fg);font-size:calc(4.4*var(--u));letter-spacing:-.045em;margin-bottom:8px}
-.sec{grid-column:1/-1;color:var(--mute);padding-top:calc(2*var(--u));border-top:1px solid var(--faint)}
-
-/* order sheet */
-.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .3s;z-index:20}
-.scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:50%;top:50%;width:min(600px,86vw);transform:translate(-50%,-46%);opacity:0;pointer-events:none;transition:opacity .3s,transform .45s cubic-bezier(.2,.7,0,1);z-index:21;border-radius:16px;padding:28px;box-shadow:0 40px 80px rgba(0,0,0,.5)}
-.sheet.on{opacity:1;transform:translate(-50%,-50%);pointer-events:auto}
-.sheet .sd{display:flex;gap:18px;align-items:center;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--rule)}
-.sheet .sd img{width:70px;height:90px;object-fit:contain}
-.sheet .sd p{color:var(--inkm)}
-.sheet .sd h3{font-size:34px;letter-spacing:-.045em;line-height:1;margin-top:6px}
-.sheet label{display:block;color:var(--inkm);margin-bottom:12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.chips button{padding:11px 18px;border-radius:999px;border:1px solid var(--rule);font-size:17px}
-.chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.sheet input{width:100%;font:inherit;font-size:20px;color:var(--ink);background:rgba(255,255,255,.5);border:1px solid var(--rule);border-radius:12px;padding:15px 16px;outline:none;-webkit-user-select:text;user-select:text}
-.sheet input:focus{border-color:var(--ink)}
-.sheet .row{display:flex;gap:10px;margin-top:22px}
-.sheet .row button{flex:1;padding:17px;border-radius:999px;font-weight:550;font-size:17px;border:1px solid var(--rule)}
-.sheet .row .go{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.sheet .row .go:disabled{opacity:.3}
-
-/* sent */
-.sent{position:fixed;inset:0;z-index:30;display:grid;place-items:center;text-align:center;background:var(--table);opacity:0;pointer-events:none;transition:opacity .35s}
-.sent.on{opacity:1;pointer-events:auto}
-.sent div{display:flex;flex-direction:column;align-items:center;gap:calc(1.6*var(--u))}
-.sent img{height:calc(30*var(--u));filter:drop-shadow(0 30px 40px rgba(0,0,0,.6))}
-.sent p{color:var(--mute)}
-.sent h2{font-size:calc(6.4*var(--u));letter-spacing:-.05em;line-height:.95}
-.toast{position:fixed;left:50%;bottom:calc(3*var(--u) + var(--safe-b));transform:translate(-50%,20px);opacity:0;background:var(--paper);color:var(--ink);padding:14px 22px;border-radius:999px;font-size:16px;transition:opacity .3s,transform .4s cubic-bezier(.2,.7,0,1);z-index:40;display:flex;gap:10px;align-items:center;white-space:nowrap;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.toast i{width:10px;height:10px;border-radius:50%;background:var(--dc)}
-.toast.on{opacity:1;transform:translate(-50%,0)}
-
-/* portrait iPad */
 @media (orientation:portrait){
-  :root{--u:min(1.4vw,1vh)}
-  .brand span{display:none}
-  .menu{grid-template-columns:1fr;grid-template-rows:1fr auto auto}
-  .rail{display:contents}
-  .rail h1,.rail .intro{display:none}
-  .stage{grid-row:1;flex-direction:column;padding:calc(1*var(--u)) calc(3.4*var(--u)) calc(1*var(--u));gap:calc(2.4*var(--u))}
-  .card{height:auto;width:min(100%,calc(60*var(--u)));max-height:none;flex:1;min-height:0;aspect-ratio:auto}
-  .aside{width:min(100%,calc(60*var(--u)));flex-direction:row;align-items:center;gap:calc(2*var(--u))}
-  .order{flex:1}
-  .scan{flex-direction:row;align-items:center;border:0;padding:0}
-  .scan .lab{max-width:12em}
-  .qr{width:calc(9*var(--u))}
-  .pager{display:none}
-  .rail ol{grid-row:3;flex-direction:row;padding:calc(1.6*var(--u)) calc(3.4*var(--u)) calc(2*var(--u) + var(--safe-b));gap:calc(1*var(--u))}
-  .rail li{border:0!important;max-height:none}
-  .rail li button{grid-template-columns:1fr;align-items:start;align-content:start;gap:6px;padding:calc(1.2*var(--u));border-radius:calc(1*var(--u));background:rgba(242,240,236,.05);height:calc(10*var(--u))}
-  .rail li button.on{background:rgba(242,240,236,.13)}
-  .rail .nm{font-size:calc(1.9*var(--u))}
-  .rail .sw{display:none}
-  .olist{grid-template-columns:1fr 1fr}
+  .body{grid-template-columns:1fr;grid-template-rows:minmax(0,56fr) minmax(0,44fr)}
+  .menu{border-right:0;border-bottom:1px solid var(--ink)}
+  .menu .hd{padding-top:14px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="top">
-    <p class="brand lab"><b>Open Edition</b> <span>· The bar</span></p>
-    <nav class="seg" role="tablist">
-      <button class="on" data-v="menu" role="tab">Menu</button>
-      <button data-v="orders" role="tab">Orders <span class="ct" id="ct"></span></button>
-    </nav>
-    <p class="clock lab"><i id="live"></i><span id="clock"></span></p>
-  </header>
-
-  <section class="view menu on" id="v-menu">
-    <aside class="rail">
-      <h1>The bar</h1>
-      <p class="intro">Five drinks, made at the house all weekend. Water between rounds. Nobody drives.</p>
-      <ol id="rail"></ol>
-    </aside>
-    <div class="stage" id="stage">
-      <article class="card paper" id="card"></article>
-      <div class="aside">
-        <button class="order" id="order"><i></i>Order this</button>
-        <div class="scan"><span class="qr paper"><img src="/assets/qr-app.svg" alt="QR code for the app"></span><p class="lab">Or scan to order from your phone</p></div>
-        <div class="pager" id="pager"></div>
+  <header class="top"><p class="wm">Open Edition</p><p class="cap" id="clock"></p></header>
+  <div class="body">
+    <section class="menu">
+      <div class="hd"><p class="cap">The bar</p><p class="cap mute">Made at the house</p></div>
+      <ol id="list"></ol>
+    </section>
+    <aside class="side">
+      <div class="blk">
+        <div class="hd"><p class="cap">Next rounds</p><p class="cap mute" id="rcount"></p></div>
+        <ul class="rounds" id="rounds"></ul>
       </div>
-    </div>
-  </section>
-
-  <section class="view orders" id="v-orders">
-    <div class="ohead"><h1>Orders</h1><p class="lab" id="osub">Tap Made when it’s handed over</p></div>
-    <div class="olist" id="olist"></div>
-  </section>
+      <div class="blk recipe" id="recipe"></div>
+    </aside>
+  </div>
 </div>
 
-<div class="scrim" id="scrim"></div>
-<div class="sheet paper" id="sheet">
-  <div class="sd"><img id="s-img" alt=""><div><p class="lab" id="s-no"></p><h3 id="s-name"></h3></div></div>
-  <label class="lab" for="s-who">Who’s it for?</label>
-  <div class="chips" id="chips"></div>
-  <input id="s-who" placeholder="Type a name" autocomplete="off" autocapitalize="words" maxlength="40">
-  <div class="row"><button id="s-cancel">Cancel</button><button class="go" id="s-go" disabled>Send to the bar</button></div>
+<div class="pick" id="pick">
+  <div class="hd"><p class="cap">Who’s in?</p><button class="cap" id="p-close">Close</button></div>
+  <h2 id="p-t"></h2>
+  <div class="names" id="names"></div>
+  <div class="other"><input id="p-in" placeholder="Someone else" maxlength="40" autocomplete="off" autocapitalize="words"><button id="p-add">Count them in</button></div>
 </div>
-<div class="sent" id="sent"><div><img id="sent-img" alt=""><p class="lab">Sent to the bar</p><h2 id="sent-t"></h2></div></div>
-<div class="toast" id="toast"><i></i><span></span></div>
+<p class="note" id="note"></p>
 
 <script>
 (function () {
@@ -208,157 +118,97 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   var Q = new URLSearchParams(location.search), SAMPLE = Q.has('sample');
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var store = {
-    get: function (k, d) { try { var v = localStorage.getItem('oe-bar-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-    set: function (k, v) { try { localStorage.setItem('oe-bar-' + k, JSON.stringify(v)); } catch (e) {} }
-  };
-  var DRINKS = [], BY = {}, ORDERS = [], i = 0, view = 'menu', idleAt = Date.now(), seen = null, names = store.get('names', []);
+  var store = { get: function (k, d) { try { var v = localStorage.getItem('oe-bar-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem('oe-bar-' + k, JSON.stringify(v)); } catch (e) {} } };
+  var DRINKS = [], BY = {}, ORDERS = [], i = 0, serves = 1, names = store.get('names', []);
 
   function api(path, opt) {
     opt = opt || {}; opt.credentials = 'same-origin'; opt.cache = 'no-store';
     if (opt.body) opt.headers = { 'Content-Type': 'application/json' };
     return fetch(path, opt).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Try again'); return j; }); });
   }
-  function toast(t, col) { var el = $('#toast'); el.querySelector('span').textContent = t; el.querySelector('i').style.background = col || 'var(--dc)'; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove('on'); }, 3200); }
-
-  // clock, Miami time
-  function tick() { $('#clock').textContent = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date()) + ' · Miami'; }
+  function note(t) { var n = $('#note'); n.textContent = t; n.classList.add('on'); clearTimeout(note.t); note.t = setTimeout(function () { n.classList.remove('on'); }, 2600); }
+  function tick() { var d = new Date(); $('#clock').textContent = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'long', hour: 'numeric', minute: '2-digit' }).format(d); }
   tick(); setInterval(tick, 15000);
 
-  // views
-  function setView(v) {
-    view = v;
-    document.querySelectorAll('.seg button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
-    $('#v-menu').classList.toggle('on', v === 'menu'); $('#v-orders').classList.toggle('on', v === 'orders');
-    if (v === 'orders') drawOrders();
+  // rounds: everyone who's in for a drink that hasn't been poured yet
+  function rounds() {
+    var g = {};
+    ORDERS.filter(function (o) { return !o.done; }).forEach(function (o) { (g[o.drink] = g[o.drink] || []).push(o); });
+    return Object.keys(g).map(function (k) { return { drink: k, people: g[k].sort(function (a, b) { return a.at - b.at; }), at: Math.min.apply(null, g[k].map(function (o) { return o.at; })) }; }).sort(function (a, b) { return a.at - b.at; });
   }
-  document.querySelectorAll('.seg button').forEach(function (b) { b.onclick = function () { setView(b.getAttribute('data-v')); }; });
+  function fmt(q) { if (!q) return ''; var w = Math.floor(q), f = Math.round((q - w) * 4) / 4, fr = { 0.25: '¼', 0.5: '½', 0.75: '¾' }[f] || ''; if (f === 1) { w++; fr = ''; } return (w ? w : '') + fr || '0'; }
 
-  // menu
-  function drawRail() {
-    $('#rail').innerHTML = DRINKS.map(function (d, k) {
-      return '<li><button data-i="' + k + '" style="--c:' + d.color + '"><span class="lab">' + d.no + '</span><span class="nm">' + esc(d.name) + '</span><span class="sw"></span></button></li>';
+  function draw() {
+    var R = rounds(), inFor = {};
+    R.forEach(function (r) { inFor[r.drink] = r.people.length; });
+    $('#list').innerHTML = DRINKS.map(function (d, k) {
+      return '<li><button class="row' + (k === i ? ' on' : '') + '" data-i="' + k + '"><span class="n">' + d.no + '</span><span><span class="nm">' + esc(d.name) + '</span><span class="wt">' + esc(d.what) + (d.zero ? ' · no alcohol' : '') + (inFor[d.id] ? ' · <span class="in">' + inFor[d.id] + ' in</span>' : '') + '</span></span><img src="/assets/drinks/' + d.id + '.png" alt=""></button></li>';
     }).join('');
-    $('#pager').innerHTML = DRINKS.map(function () { return '<i></i>'; }).join('');
-    document.querySelectorAll('#rail button').forEach(function (b) { b.onclick = function () { poke(); select(+b.getAttribute('data-i')); }; });
-  }
-  function select(k, instant) {
-    i = (k + DRINKS.length) % DRINKS.length; var d = DRINKS[i];
-    document.documentElement.style.setProperty('--dc', d.color);
-    document.querySelectorAll('#rail button').forEach(function (b, j) { b.classList.toggle('on', j === i); });
-    document.querySelectorAll('#pager i').forEach(function (p, j) { p.classList.toggle('on', j === i); });
-    var card = $('#card');
-    var put = function () {
-      card.innerHTML = '<div class="hd"><p class="lab">No. ' + d.no + '</p><p class="lab">(' + (d.zero ? 'No alcohol' : 'House pour') + ')</p></div>' +
-        '<div class="im"><img src="/assets/drinks/' + d.id + '.png" alt=""></div><h2>' + esc(d.name) + '</h2>' +
-        '<ul class="ing">' + String(d.what).split(/,\s*/).map(function (x) { return '<li>' + esc(x.charAt(0).toUpperCase() + x.slice(1)) + '</li>'; }).join('') + '</ul>' +
-        '<div class="ft"><p class="lab">Tasting</p><p>' + esc(d.note) + '</p></div>';
-      card.classList.remove('out');
-    };
-    if (instant) return put();
-    card.classList.add('out'); clearTimeout(select.t); select.t = setTimeout(put, 300);
-  }
-  // swipe
-  (function () {
-    var st = $('#stage'), x0 = null, y0 = 0;
-    st.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
-    st.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { poke(); select(i + (dx < 0 ? 1 : -1)); } });
-  })();
-  document.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight') { poke(); select(i + 1); } if (e.key === 'ArrowLeft') { poke(); select(i - 1); } });
-  // when nobody touches it for a while, it walks through the menu on its own
-  function poke() { idleAt = Date.now(); }
-  document.addEventListener('pointerdown', poke);
-  if (!Q.has('still')) setInterval(function () { if (view === 'menu' && !$('#sheet').classList.contains('on') && Date.now() - idleAt > 25000) { select(i + 1); idleAt = Date.now() - 18000; } }, 1000);
-
-  // ordering
-  var pick = '';
-  function openSheet() {
-    var d = DRINKS[i]; pick = '';
-    $('#s-img').src = '/assets/drinks/' + d.id + '.png'; $('#s-no').textContent = 'No. ' + d.no; $('#s-name').textContent = d.name;
-    $('#chips').innerHTML = names.slice(0, 8).map(function (n) { return '<button>' + esc(n) + '</button>'; }).join('');
-    document.querySelectorAll('#chips button').forEach(function (b) { b.onclick = function () { pick = b.textContent; $('#s-who').value = ''; document.querySelectorAll('#chips button').forEach(function (x) { x.classList.toggle('on', x === b); }); check(); }; });
-    $('#s-who').value = ''; check();
-    $('#scrim').classList.add('on'); $('#sheet').classList.add('on');
-  }
-  function closeSheet() { $('#scrim').classList.remove('on'); $('#sheet').classList.remove('on'); $('#s-who').blur(); }
-  function who() { return ($('#s-who').value.trim() || pick).slice(0, 40); }
-  function check() { $('#s-go').disabled = !who(); }
-  $('#s-who').addEventListener('input', function () { if (this.value) { pick = ''; document.querySelectorAll('#chips button').forEach(function (x) { x.classList.remove('on'); }); } check(); });
-  $('#s-who').addEventListener('keydown', function (e) { if (e.key === 'Enter' && who()) $('#s-go').click(); });
-  $('#order').onclick = function () { poke(); openSheet(); };
-  $('#scrim').onclick = closeSheet; $('#s-cancel').onclick = closeSheet;
-  $('#s-go').onclick = function () { var n = who(); if (!n) return; send(DRINKS[i].id, n); };
-  function send(drink, name) {
-    var d = BY[drink];
-    names = [name].concat(names.filter(function (x) { return x.toLowerCase() !== name.toLowerCase(); })).slice(0, 12); store.set('names', names);
-    var shown = function (o) {
-      closeSheet(); ORDERS.unshift(o); seen[o.id] = 1; count();
-      $('#sent-img').src = '/assets/drinks/' + d.id + '.png'; $('#sent-t').textContent = d.name + ' for ' + name;
-      $('#sent').classList.add('on'); setTimeout(function () { $('#sent').classList.remove('on'); }, 2600);
-    };
-    if (SAMPLE) return shown({ id: 's' + Date.now(), name: name, drink: drink, at: Date.now(), done: false });
-    $('#s-go').disabled = true;
-    api('/api/orders', { method: 'POST', body: JSON.stringify({ action: 'order', name: name, drink: drink }) })
-      .then(function (j) { shown({ id: j.id, name: name, drink: drink, at: Date.now(), done: false }); })
-      .catch(function (e) { toast(e.message || 'Couldn’t send that. Try again.', '#E0332F'); check(); });
+    document.querySelectorAll('.row').forEach(function (b) { b.onclick = function () { i = +b.getAttribute('data-i'); var r = R.filter(function (x) { return x.drink === DRINKS[i].id; })[0]; serves = r ? r.people.length : 1; draw(); }; });
+    $('#rcount').textContent = R.length ? R.reduce(function (n, r) { return n + r.people.length; }, 0) + ' drinks' : '';
+    $('#rounds').innerHTML = R.length ? R.map(function (r) {
+      var d = BY[r.drink] || { name: r.drink };
+      return '<li><p class="rn">' + esc(d.name) + ' <i>× ' + r.people.length + '</i></p><button class="pour" data-d="' + esc(r.drink) + '">Poured</button><p class="who">' + r.people.map(function (o) { return esc(o.name); }).join(', ') + '</p></li>';
+    }).join('') : '<li class="none">Nothing waiting. Pick a drink and tap “I’m in”, or do it from the app.</li>';
+    document.querySelectorAll('.pour').forEach(function (b) { b.onclick = function () { pour(b.getAttribute('data-d')); }; });
+    var d = DRINKS[i];
+    $('#recipe').innerHTML = '<div class="hd"><p class="cap">How to make it</p><p class="cap mute">No. ' + d.no + '</p></div><h2>' + esc(d.name) + '</h2>' +
+      '<div class="for"><span class="cap mute">For</span><button id="less" aria-label="Fewer">−</button><b>' + serves + '</b><button id="more" aria-label="More">+</button></div>' +
+      '<ul class="ing">' + (d.recipe || []).map(function (x) { return '<li><span class="q">' + (x.u === 'oz' ? fmt(x.q * serves) + ' oz' : x.u ? fmt(x.q * serves) + ' ' + x.u + (x.q * serves > 1 && x.u === 'pinch' ? 'es' : '') : (x.i.indexOf('rim') > -1 ? '' : fmt(x.q * serves))) + '</span><span>' + esc(x.i) + '</span></li>'; }).join('') + '</ul>' +
+      '<p class="how">' + esc(d.method || '') + '</p>' +
+      '<button class="join" id="join">I’m in for ' + esc(d.name) + ' →</button>';
+    $('#less').onclick = function () { serves = Math.max(1, serves - 1); draw(); };
+    $('#more').onclick = function () { serves = Math.min(12, serves + 1); draw(); };
+    $('#join').onclick = openPick;
   }
 
-  // orders
-  function ago(t) { var m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'Just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' hr ago'; }
-  function count() { var n = ORDERS.filter(function (o) { return !o.done; }).length; $('#ct').textContent = n ? n : ''; if (view === 'orders') drawOrders(); }
-  function drawOrders() {
-    var open = ORDERS.filter(function (o) { return !o.done; }).sort(function (a, b) { return a.at - b.at; });
-    var past = ORDERS.filter(function (o) { return o.done; }).sort(function (a, b) { return b.at - a.at; }).slice(0, 8);
-    $('#osub').textContent = open.length ? open.length + ' waiting · oldest first' : 'All caught up';
-    var card = function (o) { var d = BY[o.drink] || { name: o.drink, color: '#888', what: '' }; return '<article class="tk paper"><div class="hd"><p class="lab">For <b>' + esc(o.name) + '</b></p><p class="lab">' + ago(o.at) + '</p></div><div class="bd"><img src="/assets/drinks/' + esc(o.drink) + '.png" alt=""><div><h3>' + esc(d.name) + '</h3><p class="wt">' + esc(d.what) + (o.note ? '<br>' + esc(o.note) : '') + '</p></div></div><button class="made" data-id="' + esc(o.id) + '">Made</button></article>'; };
-    var pastCard = function (o) { var d = BY[o.drink] || { name: o.drink }; return '<article class="tk paper past"><div class="bd"><img src="/assets/drinks/' + esc(o.drink) + '.png" alt=""><div><p class="lab">For ' + esc(o.name) + ' · Made</p><h3>' + esc(d.name) + '</h3></div></div></article>'; };
-    $('#olist').innerHTML = (open.length ? open.map(card).join('') : '<div class="empty"><b>No drinks waiting</b>Orders from the app and from this iPad show up here.</div>') +
-      (past.length ? '<p class="sec lab">Made recently</p>' + past.map(pastCard).join('') : '');
-    document.querySelectorAll('.made').forEach(function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute('data-id'); b.closest('.tk').classList.add('doneit');
-        ORDERS.forEach(function (o) { if (o.id === id) o.done = true; });
-        setTimeout(count, 350);
-        if (!SAMPLE) api('/api/orders', { method: 'POST', body: JSON.stringify({ action: 'done', id: id }) }).catch(function () { toast('Couldn’t mark that. Try again.', '#E0332F'); });
-      };
-    });
+  // who's in
+  function openPick() {
+    var d = DRINKS[i];
+    $('#p-t').textContent = d.name;
+    var taken = {}; ORDERS.forEach(function (o) { if (!o.done && o.drink === d.id) taken[o.name] = 1; });
+    $('#names').innerHTML = names.filter(function (n) { return !taken[n]; }).slice(0, 12).map(function (n) { return '<button>' + esc(n) + '</button>'; }).join('');
+    document.querySelectorAll('#names button').forEach(function (b) { b.onclick = function () { add(b.textContent); }; });
+    $('#p-in').value = ''; $('#pick').classList.add('on');
+  }
+  function closePick() { $('#pick').classList.remove('on'); $('#p-in').blur(); }
+  $('#p-close').onclick = closePick;
+  $('#p-add').onclick = function () { var n = $('#p-in').value.trim(); if (n) add(n); };
+  $('#p-in').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#p-add').click(); });
+  function add(name) {
+    var d = DRINKS[i];
+    names = [name].concat(names.filter(function (x) { return x.toLowerCase() !== name.toLowerCase(); })).slice(0, 14); store.set('names', names);
+    var put = function (id) { ORDERS.push({ id: id, name: name, drink: d.id, at: Date.now(), done: false }); serves = ORDERS.filter(function (o) { return !o.done && o.drink === d.id; }).length; closePick(); draw(); note(name + ' is in for ' + d.name); };
+    if (SAMPLE) return put('s' + Date.now());
+    api('/api/orders', { method: 'POST', body: JSON.stringify({ action: 'order', name: name, drink: d.id }) }).then(function (j) { put(j.id); }).catch(function (e) { note(e.message || 'Couldn’t add that. Try again.'); });
+  }
+  function pour(drink) {
+    var ids = ORDERS.filter(function (o) { return !o.done && o.drink === drink; }).map(function (o) { o.done = true; return o.id; });
+    draw(); note((BY[drink] || {}).name + ' poured');
+    if (!SAMPLE) ids.forEach(function (id) { api('/api/orders', { method: 'POST', body: JSON.stringify({ action: 'done', id: id }) }).catch(function () {}); });
   }
   function pull() {
     if (SAMPLE) return;
-    api('/api/orders').then(function (j) {
-      $('#live').classList.remove('off');
-      ORDERS = j.orders || [];
-      var fresh = ORDERS.filter(function (o) { return !o.done && !seen[o.id]; });
-      ORDERS.forEach(function (o) { seen[o.id] = 1; });
-      if (seen.__ready && fresh.length) { var o = fresh[0], d = BY[o.drink] || {}; toast('New order: ' + (d.name || o.drink) + ' for ' + o.name, d.color); }
-      seen.__ready = 1; count();
-    }).catch(function () { $('#live').classList.add('off'); });
+    api('/api/orders').then(function (j) { var before = rounds().length; ORDERS = j.orders || []; if (!$('#pick').classList.contains('on')) draw(); }).catch(function () {});
   }
   function guests() {
     if (SAMPLE) return;
-    api('/api/guests').then(function (j) {
-      (j.guests || []).forEach(function (g) { var n = String(g.name || '').trim().split(/\s+/)[0]; if (n && names.indexOf(n) < 0) names.push(n); });
-    }).catch(function () {});
+    api('/api/guests').then(function (j) { (j.guests || []).forEach(function (g) { var n = String(g.name || '').trim().split(/\s+/)[0]; if (n && names.indexOf(n) < 0) names.push(n); }); }).catch(function () {});
   }
-
-  // keep the screen awake at the counter
   function wake() { if (navigator.wakeLock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').catch(function () {}); }
   wake(); document.addEventListener('visibilitychange', function () { wake(); if (!document.hidden) pull(); });
 
   fetch('/assets/drinks/drinks.json').then(function (r) { return r.json(); }).then(function (a) {
-    DRINKS = a; a.forEach(function (d) { BY[d.id] = d; }); seen = {};
-    drawRail(); select(0, true);
+    DRINKS = a; a.forEach(function (d) { BY[d.id] = d; });
     if (SAMPLE) {
-      names = ['Ilelosa', 'S.', 'N.', 'C.', 'B.'];
-      var now = Date.now();
-      ORDERS = [{ id: 'a', name: 'S.', drink: 'golden-ratio', at: now - 6 * 60000, done: false }, { id: 'b', name: 'N.', drink: 'unframed', at: now - 3 * 60000, done: false },
-        { id: 'c', name: 'C.', drink: 'artists-proof', at: now - 40 * 60000, done: true }, { id: 'd', name: 'Ilelosa', drink: 'private-view', at: now - 55 * 60000, done: true }];
-      count();
+      names = ['Ilelosa', 'S.', 'N.', 'C.', 'B.']; var now = Date.now();
+      ORDERS = [{ id: 'a', name: 'S.', drink: 'golden-ratio', at: now - 6e5, done: false }, { id: 'b', name: 'N.', drink: 'golden-ratio', at: now - 4e5, done: false }, { id: 'c', name: 'C.', drink: 'unframed', at: now - 2e5, done: false }];
+      i = 2; serves = 2;
     } else { pull(); guests(); setInterval(pull, 5000); }
-    if (Q.get('view') === 'orders') setView('orders');
+    draw();
   });
   // hooks for the screen recording
-  window.__bar = { select: select, open: openSheet, send: function (n) { send(DRINKS[i].id, n); }, view: setView, pick: function (n) { $('#s-who').value = n; check(); }, incoming: function (o) { ORDERS.unshift(o); seen[o.id] = 1; count(); var d = BY[o.drink] || {}; toast('New order: ' + (d.name || o.drink) + ' for ' + o.name, d.color); } };
+  window.__bar = { select: function (k) { i = k; var n = ORDERS.filter(function (o) { return !o.done && o.drink === DRINKS[k].id; }).length; serves = n || 1; draw(); }, incoming: function (o) { ORDERS.push(o); var n = ORDERS.filter(function (x) { return !x.done && x.drink === DRINKS[i].id; }).length; if (n) serves = n; draw(); note(o.name + ' is in for ' + (BY[o.drink] || {}).name); }, view: function () {} };
 })();
 </script>
 </body>

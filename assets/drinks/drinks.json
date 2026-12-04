@@ -1,7 +1,162 @@
 [
-{"id":"artists-proof","no":"01","name":"Artist’s Proof","what":"Aperol, prosecco, soda, orange","note":"Bright, bittersweet, bubbly","color":"#F2A65A","zero":false},
-{"id":"signed-and-numbered","no":"02","name":"Signed & Numbered","what":"Tequila, lime, grapefruit soda, salted rim","note":"Tart, salty, cold","color":"#F4C3B8","zero":false},
-{"id":"golden-ratio","no":"03","name":"Golden Ratio","what":"Tequila, mango, lime, agave, Tajín rim","note":"Sweet, with a little heat","color":"#F6B44C","zero":false},
-{"id":"private-view","no":"04","name":"Private View","what":"Espresso, vodka, coffee liqueur","note":"Rich and wide awake","color":"#C8A27A","zero":false},
-{"id":"unframed","no":"05","name":"Unframed","what":"Hibiscus iced tea, lime, soda, mint","note":"Floral and tart, no alcohol","color":"#C9607A","zero":true}
+ {
+  "id": "artists-proof",
+  "no": "01",
+  "name": "Artist’s Proof",
+  "what": "Aperol, prosecco, soda, orange",
+  "note": "Bright, bittersweet, bubbly",
+  "color": "#F2A65A",
+  "zero": false,
+  "recipe": [
+   {
+    "q": 2,
+    "u": "oz",
+    "i": "Aperol"
+   },
+   {
+    "q": 3,
+    "u": "oz",
+    "i": "prosecco"
+   },
+   {
+    "q": 1,
+    "u": "oz",
+    "i": "soda water"
+   },
+   {
+    "q": 1,
+    "u": "",
+    "i": "orange slice"
+   }
+  ],
+  "method": "Wine glass full of ice. Aperol, then prosecco, then a splash of soda. Orange slice in."
+ },
+ {
+  "id": "signed-and-numbered",
+  "no": "02",
+  "name": "Signed & Numbered",
+  "what": "Tequila, lime, grapefruit soda, salted rim",
+  "note": "Tart, salty, cold",
+  "color": "#F4C3B8",
+  "zero": false,
+  "recipe": [
+   {
+    "q": 2,
+    "u": "oz",
+    "i": "tequila"
+   },
+   {
+    "q": 0.5,
+    "u": "oz",
+    "i": "lime juice"
+   },
+   {
+    "q": 4,
+    "u": "oz",
+    "i": "grapefruit soda"
+   },
+   {
+    "q": 1,
+    "u": "pinch",
+    "i": "salt"
+   }
+  ],
+  "method": "Salt the rim. Tequila, lime and a pinch of salt over ice, top with grapefruit soda, stir once."
+ },
+ {
+  "id": "golden-ratio",
+  "no": "03",
+  "name": "Golden Ratio",
+  "what": "Tequila, mango, lime, agave, Tajín rim",
+  "note": "Sweet, with a little heat",
+  "color": "#F6B44C",
+  "zero": false,
+  "recipe": [
+   {
+    "q": 2,
+    "u": "oz",
+    "i": "tequila"
+   },
+   {
+    "q": 2,
+    "u": "oz",
+    "i": "mango juice"
+   },
+   {
+    "q": 1,
+    "u": "oz",
+    "i": "lime juice"
+   },
+   {
+    "q": 0.5,
+    "u": "oz",
+    "i": "agave"
+   },
+   {
+    "q": 1,
+    "u": "",
+    "i": "Tajín rim"
+   }
+  ],
+  "method": "Tajín on the rim. Shake everything with ice for 10 seconds and strain into the glass."
+ },
+ {
+  "id": "private-view",
+  "no": "04",
+  "name": "Private View",
+  "what": "Espresso, vodka, coffee liqueur",
+  "note": "Rich and wide awake",
+  "color": "#C8A27A",
+  "zero": false,
+  "recipe": [
+   {
+    "q": 1.5,
+    "u": "oz",
+    "i": "vodka"
+   },
+   {
+    "q": 1,
+    "u": "oz",
+    "i": "espresso, cooled"
+   },
+   {
+    "q": 0.75,
+    "u": "oz",
+    "i": "coffee liqueur"
+   }
+  ],
+  "method": "Shake hard with ice for 15 seconds so it foams. Strain into a coupe. Three coffee beans if we have them."
+ },
+ {
+  "id": "unframed",
+  "no": "05",
+  "name": "Unframed",
+  "what": "Hibiscus iced tea, lime, soda, mint",
+  "note": "Floral and tart, no alcohol",
+  "color": "#C9607A",
+  "zero": true,
+  "recipe": [
+   {
+    "q": 4,
+    "u": "oz",
+    "i": "hibiscus tea, chilled"
+   },
+   {
+    "q": 0.5,
+    "u": "oz",
+    "i": "lime juice"
+   },
+   {
+    "q": 2,
+    "u": "oz",
+    "i": "soda water"
+   },
+   {
+    "q": 1,
+    "u": "sprig",
+    "i": "mint"
+   }
+  ],
+  "method": "Tea and lime over ice, top with soda, slap the mint and drop it in."
+ }
 ]

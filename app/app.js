@@ -130,7 +130,7 @@
         '<button class="qa" style="--qc:#D8E2DC" data-q="house">' + ICON.home + '<div><b>The house</b><span>' + (S.house ? 'Address and directions' : 'Sign in to see it') + '</span></div></button>' +
         '<button class="qa" style="--qc:#A2AEDA" data-q="photo">' + ICON.cam + '<div><b>Add photos</b><span>To the shared album</span></div></button>' +
         '<a class="qa" style="--qc:#DCE2BE" href="' + PLAYLIST + '" target="_blank" rel="noopener">' + ICON.music + '<div><b>Soundtrack</b><span>Open in Spotify</span></div></a>' +
-        '<button class="qa" style="--qc:#F8D9C8" data-q="bar">' + ICON.glass + '<div><b>The bar</b><span>Order a drink</span></div></button>' +
+        '<button class="qa" style="--qc:#F8D9C8" data-q="bar">' + ICON.glass + '<div><b>The bar</b><span>I’m in for a round</span></div></button>' +
       '</section>' +
       '<section><div class="sec-h"><h3 class="h3">What to wear</h3><a class="small" href="/#wardrobe" style="text-decoration:none">All looks →</a></div><div class="wearx">' +
         (WEAR[d.day] || []).map(function (w) { return '<div class="wx"><img src="' + A + w.img + '.jpg" alt="" loading="lazy"><div class="wx-t"><p class="lvl">' + esc(w.level) + '</p><p class="label">' + esc(w.when) + '</p><p class="small">' + esc(w.tip) + '</p></div></div>'; }).join('') +
@@ -146,19 +146,21 @@
   function ago(t) { var m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
   function loadOrders() { if (SAMPLE) return Promise.resolve(); return api('/api/orders').then(function (j) { ORDERS = j.orders || []; }).catch(function () {}); }
   function ordersHTML() {
-    var mine = store.get('orders', {}), open = ORDERS.filter(function (o) { return !o.done; });
-    if (!open.length) return '<div class="bx-q"><p class="bx-no">Orders</p><p class="small">No drinks waiting. Tap Order on anything below.</p></div>';
-    return '<div class="bx-q"><p class="bx-no">Orders · ' + open.length + ' waiting</p>' + open.map(function (o) {
-      var d = drinkById(o.drink), m = mine[o.id];
-      return '<div class="bx-o" style="--dc:' + d.color + '"><i></i><div><b>' + esc(d.name) + '</b><span>' + esc(o.name) + (o.note ? ' · ' + esc(o.note) : '') + ' · ' + ago(o.at) + '</span></div>' +
-        (m ? '<button data-cancel="' + esc(o.id) + '">Cancel</button>' : '') + '<button class="mk" data-made="' + esc(o.id) + '">Made</button></div>';
+    var mine = store.get('orders', {}), g = {};
+    ORDERS.filter(function (o) { return !o.done; }).forEach(function (o) { (g[o.drink] = g[o.drink] || []).push(o); });
+    var ks = Object.keys(g);
+    if (!ks.length) return '<div class="bx-q"><p class="bx-no">Next rounds</p><p class="small">Nothing waiting. Tap I’m in on a drink and whoever’s mixing makes a round.</p></div>';
+    return '<div class="bx-q"><p class="bx-no">Next rounds</p>' + ks.map(function (k) {
+      var d = drinkById(k), ps = g[k], me = ps.filter(function (o) { return mine[o.id]; })[0];
+      return '<div class="bx-o" style="--dc:' + d.color + '"><i></i><div><b>' + esc(d.name) + ' × ' + ps.length + '</b><span>' + ps.map(function (o) { return esc(o.name); }).join(', ') + '</span></div>' +
+        (me ? '<button data-cancel="' + esc(me.id) + '">I’m out</button>' : '') + '<button class="mk" data-pour="' + esc(k) + '">Poured</button></div>';
     }).join('') + '</div>';
   }
   function barSheet() {
     var draw = function () {
       sheet('<div class="barx"><div class="sec-h" style="margin:0"><p class="eyebrow">The bar · Mixed at the house</p><button class="small" data-close style="border:0;background:none;padding:0;color:inherit">Close</button></div><h2 class="h1">The bar</h2>' +
         '<div id="bx-orders">' + ordersHTML() + '</div><div class="mlist">' + DRINKS.map(function (d) {
-          return '<div class="mr" style="--dc:' + d.color + '"><div class="mr-t"><p class="bx-no">' + d.no + (d.zero ? ' · No alcohol' : '') + '</p><p class="bx-n">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p><button class="bx-ord" data-order="' + d.id + '">Order</button></div><img src="/assets/drinks/' + d.id + '.png" alt="" loading="lazy"></div>';
+          return '<div class="mr" style="--dc:' + d.color + '"><div class="mr-t"><p class="bx-no">' + d.no + (d.zero ? ' · No alcohol' : '') + '</p><p class="bx-n">' + esc(d.name) + '</p><p class="bx-w">' + esc(d.what) + '</p><button class="bx-ord" data-order="' + d.id + '">I’m in</button></div><img src="/assets/drinks/' + d.id + '.png" alt="" loading="lazy"></div>';
         }).join('') + '</div>' +
         '<a class="btn" href="/bar" style="background:#F2F0EC;color:#151514">Open the bar on the iPad</a><a class="btn sec" href="/screen" style="background:transparent;color:#F2F0EC;box-shadow:inset 0 0 0 1px rgba(242,240,236,.3)">Play the big screen</a><p class="small" style="text-align:center">Water between rounds. Nobody drives.</p></div>');
       $('#sheet').classList.add('dark');
@@ -173,18 +175,18 @@
   function wireOrders() {
     var sh = $('#sheet');
     $$('[data-order]', sh).forEach(function (b) { b.onclick = function () { orderDrink(b.getAttribute('data-order')); }; });
-    $$('[data-made]', sh).forEach(function (b) { b.onclick = function () { var id = b.getAttribute('data-made'); ORDERS.forEach(function (o) { if (o.id === id) o.done = true; }); $('#bx-orders').innerHTML = ordersHTML(); wireOrders(); if (!SAMPLE) api('/api/orders', { method: 'POST', body: JSON.stringify({ action: 'done', id: id }) }).catch(function () {}); toast('Marked as made'); }; });
+    $$('[data-pour]', sh).forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-pour'), ids = []; ORDERS.forEach(function (o) { if (!o.done && o.drink === k) { o.done = true; ids.push(o.id); } }); $('#bx-orders').innerHTML = ordersHTML(); wireOrders(); if (!SAMPLE) ids.forEach(function (id) { api('/api/orders', { method: 'POST', body: JSON.stringify({ action: 'done', id: id }) }).catch(function () {}); }); toast(drinkById(k).name + ' poured'); }; });
     $$('[data-cancel]', sh).forEach(function (b) { b.onclick = function () {
       var id = b.getAttribute('data-cancel'), mine = store.get('orders', {}), m = mine[id];
       ORDERS = ORDERS.filter(function (o) { return o.id !== id; }); delete mine[id]; store.set('orders', mine); $('#bx-orders').innerHTML = ordersHTML(); wireOrders();
       if (!SAMPLE && m) api('/api/orders', { method: 'POST', body: JSON.stringify({ action: 'cancel', key: m.key, token: m.token }) }).catch(function () {});
-      toast('Order cancelled');
+      toast('You’re out of that round');
     }; });
   }
   function orderDrink(id) {
     if (!S.name) { var keep = function () { barSheet(); setTimeout(function () { orderDrink(id); }, 400); }; askName(keep); return; }
     var d = drinkById(id);
-    var done = function (o) { ORDERS.unshift(o); var box = $('#bx-orders'); if (box) { box.innerHTML = ordersHTML(); wireOrders(); } toast(d.name + ' ordered'); };
+    var done = function (o) { ORDERS.unshift(o); var box = $('#bx-orders'); if (box) { box.innerHTML = ordersHTML(); wireOrders(); } toast('You’re in for ' + d.name); };
     if (SAMPLE) { var oid = 's' + Date.now(); var mine = store.get('orders', {}); mine[oid] = { token: '', key: '' }; store.set('orders', mine); done({ id: oid, name: S.name, drink: id, at: Date.now(), done: false }); return; }
     api('/api/orders', { method: 'POST', body: JSON.stringify({ action: 'order', name: S.name, drink: id }) }).then(function (j) {
       var mine = store.get('orders', {}); mine[j.id] = { token: j.token, key: j.key }; store.set('orders', mine);
