@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bring it home · Open Edition</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F1EA">
+<style>
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
+/* AR: three pieces of the weekend you can place in a real room with AR Quick Look on iPhone and iPad. One tap each. */
+:root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:rgba(28,28,26,.55);--rule:rgba(28,28,26,.18);--m:clamp(16px,3.2vw,40px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased}
+p,h1,h2{margin:0;font-weight:400}
+a{color:inherit;text-decoration:none}
+.cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.mute{color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:20px var(--m) 14px;border-bottom:1px solid var(--ink)}
+.top a{font-size:19px;letter-spacing:-.045em}
+.note{margin:0;padding:12px var(--m);background:var(--ink);color:var(--paper);font-size:14px}
+.ios .note{display:none}
+.intro{padding:40px var(--m) 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end}
+.intro h1{font-size:clamp(52px,9vw,124px);letter-spacing:-.055em;line-height:.86}
+.intro p{font-size:17px;line-height:1.5;max-width:30em}
+.list{padding:0 var(--m) 56px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,28px)}
+.item{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--ink);padding-top:14px}
+.item .k{display:flex;justify-content:space-between}
+.item .pic{display:block;aspect-ratio:4/3;overflow:hidden;background:#E8E3D9;position:relative}
+.item .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.item .pic .ar{position:absolute;left:12px;bottom:12px;background:var(--paper);padding:9px 13px;font-size:14px}
+.item h2{font-size:clamp(28px,3vw,40px);letter-spacing:-.045em;line-height:.95}
+.item p{font-size:15px;line-height:1.45;color:#4A4743}
+.how{padding:0 var(--m) 64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.how div{border-top:1px solid var(--rule);padding-top:12px}
+.how b{display:block;font-weight:400;font-size:20px;letter-spacing:-.03em;margin:6px 0}
+.how p{font-size:15px;line-height:1.45;color:#4A4743}
+.also{padding:0 var(--m) 64px;font-size:17px}
+.also a{border-bottom:1px solid var(--ink)}
+@media (max-width:820px){.intro,.list,.how{grid-template-columns:1fr}.item .pic{aspect-ratio:4/3}}
+</style>
+</head>
+<body>
+<header class="top"><a href="/">Open Edition</a><p class="cap">Bring it home · AR</p></header>
+<p class="note">AR opens in Safari on iPhone and iPad. Open openedition.vercel.app/ar there.</p>
+<section class="intro">
+  <h1>Bring it<br>home</h1>
+  <p>Three pieces of the weekend you can put in a real room. Tap one, point your phone at a wall or a table, and it lands at real size. Walk around it, lean in, film it.</p>
+</section>
+<section class="list">
+  <div class="item">
+    <div class="k"><p class="cap">01 · On a wall</p><p class="cap mute">1.5 m wide</p></div>
+    <a class="pic" rel="ar" href="/assets/gallery/open-edition-gallery.usdz"><img src="/assets/gallery/wall-preview.jpg" alt="Six framed prints"><span class="ar">View on your wall →</span></a>
+    <h2>The prints</h2><p>Six frames from the weekend, framed and hung on whatever wall you point at.</p>
+  </div>
+  <div class="item">
+    <div class="k"><p class="cap">02 · On a table</p><p class="cap mute">70 cm wide</p></div>
+    <a class="pic" rel="ar" href="/assets/3d/open-edition-weekend.usdz"><img src="/assets/3d/weekend-poster.jpg" alt="The weekend map in 3D"><span class="ar">Put it on your table →</span></a>
+    <h2>The map</h2><p>The whole weekend as a 3D board: the bay, the beach, the route and all 13 stops.</p>
+  </div>
+  <div class="item">
+    <div class="k"><p class="cap">03 · On the counter</p><p class="cap mute">Real size</p></div>
+    <a class="pic" rel="ar" href="/assets/3d/open-edition-bar.usdz"><img src="/assets/3d/bar-poster.jpg" alt="The five drinks"><span class="ar">Put them on the counter →</span></a>
+    <h2>The bar</h2><p>The five drinks in their glasses, each with its card, lined up on a bar mat.</p>
+  </div>
+</section>
+<section class="how">
+  <div><p class="cap mute">01</p><b>Tap a piece</b><p>It opens in AR straight from Safari. No app, nothing to download.</p></div>
+  <div><p class="cap mute">02</p><b>Point and wait</b><p>Aim at a wall or a table and move the phone slowly until it lands.</p></div>
+  <div><p class="cap mute">03</p><b>Walk around it</b><p>Pinch to resize, drag to move, and tap the shutter to film it.</p></div>
+</section>
+<p class="also">Want to be somewhere else instead? <a href="/vr">Step inside the exhibition →</a></p>
+<script>(function () { var a = document.createElement('a'), ua = navigator.userAgent; if ((a.relList && a.relList.supports && a.relList.supports('ar')) || /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios'); })();</script>
+</body>
+</html>

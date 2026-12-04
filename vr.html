@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Step inside · Open Edition</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
+/* VR: the weekend as an exhibition. One room, four walls, one per day: the plan as wall text and the photos as prints.
+   The map sits on a plinth in the middle and the bar on a plinth by the door. Turn your phone or drag to look; tap to walk. */
+:root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:rgba(28,28,26,.55)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#E9E4DA;color:var(--ink);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+p,h1{margin:0;font-weight:400}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;left:0;right:0;top:0;z-index:2;display:flex;justify-content:space-between;align-items:baseline;padding:calc(16px + env(safe-area-inset-top,0px)) 20px 0;pointer-events:none}
+.top a{pointer-events:auto;text-decoration:none;color:inherit;font-size:19px;letter-spacing:-.045em}
+.cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.go{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2;display:flex;gap:4px;background:rgba(244,241,234,.94);padding:5px;box-shadow:0 10px 30px rgba(28,28,26,.12)}
+.go button{padding:10px 14px;font-size:15px}
+.go button.on{background:var(--ink);color:var(--paper)}
+.start{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px calc(40px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(244,241,234,0) 0%,rgba(244,241,234,.92) 55%,var(--paper) 100%)}
+.start h1{font-size:clamp(52px,12vw,120px);letter-spacing:-.055em;line-height:.86;margin:10px 0 18px}
+.start p{font-size:16px;line-height:1.5;max-width:30em}
+.start .enter{margin-top:22px;align-self:flex-start;font-size:19px;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.start.off{display:none}
+.hint{position:fixed;left:50%;top:calc(56px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:2;background:rgba(244,241,234,.94);padding:8px 14px;font-size:13px;transition:opacity .5s;white-space:nowrap}
+@media (max-width:520px){.go button{padding:10px 10px;font-size:14px}}
+</style>
+<script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.module.min.js","svgloader":"/assets/vendor/SVGLoader.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<header class="top"><a href="/">Open Edition</a><p class="cap">Step inside</p></header>
+<p class="hint" id="hint" style="opacity:0"></p>
+<nav class="go" id="go"><button data-k="fri">Fri</button><button data-k="sat">Sat</button><button data-k="sun">Sun</button><button data-k="mon">Mon</button><button data-k="map">Map</button><button data-k="bar">Bar</button></nav>
+<div class="start" id="start">
+  <p class="cap">Virtual reality · The exhibition</p>
+  <h1>The weekend,<br>as a show</h1>
+  <p>One room, four walls, one for each day. The plan is written on the walls and the photos hang as prints. The map is on a plinth in the middle, and the bar is by the door.</p>
+  <button class="enter" id="enter">Step inside →</button>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { buildMap, buildBar, DAYS } from '/assets/3d/oe3d.js';
+const Q = new URLSearchParams(location.search);
+const now = () => (window.__now != null ? window.__now : performance.now());
+await document.fonts.load('40px Aspekta').catch(() => {});
+const canvas = document.getElementById('c');
+const R = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: Q.has('shot') });
+R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#EDE8DF');
+const cam = new THREE.PerspectiveCamera(64, 1, 0.03, 60);
+const S = 10, H = 3.6, EYE = 1.6;
+const FONT = 'Aspekta, Helvetica, Arial, sans-serif';
+const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const std = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.92 }, o));
+
+// floor and ceiling
+const floorT = tex(512, 512, (g) => { g.fillStyle = '#D4C4A8'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(90,70,45,${0.04 + (i % 3) * 0.02})`; g.fillRect(0, i * 32, 512, 32); g.fillStyle = 'rgba(60,45,30,.14)'; g.fillRect(0, i * 32, 512, 1); } });
+floorT.wrapS = floorT.wrapT = THREE.RepeatWrapping; floorT.repeat.set(4, 4);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(S, S), std({ map: floorT, roughness: 0.7 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(S, S), new THREE.MeshBasicMaterial({ color: '#F3F1EC' })); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
+scene.add(new THREE.HemisphereLight('#FFFFFF', '#D4C4A8', 1.5));
+const sun = new THREE.DirectionalLight('#FFF6EA', 0.7); sun.position.set(2, 6, 3); scene.add(sun);
+
+// four walls, one per day: the wall in the day's colour, the plan as vinyl text, the prints hung to the right
+const PRINTS = { fri: [1, 2, 3], sat: [4, 5, 6], sun: [7, 8], mon: [9, 10] };
+const DATES = { fri: 'Friday, December 4', sat: 'Saturday, December 5', sun: 'Sunday, December 6', mon: 'Monday, December 7' };
+const WALLS = { fri: { pos: [0, -S / 2], rot: 0 }, sat: { pos: [S / 2, 0], rot: -Math.PI / 2 }, sun: { pos: [0, S / 2], rot: Math.PI }, mon: { pos: [-S / 2, 0], rot: Math.PI / 2 } };
+const loader = new THREE.TextureLoader();
+const stops = {};
+for (const d of DAYS) {
+  const w = WALLS[d.key]; const g = new THREE.Group(); g.position.set(w.pos[0], 0, w.pos[1]); g.rotation.y = w.rot; scene.add(g);
+  const tint = new THREE.Color(d.color).lerp(new THREE.Color('#FFFFFF'), 0.35);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(S, H), std({ color: tint })); wall.position.y = H / 2; g.add(wall);
+  const text = tex(2048, 1400, (c, W, Ht) => {
+    c.fillStyle = '#1C1C1A'; c.font = `300px ${FONT}`; c.fillText(d.label, 0, 260);
+    c.fillStyle = '#4A4743'; c.font = `56px ${FONT}`; c.fillText(DATES[d.key].toUpperCase(), 10, 380);
+    c.fillStyle = 'rgba(28,28,26,.35)'; c.fillRect(10, 440, 1700, 3);
+    d.stops.forEach((s, i) => { const y = 560 + i * 165; c.fillStyle = '#4A4743'; c.font = `52px ${FONT}`; c.fillText(s[1], 10, y); c.fillStyle = '#1C1C1A'; c.font = `76px ${FONT}`; c.fillText(s[2], 330, y + 4); c.fillStyle = '#4A4743'; c.font = `44px ${FONT}`; c.fillText(s[3], 332, y + 66); });
+  });
+  text.premultiplyAlpha = false;
+  const vinyl = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4 * 1400 / 2048), new THREE.MeshBasicMaterial({ map: text, transparent: true }));
+  // make the canvas background see-through: draw on a transparent canvas
+  vinyl.position.set(-2.55, 1.62, 0.003); g.add(vinyl);
+  const ps = PRINTS[d.key], pw = 0.78, ph = pw * 1.3, gap = 0.36, x0 = 0.55 + (3 - ps.length) * (pw + gap) / 2;
+  ps.forEach((n, k) => {
+    const x = x0 + k * (pw + gap);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.05, ph + 0.05, 0.04), std({ color: '#1C1C1A', roughness: 0.45 })); frame.position.set(x, 1.6, 0.02); g.add(frame);
+    const t = loader.load(`/assets/gallery/exh-${String(n).padStart(2, '0')}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    const paper = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), std({ map: t, roughness: 0.85 })); paper.position.set(x, 1.6, 0.041); g.add(paper);
+    const spot = new THREE.SpotLight('#FFF3E2', 7, 4.5, 0.4, 0.6, 1.4); spot.position.set(x, H - 0.05, 1.4); spot.target = paper; g.add(spot);
+  });
+  stops[d.key] = { group: g };
+}
+
+// the plinths: the map in the middle, the bar by the door
+const plinth = (w, d, h) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std({ color: '#F6F4EF', roughness: 0.95 })); m.position.y = h / 2; return m; };
+const mapHold = new THREE.Group(); mapHold.position.set(0, 0, 0.2); scene.add(mapHold);
+mapHold.add(plinth(0.95, 0.8, 0.88));
+const map = await buildMap(await (await fetch('/assets/3d/map.json')).json()); map.root.position.y = 0.88; mapHold.add(map.root);
+const mapSpot = new THREE.SpotLight('#FFF3E2', 9, 5, 0.5, 0.6, 1.2); mapSpot.position.set(0, H - 0.05, 0.6); mapSpot.target = map.root; mapHold.add(mapSpot);
+const barHold = new THREE.Group(); barHold.position.set(2.4, 0, 3.4); barHold.rotation.y = -Math.PI * 0.75; scene.add(barHold);
+barHold.add(plinth(0.9, 0.5, 0.95));
+const drinks = await (await fetch('/assets/drinks/drinks.json')).json();
+const bar = buildBar(drinks); bar.root.position.y = 0.95; bar.root.scale.setScalar(1.1); barHold.add(bar.root);
+const barSpot = new THREE.SpotLight('#FFF3E2', 8, 4, 0.5, 0.6, 1.2); barSpot.position.set(0, H - 0.05, 0.5); barSpot.target = bar.root; barHold.add(barSpot);
+// the plaque at the door
+const plaqueT = tex(1024, 720, (g) => { g.fillStyle = '#1C1C1A'; g.font = `120px ${FONT}`; g.fillText('Open Edition', 0, 140); g.fillStyle = '#4A4743'; g.font = `42px ${FONT}`; ['Miami Art Week, December 4–7, 2026', 'Four days, four walls, ten prints.', 'Designed and built by Ilelosa.'].forEach((t, k) => g.fillText(t, 4, 260 + k * 64)); });
+const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.2), new THREE.MeshBasicMaterial({ map: plaqueT, transparent: true })); plaque.position.set(-2.6, 1.7, S / 2 - 0.004); plaque.rotation.y = Math.PI; scene.add(plaque);
+
+// where each button takes you
+const SPOTS = {
+  fri: { p: [-0.4, EYE, -0.3], look: [-0.4, 1.6, -5] }, sat: { p: [0.3, EYE, -0.4], look: [5, 1.6, -0.4] },
+  sun: { p: [0.4, EYE, 0.3], look: [0.4, 1.6, 5] }, mon: { p: [-0.3, EYE, 0.4], look: [-5, 1.6, 0.4] },
+  map: { p: [0, 1.75, 1.25], look: [0, 0.88, 0.2] }, bar: { p: [1.75, 1.55, 2.75], look: [2.4, 1.02, 3.4] },
+  home: { p: [0, EYE, 2.6], look: [0, 1.5, -5] }
+};
+const ang = (p, l) => { const dx = l[0] - p[0], dy = l[1] - p[1], dz = l[2] - p[2]; return { yaw: Math.atan2(-dx, -dz), pitch: Math.atan2(dy, Math.hypot(dx, dz)) }; };
+let pos = new THREE.Vector3(...SPOTS.home.p), yaw = 0, pitch = -0.02, tYaw = 0, tPitch = -0.02, mv = null, motion = false, base = null;
+{ const a = ang(SPOTS.home.p, SPOTS.home.look); yaw = tYaw = a.yaw; pitch = tPitch = a.pitch; }
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+function goTo(k) {
+  const s = SPOTS[k]; const a = ang(s.p, s.look);
+  let dy = a.yaw - yaw; while (dy > Math.PI) dy -= 2 * Math.PI; while (dy < -Math.PI) dy += 2 * Math.PI;
+  mv = { p0: pos.clone(), p1: new THREE.Vector3(...s.p), y0: yaw, y1: yaw + dy, q0: pitch, q1: a.pitch, s: now() };
+  document.querySelectorAll('#go button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+}
+document.querySelectorAll('#go button').forEach(b => b.onclick = () => goTo(b.dataset.k));
+
+// look around: drag, or the phone's motion
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch }; });
+addEventListener('pointermove', e => { if (!drag || motion) return; tYaw = drag.yaw + (e.clientX - drag.x) * 0.005; tPitch = Math.max(-0.7, Math.min(0.5, drag.pitch + (e.clientY - drag.y) * 0.004)); });
+addEventListener('pointerup', () => drag = null);
+function onOrient(e) { if (e.alpha == null) return; const a = THREE.MathUtils.degToRad(e.alpha); if (base == null) base = a - tYaw; tYaw = a - base; tPitch = Math.max(-0.7, Math.min(0.5, THREE.MathUtils.degToRad(e.beta) - Math.PI / 2)); }
+document.getElementById('enter').onclick = async () => {
+  document.getElementById('start').classList.add('off');
+  const hint = document.getElementById('hint');
+  try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { if (await DeviceOrientationEvent.requestPermission() === 'granted') { motion = true; addEventListener('deviceorientation', onOrient); } } else if ('ontouchstart' in window) { motion = true; addEventListener('deviceorientation', onOrient); } } catch (e) {}
+  hint.textContent = motion ? 'Turn around · tap a day to walk to it' : 'Drag to look around · tap a day to walk to it'; hint.style.opacity = 1; setTimeout(() => hint.style.opacity = 0, 4000);
+};
+
+function resize() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.fov = cam.aspect < 1 ? 78 : 64; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+const look = new THREE.Vector3();
+function frame() {
+  if (mv) { const k = Math.min(1, (now() - mv.s) / 1800), e = ease(k); pos.lerpVectors(mv.p0, mv.p1, e); yaw = tYaw = mv.y0 + (mv.y1 - mv.y0) * e; pitch = tPitch = mv.q0 + (mv.q1 - mv.q0) * e; if (k >= 1) { mv = null; base = null; } }
+  else { yaw += (tYaw - yaw) * 0.1; pitch += (tPitch - pitch) * 0.1; }
+  cam.position.copy(pos); look.set(pos.x - Math.sin(yaw) * Math.cos(pitch), pos.y + Math.sin(pitch), pos.z - Math.cos(yaw) * Math.cos(pitch)); cam.lookAt(look);
+  R.render(scene, cam); requestAnimationFrame(frame);
+}
+frame();
+window.__vr = { goTo, set: (y, p) => { tYaw = yaw = y; tPitch = pitch = p; }, start: () => document.getElementById('start').classList.add('off'), get: () => ({ yaw, pitch }) };
+</script>
+</body>
+</html>
