@@ -55,6 +55,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </head>
 <body>
 <header class="top"><a href="/">Open Edition</a><p class="cap">In 3D</p></header>
+<p class="not-ios" style="margin:0;padding:12px var(--m);background:#1C1C1A;color:#F4F1EA;font-size:14px">AR works in Safari on iPhone and iPad. Open openedition.vercel.app/3d there to put the map and the drinks on a real table.</p>
 <section class="intro">
   <h1>The weekend,<br>in 3D</h1>
   <p>The map and the bar, as models you can turn in your hand. On an iPhone or iPad, put them on a real table in augmented reality. No app to download.</p>
@@ -83,11 +84,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   </div>
   <div class="bar">
     <a class="ar only-ios" rel="ar" href="/assets/3d/open-edition-bar.usdz"><img src="/assets/3d/bar-poster.jpg" alt="">Put the drinks on the counter →</a>
-    <p class="not-ios mute" style="font-size:15px">Open this page on an iPhone or iPad to see these on a real table.</p>
+    
   </div>
 </section>
 
-<script>(function () { var a = document.createElement('a'); if (a.relList && a.relList.supports && a.relList.supports('ar')) document.documentElement.classList.add('ios'); })();</script>
+<script>(function () { var a = document.createElement('a'), ua = navigator.userAgent, ipad = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1; if ((a.relList && a.relList.supports && a.relList.supports('ar')) || /iPhone|iPad|iPod/.test(ua) || ipad) document.documentElement.classList.add('ios'); })();</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'orbit';
