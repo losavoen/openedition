@@ -109,7 +109,8 @@ function viewer(el, { fov = 32, pos, target, bg = '#E8E3D9' }) {
   const size = () => { const b = el.getBoundingClientRect(); r.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); };
   new ResizeObserver(size).observe(el); size();
   const v = { r, scene, cam, ctl, el, tick: null };
-  const loop = () => { if (v.tick) v.tick(); ctl.update(); r.render(scene, cam); requestAnimationFrame(loop); }; loop();
+  let seen = true; new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(el);
+  const loop = () => { if (seen) { if (v.tick) v.tick(); ctl.update(); r.render(scene, cam); } requestAnimationFrame(loop); }; loop();
   return v;
 }
 const shadows = (o) => o.traverse(m => { if (m.isMesh) { m.castShadow = !(m.material && m.material.transparent); m.receiveShadow = true; } });
