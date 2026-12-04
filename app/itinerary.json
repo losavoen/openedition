@@ -15,8 +15,28 @@
     },
     {
      "time": "11:00",
+     "title": "InScope",
+     "desc": "For whoever’s in early. The new beachfront fair at Ocean Drive and 8th Street, open 11 to 7, tickets from $60.",
+     "links": [
+      {
+       "label": "Details",
+       "url": "https://www.miamiandbeaches.com/event/inscope/10895"
+      },
+      {
+       "label": "Map",
+       "url": "https://www.google.com/maps/search/?api=1&query=Ocean%20Drive%20and%208th%20Street%2C%20Miami%20Beach%2C%20FL"
+      }
+     ]
+    },
+    {
+     "time": "13:00",
+     "title": "Matcha, lunch or errands",
+     "desc": "Sayo and I will use this time for groceries, content and anything the house needs. Join us or rest."
+    },
+    {
+     "time": "15:00",
      "title": "Louis Vuitton at LVMH The Studio",
-     "desc": "For whoever’s in early. Louis Vuitton artisans give live demonstrations at LVMH’s Art Week space in the Design District, 140 NE 39th St, 3rd floor. Open 11 to 4.",
+     "desc": "Louis Vuitton artisans give live demonstrations at LVMH’s Art Week space in the Design District, 140 NE 39th St, 3rd floor. Open 11 to 4, so get there by 3.",
      "links": [
       {
        "label": "Details",
@@ -29,22 +49,17 @@
      ]
     },
     {
-     "time": "13:00",
-     "title": "Matcha, lunch or errands",
-     "desc": "Sayo and I will use this time for groceries, content and anything the house needs. Join us or rest."
-    },
-    {
-     "time": "15:00",
-     "title": "InScope",
-     "desc": "The new beachfront fair at Ocean Drive and 8th Street, open 11 to 7, tickets from $60. Head back by 6 to change for the mixer.",
+     "time": "17:00",
+     "title": "Faena Art on the beach",
+     "desc": "A 27-foot mirrored sphere by Christopher Joshua Benton, half buried in the sand on Faena Beach, plus Marinella Senatore’s installation inside the Faena Cathedral. Free, open 12 to 9. Catch golden hour there, then head back to change for the mixer.",
      "links": [
       {
        "label": "Details",
-       "url": "https://www.miamiandbeaches.com/event/inscope/10895"
+       "url": "https://www.miamilivingmagazine.com/post/faena-art-announces-miami-art-week-2026-installations"
       },
       {
        "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=Ocean%20Drive%20and%208th%20Street%2C%20Miami%20Beach%2C%20FL"
+       "url": "https://www.google.com/maps/search/?api=1&query=Faena%20Beach%2C%203201%20Collins%20Ave%2C%20Miami%20Beach%2C%20FL"
       }
      ]
     },

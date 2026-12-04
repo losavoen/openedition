@@ -121,10 +121,11 @@
     var dn = p.before ? 'Friday' : d.day, dd = p.before ? 4 : +d.date.slice(8);
     el.innerHTML = '<div class="hero"><div class="hero-in"><p class="hero-k">' + (p.before ? 'Miami Art Week · starts ' + (p.daysTo === 1 ? 'tomorrow' : 'in ' + p.daysTo + ' days') : 'Day ' + (p.i + 1) + ' of 4 · Miami') + '</p>' +
         '<h1 class="hero-d"><span>' + esc(dn) + '</span><b>Dec ' + dd + '</b></h1></div></div>' +
-      '<div class="page">' +
+      '<div class="page today"><div class="col">' +
       (focus ? '<section class="now"><span class="tag"><i></i>' + esc(tag) + (toMin(focus.time) != null ? ' · ' + esc(clock(focus.time)) : '') + '</span><h2 class="h2">' + esc(focus.title) + '</h2>' + (focus.desc ? '<p class="d">' + esc(focus.desc) + '</p>' : '') + linksHTML(focus) + '</section>' : '') +
       (later.length ? '<section><div class="sec-h"><h3 class="h3">Later</h3><button class="small" style="border:0;background:none;padding:0" data-go="plan">Full day →</button></div><div class="tl">' +
         later.map(function (r) { return '<div class="tl-r"><span class="t">' + esc(clock(r.time)) + '</span><p>' + esc(r.title) + '</p></div>'; }).join('') + '</div></section>' : '') +
+      '</div><div class="col">' +
       '<section class="quick">' +
         '<button class="qa" style="--qc:#D8E2DC" data-q="house">' + ICON.home + '<div><b>The house</b><span>' + (S.house ? 'Address and directions' : 'Sign in to see it') + '</span></div></button>' +
         '<button class="qa" style="--qc:#A2AEDA" data-q="photo">' + ICON.cam + '<div><b>Add photos</b><span>To the shared album</span></div></button>' +
@@ -133,8 +134,8 @@
       '</section>' +
       '<section><div class="sec-h"><h3 class="h3">What to wear</h3><a class="small" href="/#wardrobe" style="text-decoration:none">All looks →</a></div><div class="wearx">' +
         (WEAR[d.day] || []).map(function (w) { return '<div class="wx"><img src="' + A + w.img + '.jpg" alt="" loading="lazy"><div class="wx-t"><p class="lvl">' + esc(w.level) + '</p><p class="label">' + esc(w.when) + '</p><p class="small">' + esc(w.tip) + '</p></div></div>'; }).join('') +
-      '</div></section>' +
-      '<a class="btn sec" href="/">Open the site: costs, FAQs and more</a>' +
+      '</div></section></div>' +
+      '<a class="btn sec full" href="/">Open the site: costs, FAQs and more</a>' +
       '</div>';
     wire(el);
   }
@@ -406,15 +407,19 @@
   // ---------- People ----------
   function renderPeople() {
     var el = $('#main'); setDay(S.days[phase().i]);
-    var g = S.guests;
+    var g = (S.guests || []).filter(function (x) { return x && x.name; }).sort(function (a, b) { return (a.status === 'Probably') - (b.status === 'Probably') || String(a.name).localeCompare(String(b.name)); });
     el.innerHTML = '<div class="page">' +
       '<div class="stack"><p class="eyebrow">' + (g.length ? g.length + ' coming' : 'Who’s coming') + '</p><h1 class="h1">People</h1></div>' +
       (g.length ? '<div class="people">' + g.map(function (x) {
-        var ig = x.ig ? String(x.ig).replace(/^@/, '') : '';
-        var tag = ig ? 'a href="https://instagram.com/' + esc(ig) + '" target="_blank" rel="noopener"' : 'div';
-        return '<' + tag + ' class="person"><span class="ph">' + (x.photo ? '<img src="' + esc(x.photo) + '" alt="" loading="lazy">' : esc((x.name || '?').charAt(0))) + '</span><span class="meta"><b style="font-weight:550">' + esc(x.name) + '</b>' + (x.from ? '<p>' + esc(x.from) + '</p>' : '') + (ig ? '<p>@' + esc(ig) + '</p>' : '') + '</span></' + (ig ? 'a' : 'div') + '>';
+        var ig = x.ig ? String(x.ig).trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/\/.*$/, '') : '';
+        var first = String(x.name).trim().split(/\s+/)[0];
+        var inner = '<span class="ph">' + (x.photo ? '<img src="' + esc(x.photo) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<i>' + esc(first.charAt(0).toUpperCase()) + '</i></span>' +
+          '<span class="meta"><span class="nm">' + esc(x.name) + '</span>' + (x.status === 'Probably' ? '<span class="st">Probably</span>' : '') +
+          (x.line ? '<span class="ln">' + esc(x.line) + '</span>' : '') +
+          ((x.from || ig) ? '<span class="sm">' + [x.from ? esc(x.from) : '', ig ? '@' + esc(ig) : ''].filter(Boolean).join(' · ') + '</span>' : '') + '</span>';
+        return ig ? '<a class="person" href="https://instagram.com/' + encodeURIComponent(ig) + '" target="_blank" rel="noopener">' + inner + '</a>' : '<div class="person">' + inner + '</div>';
       }).join('') + '</div>' : '<div class="empty stack"><p class="h3">' + (SAMPLE ? 'Everyone shows here once you’re signed in' : 'No profiles yet') + '</p><p class="small">Add yours on the site under Who’s coming.</p></div>') +
-      '<a class="btn sec" href="/#guests">Edit your profile on the site</a>' +
+      '<a class="btn sec" href="/#guests">Add or edit your profile on the site</a>' +
       '</div>';
   }
 
