@@ -109,15 +109,15 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
   .mgrid{grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr)}
 }
 /* live photo wall */
-.wall{background:#0E0E0D;color:#F2F0EC;gap:calc(2*var(--u))}
-.wall h2{font-size:calc(5*var(--u));letter-spacing:-.04em;font-weight:400}
-.wgrid{flex:1;min-height:0;display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:calc(1.2*var(--u))}
-.wgrid figure{margin:0;position:relative;overflow:hidden;border-radius:calc(1.2*var(--u));background:#222}
-.wgrid figure:first-child{grid-row:1/3}
+.wall{background:#F4F1EA!important;color:#1C1C1A!important;gap:calc(2.4*var(--u))}
+.wall .meta,.wall .meta *{color:rgba(28,28,26,.55)!important}
+.wall h2{font-size:calc(7*var(--u));letter-spacing:-.05em;line-height:.9;font-weight:400;padding-bottom:calc(2*var(--u));border-bottom:1px solid #1C1C1A}
+.wgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:calc(2.4*var(--u));align-items:start}
+.wgrid figure{margin:0;display:flex;flex-direction:column;gap:calc(1*var(--u));min-height:0}
+.wgrid .ph{position:relative;aspect-ratio:4/5;overflow:hidden;background:#E6E1D7}
 .wgrid img,.wgrid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.slide.on .wgrid img{animation:wkb 12s linear both}
-@keyframes wkb{from{transform:scale(1)}to{transform:scale(1.08)}}
-.wgrid figcaption{position:absolute;left:calc(1.2*var(--u));bottom:calc(1*var(--u));font-size:calc(1.4*var(--u));letter-spacing:.08em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.wgrid figcaption{display:flex;justify-content:space-between;font-size:calc(1.3*var(--u));letter-spacing:.09em;text-transform:uppercase;color:rgba(28,28,26,.6);padding-top:calc(.8*var(--u));border-top:1px solid rgba(28,28,26,.2)}
+.wgrid figcaption b{font-weight:400;color:#1C1C1A}
 /* now pouring */
 .pour{position:fixed;right:calc(3*var(--u));top:calc(3*var(--u));z-index:6;display:flex;align-items:center;gap:calc(1.2*var(--u));padding:calc(.8*var(--u)) calc(2*var(--u)) calc(.8*var(--u)) calc(.8*var(--u));border-radius:999px;background:rgba(242,240,236,.95);color:#151514;font-size:calc(1.7*var(--u));transform:translateY(-160%);transition:transform .7s cubic-bezier(.2,.7,0,1);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .pour.on{transform:none}
@@ -178,7 +178,7 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
         slides.push({ms:12000,col:d.color,html:'<section class="slide today" style="--dc:'+d.color+'">'+meta(di==null?'Starting Friday':'Today, Miami time')+'<h2><i style="background:'+d.color+'"></i>'+esc(d.day)+'</h2><div class="rows">'+d.rows.filter(function(r){return !/^Or /.test(r.title);}).map(function(r,k){return '<div class="row'+(d.rows.indexOf(r)===cur?' now':'')+'"><span>'+esc(clock(r.time))+'</span><div>'+esc(r.title)+'</div></div>';}).join('')+'</div></section>'});}
     }
     var pics=[];(mem||[]).slice().sort(function(a,b){return String(b.createdAt).localeCompare(String(a.createdAt));}).forEach(function(m){(m.media||[]).forEach(function(x){if(x.type!=='video'&&pics.length<5)pics.push({u:x.url,n:String(m.name||'').split(/\s+/)[0],d:m.day||''});});});
-    if(ONLY!=='bar'&&pics.length>=3){slides.push({ms:12000,col:'#F2F0EC',html:'<section class="slide wall">'+meta('Live from the album')+'<h2>Just in</h2><div class="wgrid">'+pics.map(function(p){return '<figure><img src="'+esc(p.u)+'" alt=""><figcaption>'+esc(p.d)+(p.n?' · '+esc(p.n):'')+'</figcaption></figure>';}).join('')+'</div></section>'});}
+    if(ONLY!=='bar'&&pics.length>=3){slides.push({ms:12000,col:'#F2F0EC',html:'<section class="slide wall">'+meta('Live from the album')+'<h2>Just in</h2><div class="wgrid" style="--n:'+Math.min(4,pics.length)+'">'+pics.slice(0,4).map(function(p,k){return '<figure><div class="ph"><img src="'+esc(p.u)+'" alt=""></div><figcaption><b>'+String(k+1).padStart(2,'0')+'</b><span>'+esc(p.d)+(p.n?' · '+esc(p.n):'')+'</span></figcaption></figure>';}).join('')+'</div></section>'});}
     slides.push({ms:7000,col:'#F2A65A',html:'<section class="slide bartitle" style="--dc:#F2A65A">'+meta('The bar')+'<h2>The<br>bar</h2><p>Five drinks, made at the house all weekend. Tap I’m in from the app for the next round.</p></section>'});
     drinks.forEach(function(x){slides.push({ms:7500,col:x.color,html:'<section class="slide drink pc" style="--dc:'+x.color+'"><div class="pcard"><div class="hd"><p class="lab">No. '+x.no+'</p><p class="lab">('+(x.zero?'No alcohol':'House pour')+')</p></div><div class="im"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><div class="ft"><p class="lab">Open Edition</p><p class="lab">The bar</p></div></div><div class="t"><p class="no">No. '+x.no+''+(x.zero?' · No alcohol':'')+'</p><p class="name">'+esc(x.name)+'</p><ul class="ingr">'+String(x.what).split(/,\s*/).map(function(w){return '<li>'+esc(w.charAt(0).toUpperCase()+w.slice(1))+'</li>';}).join('')+'</ul><p class="note">'+esc(x.note)+'</p></div></section>'});});
     slides.push({ms:14000,col:'#F2F0EC',html:'<section class="slide menu pm">'+meta('Drink water between rounds. Nobody drives.')+'<h2>The bar</h2><div class="mgrid">'+drinks.map(function(x){return '<div class="mc"><p class="lab">No. '+x.no+'</p><div class="im"><img src="/assets/drinks/'+x.id+'.png" alt=""></div><b>'+esc(x.name)+'</b><span>'+esc(x.what)+'</span></div>';}).join('')+'</div></section>'});

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Gallery · Open Edition</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
+/* The weekend as an edition of six prints.
+   On your wall: AR Quick Look on iPhone and iPad (a USDZ that anchors to a real wall).
+   Step inside: a virtual gallery in the browser; move your phone or drag to look around, tap a print to walk up to it. */
+:root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:rgba(28,28,26,.52);--rule:rgba(28,28,26,.18);--m:clamp(16px,3.2vw,40px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased}
+p,h1,h2{margin:0;font-weight:400}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.mute{color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:20px var(--m) 14px;border-bottom:1px solid var(--ink)}
+.top a{text-decoration:none;font-size:19px;letter-spacing:-.045em}
+main{padding:0 var(--m) 64px;max-width:1200px}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:40px 0 36px;border-bottom:1px solid var(--rule);align-items:end}
+.intro h1{font-size:clamp(48px,9vw,120px);letter-spacing:-.055em;line-height:.86}
+.intro p{font-size:16px;line-height:1.5;max-width:30em}
+.mode{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);padding:36px 0;border-bottom:1px solid var(--rule);align-items:start}
+.mode h2{font-size:clamp(30px,4vw,48px);letter-spacing:-.045em;line-height:.95;margin:10px 0 16px}
+.mode .txt p{font-size:15px;line-height:1.55;max-width:30em}
+.mode ol{margin:18px 0 0;padding:0;list-style:none;counter-reset:s}
+.mode li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;padding:9px 0;border-top:1px solid var(--rule);font-size:15px;line-height:1.4}
+.mode li::before{content:counter(s,decimal-leading-zero);font-size:11px;letter-spacing:.08em;padding-top:3px;color:var(--mute)}
+.go{display:inline-flex;gap:10px;align-items:baseline;margin-top:22px;font-size:18px;border-bottom:1px solid var(--ink);padding-bottom:2px;text-decoration:none}
+.plate{position:relative;display:block;border-radius:6px;overflow:hidden;background:#E9E4DA}
+.plate img{display:block;width:100%;height:auto}
+.plate .badge{position:absolute;left:12px;bottom:12px;background:rgba(244,241,234,.92);padding:8px 12px;font-size:13px}
+.only-ios{display:none}.ios .only-ios{display:block}.ios .not-ios{display:none}
+.stage{position:relative;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:#E9E4DA;touch-action:none}
+.stage canvas{display:block;width:100%;height:100%}
+.stage .hint{position:absolute;left:12px;bottom:12px;background:rgba(244,241,234,.92);padding:8px 12px;font-size:13px;pointer-events:none;transition:opacity .4s}
+.stage .full{position:absolute;right:12px;bottom:12px;background:rgba(244,241,234,.92);padding:8px 12px;font-size:13px}
+.vr-on .stage{position:fixed;inset:0;z-index:50;aspect-ratio:auto;border-radius:0}
+.vr-on{overflow:hidden}
+.stage .x{display:none;position:absolute;right:16px;top:calc(16px + env(safe-area-inset-top,0px));background:rgba(244,241,234,.92);padding:10px 14px;font-size:14px}
+.vr-on .stage .x{display:block}.vr-on .stage .full{display:none}
+.foot{padding-top:28px;font-size:13px;line-height:1.5;max-width:44em}
+@media (max-width:760px){.intro,.mode{grid-template-columns:1fr}.stage{aspect-ratio:3/4}}
+</style>
+</head>
+<body>
+<header class="top"><a href="/">Open Edition</a><p class="cap">The gallery</p></header>
+<main>
+  <section class="intro">
+    <h1>An edition<br>of six</h1>
+    <p>Six frames from the weekend, printed nowhere and hung everywhere. Put them on a real wall with your phone, or step inside a gallery made for them.</p>
+  </section>
+
+  <section class="mode" id="ar">
+    <div class="txt">
+      <p class="cap mute">01 · Augmented reality</p>
+      <h2>On your wall</h2>
+      <p>The six prints, framed at real size, hung on whatever wall you point your phone at. Walk up to them, step back, film it.</p>
+      <ol>
+        <li>Open this page on an iPhone or iPad, in Safari.</li>
+        <li>Tap the picture. It opens in AR, built into iOS. No app needed.</li>
+        <li>Point the camera at a wall and move it slowly. The frames snap flat onto it.</li>
+        <li>Pinch to resize, drag to slide along the wall, tap the shutter to film.</li>
+      </ol>
+      <a class="go only-ios" rel="ar" href="/assets/gallery/open-edition-gallery.usdz"><img src="/assets/gallery/wall-preview.jpg" alt="" style="display:none">View on your wall →</a>
+      <p class="go not-ios" style="border:0;font-size:15px;color:var(--mute)">Open this page on an iPhone or iPad to try it.</p>
+    </div>
+    <a class="plate" rel="ar" href="/assets/gallery/open-edition-gallery.usdz"><img src="/assets/gallery/wall-preview.jpg" alt="The six Open Edition prints framed on a wall"><span class="badge">Frames 01–06 · 1.5 m wide</span></a>
+  </section>
+
+  <section class="mode" id="vr">
+    <div class="txt">
+      <p class="cap mute">02 · Virtual reality</p>
+      <h2>Step inside</h2>
+      <p>A gallery built for the weekend: white walls, a wood floor, and each print lit on its own wall. It runs right here in the browser.</p>
+      <ol>
+        <li>Tap “Step inside” to go full screen.</li>
+        <li>On a phone, allow motion and turn around. The room turns with you.</li>
+        <li>On a laptop or iPad, drag to look around.</li>
+        <li>Tap a print to walk up to it. Tap again to step back.</li>
+      </ol>
+      <button class="go" id="enter">Step inside →</button>
+    </div>
+    <div class="stage" id="stage"><canvas id="c"></canvas><p class="hint" id="hint">Drag to look around · tap a print</p><button class="full" id="enter2">Full screen</button><button class="x" id="exit">Close</button></div>
+  </section>
+
+  <p class="foot mute">Frames 01–06: Wheels down, The house, The galleries, The fair, Casa Neos, Last swim. Built with Claude, live on Vercel. The wall view uses AR Quick Look on iPhone and iPad.</p>
+</main>
+
+<script>
+// AR Quick Look only exists on iPhone and iPad
+(function () { var a = document.createElement('a'); if (a.relList && a.relList.supports && a.relList.supports('ar')) document.documentElement.classList.add('ios'); })();
+</script>
+<script type="module">
+import * as THREE from '/assets/vendor/three-0.160.module.min.js';
+const Q = new URLSearchParams(location.search);
+const canvas = document.getElementById('c'), stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: Q.has('shot') });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#EDE8DF');
+const camera = new THREE.PerspectiveCamera(62, 1, 0.05, 50);
+const EYE = 1.6; camera.position.set(0, EYE, 1.2);
+
+// the room: 7 m square, 3.4 m high
+const W = 7, H = 3.4;
+const wallMat = new THREE.MeshStandardMaterial({ color: '#F3F0EA', roughness: 0.95 });
+const floorTex = (() => { const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#CDBB9F'; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(${90 + (i * 37) % 40},${70 + (i * 23) % 30},50,${0.05 + (i % 3) * 0.025})`; g.fillRect(0, i * 32, 512, 32); g.fillStyle = 'rgba(60,45,30,.18)'; g.fillRect(0, i * 32, 512, 1); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 3); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, W), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.7 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, W), new THREE.MeshBasicMaterial({ color: '#F1EEE8' })); ceil.rotation.x = Math.PI / 2; ceil.position.y = H; scene.add(ceil);
+const walls = [[0, -W / 2, 0], [0, W / 2, Math.PI], [-W / 2, 0, Math.PI / 2], [W / 2, 0, -Math.PI / 2]];
+walls.forEach(([x, z, r]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat); m.position.set(x, H / 2, z); m.rotation.y = r; scene.add(m); });
+// skirting
+walls.forEach(([x, z, r]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(W, 0.08, 0.02), new THREE.MeshStandardMaterial({ color: '#E6E1D7' })); m.position.set(x + Math.sin(r) * 0.01, 0.04, z + Math.cos(r) * 0.01); m.rotation.y = r; scene.add(m); });
+
+scene.add(new THREE.HemisphereLight('#FFFFFF', '#CDBB9F', 1.6));
+const sun = new THREE.DirectionalLight('#FFF6EA', 0.9); sun.position.set(2, 5, 3); scene.add(sun);
+
+// six prints: two per wall, on the back, left and right walls
+const loader = new THREE.TextureLoader();
+const label = (text) => { const c = document.createElement('canvas'); c.width = 512; c.height = 128; const g = c.getContext('2d'); g.fillStyle = '#F3F0EA'; g.fillRect(0, 0, 512, 128); g.fillStyle = '#1C1C1A'; g.font = '34px Aspekta, Helvetica, Arial'; g.fillText(text[0], 8, 48); g.fillStyle = '#6F6B66'; g.font = '26px Aspekta, Helvetica, Arial'; g.fillText(text[1], 8, 96); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const P = [['01/06', 'Fri · Wheels down'], ['02/06', 'Fri · The house'], ['03/06', 'Sat · The galleries'], ['04/06', 'Sat · The fair'], ['05/06', 'Sun · Casa Neos'], ['06/06', 'Mon · Last swim']];
+const spots = [[-W / 2 + 0.001, -0.9, Math.PI / 2], [-W / 2 + 0.001, 0.9, Math.PI / 2], [-0.95, -W / 2 + 0.001, 0], [0.95, -W / 2 + 0.001, 0], [W / 2 - 0.001, -0.9, -Math.PI / 2], [W / 2 - 0.001, 0.9, -Math.PI / 2]];
+const prints = [];
+await document.fonts.ready.catch(() => {});
+P.forEach((p, i) => {
+  const [x, z, r] = spots[i]; const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = r; scene.add(g);
+  const pw = 0.9, ph = 1.17;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.05, ph + 0.05, 0.04), new THREE.MeshStandardMaterial({ color: '#1C1C1A', roughness: 0.45 })); frame.position.set(0, 1.62, 0.02); g.add(frame);
+  const tex = loader.load(`/assets/gallery/print-0${i + 1}.jpg`); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const paper = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })); paper.position.set(0, 1.62, 0.041); g.add(paper);
+  const lab = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.08), new THREE.MeshBasicMaterial({ map: label(p) })); lab.position.set(pw / 2 + 0.24, 1.08, 0.003); g.add(lab);
+  const spot = new THREE.SpotLight('#FFF3E2', 6, 4, 0.42, 0.6, 1.4); spot.position.set(0, H - 0.05, 1.3); spot.target = paper; g.add(spot);
+  paper.userData = { i, group: g }; prints.push(paper);
+});
+// wall text by the door
+const intro = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 640; const g = c.getContext('2d'); g.fillStyle = '#F3F0EA'; g.fillRect(0, 0, 1024, 640); g.fillStyle = '#1C1C1A'; g.font = '112px Aspekta, Helvetica'; g.fillText('Open Edition', 0, 130); g.font = '40px Aspekta, Helvetica'; g.fillStyle = '#4A4743'; ['Miami Art Week, December 4–7, 2026', 'Six frames. An edition of six.', 'Designed and built by Ilelosa.'].forEach((t, k) => g.fillText(t, 4, 240 + k * 62)); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), new THREE.MeshBasicMaterial({ map: intro })); plaque.position.set(0, 1.7, W / 2 - 0.002); plaque.rotation.y = Math.PI; scene.add(plaque);
+
+// looking around: drag, or the phone's motion
+let yaw = 0, pitch = -0.02, tYaw = 0, tPitch = -0.02, motion = false, base = null;
+const pos = new THREE.Vector3(0, EYE, 1.2), tPos = pos.clone(); let focus = -1;
+let drag = null;
+stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, yaw: tYaw, pitch: tPitch, moved: false }; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true; if (!motion) { tYaw = drag.yaw + dx * 0.006; tPitch = Math.max(-0.6, Math.min(0.6, drag.pitch + dy * 0.004)); } });
+stage.addEventListener('pointerup', e => { if (drag && !drag.moved) pick(e); drag = null; document.getElementById('hint').style.opacity = 0; });
+const ray = new THREE.Raycaster();
+function pick(e) {
+  if (e.target.closest('button')) return;
+  const r = canvas.getBoundingClientRect(); ray.setFromCamera({ x: ((e.clientX - r.left) / r.width) * 2 - 1, y: -((e.clientY - r.top) / r.height) * 2 + 1 }, camera);
+  const hit = ray.intersectObjects(prints)[0];
+  if (hit && focus !== hit.object.userData.i) walkTo(hit.object.userData.i); else { focus = -1; tPos.set(0, EYE, 1.2); }
+}
+function walkTo(i) {
+  focus = i; const g = prints[i].userData.group; const n = new THREE.Vector3(0, 0, 1).applyAxisAngle(new THREE.Vector3(0, 1, 0), g.rotation.y);
+  tPos.copy(g.position).addScaledVector(n, 1.55); tPos.y = EYE;
+  if (!motion) { tYaw = Math.atan2(-(g.position.x - tPos.x), -(g.position.z - tPos.z)); tPitch = 0; }
+}
+function onOrient(e) { if (e.alpha == null) return; const a = THREE.MathUtils.degToRad(e.alpha), b = THREE.MathUtils.degToRad(e.beta); if (base == null) base = a - tYaw; tYaw = a - base; tPitch = Math.max(-0.6, Math.min(0.6, (b - Math.PI / 2))); }
+async function enableMotion() {
+  try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { const s = await DeviceOrientationEvent.requestPermission(); if (s !== 'granted') return; } } catch (e) { return; }
+  if (!('ontouchstart' in window)) return; motion = true; base = null; window.addEventListener('deviceorientation', onOrient);
+  document.getElementById('hint').textContent = 'Turn around · tap a print'; document.getElementById('hint').style.opacity = 1;
+}
+function enter() { document.body.classList.add('vr-on'); resize(); enableMotion(); stage.scrollIntoView(); }
+function exit() { document.body.classList.remove('vr-on'); motion = false; window.removeEventListener('deviceorientation', onOrient); resize(); }
+document.getElementById('enter').onclick = enter; document.getElementById('enter2').onclick = enter; document.getElementById('exit').onclick = exit;
+
+function resize() { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.fov = camera.aspect < 1 ? 74 : 62; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage); resize();
+
+// a slow turn until someone touches it
+let idle = true; stage.addEventListener('pointerdown', () => idle = false, { once: true });
+const look = new THREE.Vector3();
+function frame(t) {
+  if (idle && !Q.has('still')) tYaw = Math.sin(t / 5200) * 0.9;
+  yaw += (tYaw - yaw) * 0.08; pitch += (tPitch - pitch) * 0.08; pos.lerp(tPos, 0.06);
+  camera.position.copy(pos);
+  look.set(pos.x - Math.sin(yaw) * Math.cos(pitch), pos.y + Math.sin(-pitch), pos.z - Math.cos(yaw) * Math.cos(pitch));
+  camera.lookAt(look); renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+// for previews and the screen recording
+window.__gal = { set: (y, p) => { idle = false; tYaw = yaw = y; tPitch = pitch = p; }, walk: walkTo, back: () => { focus = -1; tPos.set(0, EYE, 1.2); }, enter, exit, jump: () => { pos.copy(tPos); yaw = tYaw; pitch = tPitch; } };
+</script>
+</body>
+</html>
