@@ -120,7 +120,7 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
 .wgrid figcaption b{font-weight:400;color:#1C1C1A}
 /* now pouring */
 .pour{position:fixed;right:calc(3*var(--u));top:calc(3*var(--u));z-index:6;display:flex;align-items:center;gap:calc(1.2*var(--u));padding:calc(.8*var(--u)) calc(2*var(--u)) calc(.8*var(--u)) calc(.8*var(--u));border-radius:999px;background:rgba(242,240,236,.95);color:#151514;font-size:calc(1.7*var(--u));transform:translateY(-160%);transition:transform .7s cubic-bezier(.2,.7,0,1);box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.pour.on{transform:none}
+.pour{opacity:0}.pour.on{transform:none;opacity:1}
 .pour img{height:calc(5*var(--u));width:calc(4*var(--u));object-fit:contain}
 .pour b{font-weight:400}
 /* printed menu cards, like the iPad bar */
