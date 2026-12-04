@@ -1,0 +1,136 @@
+{
+ "stops": [
+  {
+   "i": 0,
+   "n": 1,
+   "x": 150,
+   "y": 330,
+   "name": "mia",
+   "when": "fri \u00b7 land, 20 min to the house",
+   "title": "MIA or FLL",
+   "detail": "Fri \u00b7 whenever you land \u00b7 Share an Uber"
+  },
+  {
+   "i": 1,
+   "n": 2,
+   "x": 465,
+   "y": 400,
+   "name": "miami river",
+   "when": "sun \u00b7 15:30 casa neos",
+   "title": "Miami River",
+   "detail": "Sun \u00b7 15:30 \u00b7 Casa Neos, the day party"
+  },
+  {
+   "i": 2,
+   "n": 3,
+   "x": 545,
+   "y": 345,
+   "name": "downtown",
+   "when": "fri \u00b7 22:30 mangrove",
+   "title": "Downtown",
+   "detail": "Fri \u00b7 22:30 \u00b7 Welcome dinner at Mangrove"
+  },
+  {
+   "i": 3,
+   "n": 4,
+   "x": 650,
+   "y": 255,
+   "name": "venetian marina",
+   "when": "sat \u00b7 11:00 water taxi",
+   "title": "Venetian Marina",
+   "detail": "Sat \u00b7 11:00 \u00b7 Free water taxi across the bay"
+  },
+  {
+   "i": 4,
+   "n": 5,
+   "x": 450,
+   "y": 268,
+   "name": "wynwood",
+   "when": "fri 19:00 mixer \u00b7 sat 10:00",
+   "title": "Wynwood",
+   "detail": "Fri \u00b7 19:00 \u00b7 The mixer at Bronco \u00b7 Sat \u00b7 10:00 \u00b7 Libertino"
+  },
+  {
+   "i": 5,
+   "n": 6,
+   "x": 495,
+   "y": 215,
+   "name": "wynwood walls",
+   "when": "sun \u00b7 13:45",
+   "title": "Wynwood Walls",
+   "detail": "Sun \u00b7 13:45 \u00b7 After the flea market"
+  },
+  {
+   "i": 6,
+   "n": 7,
+   "x": 525,
+   "y": 160,
+   "name": "design district",
+   "when": "fri 15:00 lv \u00b7 sun 10:00 church",
+   "title": "Design District",
+   "detail": "Fri \u00b7 15:00 \u00b7 Louis Vuitton at LVMH The Studio \u00b7 Sun \u00b7 10:00 \u00b7 Church and matcha"
+  },
+  {
+   "i": 7,
+   "n": 8,
+   "x": 575,
+   "y": 92,
+   "name": "little river",
+   "when": "sun \u00b7 12:15 flea market",
+   "title": "Little River",
+   "detail": "Sun \u00b7 12:15 \u00b7 Magic City Flea Market at Ironside"
+  },
+  {
+   "i": 8,
+   "n": 9,
+   "x": 800,
+   "y": 130,
+   "name": "faena",
+   "when": "fri \u00b7 17:00",
+   "title": "Faena Beach",
+   "detail": "Fri \u00b7 17:00 \u00b7 A Lore Supreme, the giant mirrored sphere"
+  },
+  {
+   "i": 9,
+   "n": 10,
+   "x": 810,
+   "y": 250,
+   "name": "art basel",
+   "when": "sat \u00b7 13:30",
+   "title": "Art Basel",
+   "detail": "Sat \u00b7 13:30 \u00b7 Miami Beach Convention Center, then Soulection"
+  },
+  {
+   "i": 10,
+   "n": 11,
+   "x": 812,
+   "y": 455,
+   "name": "untitled",
+   "when": "sat \u00b7 11:30",
+   "title": "Untitled",
+   "detail": "Sat \u00b7 11:30 \u00b7 Ocean Drive and 12th Street"
+  },
+  {
+   "i": 11,
+   "n": 12,
+   "x": 815,
+   "y": 520,
+   "name": "inscope",
+   "when": "fri \u00b7 11:00",
+   "title": "InScope",
+   "detail": "Fri \u00b7 11:00 \u00b7 Ocean Drive and 8th Street"
+  },
+  {
+   "i": 12,
+   "n": 13,
+   "x": 808,
+   "y": 595,
+   "name": "nikki beach",
+   "when": "mon \u00b7 optional",
+   "title": "Nikki Beach",
+   "detail": "Mon \u00b7 Optional, before flights"
+  }
+ ],
+ "trail": "M150 330 Q302 388 465 400 Q513 384 545 345 Q611 315 650 255 Q548 237 450 268 Q480 248 495 215 Q518 192 525 160 Q560 133 575 92 Q690 72 800 130 Q818 190 810 250 Q787 352 812 455 Q803 487 815 520 Q800 556 808 595",
+ "fll": "M300 48 Q330 210 545 345"
+}

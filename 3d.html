@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>In 3D · Open Edition</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F1EA">
+<style>
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
+/* Open Edition in 3D: the weekend map and the bar as 3D models.
+   On iPhone and iPad they open in AR Quick Look and sit on a real table. Everywhere else, turn them on screen. */
+:root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:rgba(28,28,26,.55);--rule:rgba(28,28,26,.18);--m:clamp(16px,3.2vw,40px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased}
+p,h1,h2,h3{margin:0;font-weight:400}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.mute{color:var(--mute)}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:20px var(--m) 14px;border-bottom:1px solid var(--ink)}
+.top a{text-decoration:none;font-size:19px;letter-spacing:-.045em}
+.intro{padding:40px var(--m) 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:end;border-bottom:1px solid var(--rule)}
+.intro h1{font-size:clamp(52px,9vw,124px);letter-spacing:-.055em;line-height:.86}
+.intro p{font-size:17px;line-height:1.5;max-width:30em}
+.part{padding:32px var(--m) 44px;border-bottom:1px solid var(--rule)}
+.part .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:18px}
+.part h2{font-size:clamp(34px,5vw,64px);letter-spacing:-.05em;line-height:.9}
+.view{position:relative;height:min(72vh,680px);min-height:420px;background:#E8E3D9;overflow:hidden;touch-action:none}
+.view canvas{display:block;width:100%;height:100%}
+.view .tip{position:absolute;left:14px;top:14px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);pointer-events:none}
+.card{position:absolute;left:14px;right:14px;bottom:14px;max-width:420px;background:var(--paper);padding:16px 18px;display:none;box-shadow:0 12px 30px rgba(28,28,26,.12)}
+.card.on{display:block}
+.card .k{display:flex;justify-content:space-between}
+.card h3{font-size:30px;letter-spacing:-.04em;line-height:1;margin:8px 0 6px}
+.card p{font-size:15px;line-height:1.45}
+.card .nav{display:flex;gap:18px;margin-top:12px;font-size:14px}
+.card .nav button{border-bottom:1px solid var(--ink)}
+.card ul{list-style:none;margin:10px 0 0;padding:0}
+.card li{display:grid;grid-template-columns:70px 1fr;padding:5px 0;border-top:1px solid var(--rule);font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:baseline;margin-top:18px}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{padding:10px 16px;border:1px solid var(--rule);font-size:15px}
+.days button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ar{display:inline-flex;gap:10px;align-items:baseline;font-size:17px;border-bottom:1px solid var(--ink);padding-bottom:2px;text-decoration:none}
+.ar img{display:none}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:26px}
+.how div{border-top:1px solid var(--ink);padding-top:12px}
+.how b{display:block;font-weight:400;font-size:22px;letter-spacing:-.03em;margin:6px 0}
+.how p{font-size:15px;line-height:1.45;color:#4A4743}
+.only-ios{display:none}.ios .only-ios{display:inline-flex}.ios .not-ios{display:none}
+@media (max-width:760px){.intro{grid-template-columns:1fr}.how{grid-template-columns:1fr;gap:14px}.view{height:62vh}}
+</style>
+<script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.module.min.js","svgloader":"/assets/vendor/SVGLoader.js","orbit":"/assets/vendor/OrbitControls.js"}}</script>
+</head>
+<body>
+<header class="top"><a href="/">Open Edition</a><p class="cap">In 3D</p></header>
+<section class="intro">
+  <h1>The weekend,<br>in 3D</h1>
+  <p>The map and the bar, as models you can turn in your hand. On an iPhone or iPad, put them on a real table in augmented reality. No app to download.</p>
+</section>
+
+<section class="part" id="map">
+  <div class="head"><h2>The weekend</h2><p class="cap mute">13 stops · Dec 4–7</p></div>
+  <div class="view" id="v-map"><p class="tip">Drag to turn · pinch to zoom</p>
+    <div class="card" id="m-card"><div class="k"><p class="cap" id="m-when"></p><p class="cap mute" id="m-count"></p></div><h3 id="m-title"></h3><p id="m-detail"></p><div class="nav"><button id="m-prev">Back</button><button id="m-next">Next stop</button><button id="m-done">See the whole map</button></div></div>
+  </div>
+  <div class="bar">
+    <div class="days" id="days"></div>
+    <a class="ar only-ios" rel="ar" href="/assets/3d/open-edition-weekend.usdz"><img src="/assets/3d/weekend-poster.jpg" alt="">Put the map on your table →</a>
+  </div>
+  <div class="how">
+    <div><p class="cap mute">01</p><b>Pick a day</b><p>The camera flies from stop to stop in order, with the time and what’s happening at each one.</p></div>
+    <div><p class="cap mute">02</p><b>Put it on a table</b><p>On iPhone or iPad, tap “Put the map on your table”. Point at a table and it lands, about 70 cm wide.</p></div>
+    <div><p class="cap mute">03</p><b>Walk around it</b><p>Lean in to read a pin, walk around to see the beach side. Tap the shutter to film it.</p></div>
+  </div>
+</section>
+
+<section class="part" id="bar">
+  <div class="head"><h2>The bar</h2><p class="cap mute">Five drinks</p></div>
+  <div class="view" id="v-bar"><p class="tip">Tap a glass for the recipe</p>
+    <div class="card" id="b-card"><div class="k"><p class="cap" id="b-no"></p><button class="cap" id="b-x">Close</button></div><h3 id="b-name"></h3><p id="b-note"></p><ul id="b-rec"></ul></div>
+  </div>
+  <div class="bar">
+    <a class="ar only-ios" rel="ar" href="/assets/3d/open-edition-bar.usdz"><img src="/assets/3d/bar-poster.jpg" alt="">Put the drinks on the counter →</a>
+    <p class="not-ios mute" style="font-size:15px">Open this page on an iPhone or iPad to see these on a real table.</p>
+  </div>
+</section>
+
+<script>(function () { var a = document.createElement('a'); if (a.relList && a.relList.supports && a.relList.supports('ar')) document.documentElement.classList.add('ios'); })();</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'orbit';
+import { buildMap, buildBar, DAYS } from '/assets/3d/oe3d.js';
+const Q = new URLSearchParams(location.search);
+const now = () => (window.__now != null ? window.__now : performance.now());
+await document.fonts.ready.catch(() => {});
+
+function viewer(el, { fov = 32, pos, target, bg = '#E8E3D9' }) {
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: Q.has('shot') }); r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.15; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+  el.prepend(r.domElement);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(bg);
+  const cam = new THREE.PerspectiveCamera(fov, 1, 0.01, 20); cam.position.copy(pos);
+  scene.add(new THREE.HemisphereLight('#FFFFFF', '#D9D0C2', 1.4));
+  const key = new THREE.DirectionalLight('#FFF5E8', 2.2); key.position.set(0.6, 1.4, 0.8); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -0.6, right: 0.6, top: 0.6, bottom: -0.6, near: 0.1, far: 4 }); key.shadow.bias = -0.0005; key.shadow.radius = 4; scene.add(key);
+  const fill = new THREE.DirectionalLight('#E8EEF5', 0.6); fill.position.set(-1, 0.6, -0.4); scene.add(fill);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(6, 6), new THREE.ShadowMaterial({ opacity: 0.18 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const ctl = new OrbitControls(cam, r.domElement); ctl.target.copy(target); ctl.enableDamping = true; ctl.enablePan = false; ctl.maxPolarAngle = Math.PI * 0.47; ctl.minDistance = 0.15; ctl.maxDistance = 2.2;
+  const size = () => { const b = el.getBoundingClientRect(); r.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); };
+  new ResizeObserver(size).observe(el); size();
+  const v = { r, scene, cam, ctl, el, tick: null };
+  const loop = () => { if (v.tick) v.tick(); ctl.update(); r.render(scene, cam); requestAnimationFrame(loop); }; loop();
+  return v;
+}
+const shadows = (o) => o.traverse(m => { if (m.isMesh) { m.castShadow = !(m.material && m.material.transparent); m.receiveShadow = true; } });
+
+// ---------- the weekend ----------
+const data = await (await fetch('/assets/3d/map.json')).json();
+const K = innerWidth < 700 ? 1.8 : 1, KB = innerWidth < 700 ? 2.1 : 1;
+const M = viewer(document.getElementById('v-map'), { pos: new THREE.Vector3(0, 0.62 * K, 0.62 * K), target: new THREE.Vector3(0.02, 0, 0.02) });
+const map = await buildMap(data); shadows(map.root); M.scene.add(map.root);
+const home = { pos: M.cam.position.clone(), target: M.ctl.target.clone() };
+let fly = null, day = null, step = 0;
+function flyTo(pos, target, ms = 1400) { fly = { p0: M.cam.position.clone(), t0: M.ctl.target.clone(), p1: pos, t1: target, s: now(), ms }; }
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+M.tick = () => { if (!fly) return; const k = Math.min(1, (now() - fly.s) / fly.ms), e = ease(k); M.cam.position.lerpVectors(fly.p0, fly.p1, e); M.ctl.target.lerpVectors(fly.t0, fly.t1, e); if (k >= 1) fly = null; };
+const daysEl = document.getElementById('days');
+daysEl.innerHTML = DAYS.map(d => `<button data-d="${d.key}">${d.label}</button>`).join('');
+daysEl.querySelectorAll('button').forEach(b => b.onclick = () => startDay(b.dataset.d));
+function startDay(k) { day = DAYS.find(d => d.key === k); step = 0; daysEl.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.d === k)); showStep(); }
+function showStep() {
+  const [n, when, title, detail] = day.stops[step]; const pin = map.pins[n];
+  map.root.children.forEach(c => { if (c.name && c.name.startsWith('Pin')) c.scale.setScalar(c === pin.group ? 1.5 : 1); });
+  const t = pin.pos.clone(); t.y = 0.02;
+  flyTo(t.clone().add(new THREE.Vector3(0.05, 0.2, 0.24).multiplyScalar(K > 1 ? 1.25 : 1)), t);
+  document.getElementById('m-when').textContent = day.label + ' · ' + when;
+  document.getElementById('m-count').textContent = (step + 1) + ' of ' + day.stops.length;
+  document.getElementById('m-title').textContent = title; document.getElementById('m-detail').textContent = detail;
+  document.getElementById('m-next').style.display = step < day.stops.length - 1 ? '' : 'none';
+  document.getElementById('m-prev').style.display = step > 0 ? '' : 'none';
+  document.getElementById('m-card').classList.add('on');
+}
+document.getElementById('m-next').onclick = () => { step++; showStep(); };
+document.getElementById('m-prev').onclick = () => { step--; showStep(); };
+document.getElementById('m-done').onclick = () => { day = null; daysEl.querySelectorAll('button').forEach(b => b.classList.remove('on')); map.root.children.forEach(c => { if (c.name && c.name.startsWith('Pin')) c.scale.setScalar(1); }); document.getElementById('m-card').classList.remove('on'); flyTo(home.pos.clone(), home.target.clone()); };
+
+// ---------- the bar ----------
+const drinks = await (await fetch('/assets/drinks/drinks.json')).json();
+const B = viewer(document.getElementById('v-bar'), { pos: new THREE.Vector3(0.05, 0.32 * KB, 0.62 * KB), target: new THREE.Vector3(0, 0.07, 0), bg: '#E8E3D9' });
+const bar = buildBar(drinks); shadows(bar.root); B.scene.add(bar.root);
+const ray = new THREE.Raycaster(); let down = null;
+B.el.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+B.el.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || e.target.closest('.card')) return;
+  const b = B.r.domElement.getBoundingClientRect(); ray.setFromCamera({ x: ((e.clientX - b.left) / b.width) * 2 - 1, y: -((e.clientY - b.top) / b.height) * 2 + 1 }, B.cam);
+  const hit = ray.intersectObjects(bar.root.children, true)[0]; if (!hit) return;
+  let o = hit.object; while (o.parent && o.parent !== bar.root) o = o.parent;
+  const g = bar.glasses.find(x => x.group === o); if (g) openDrink(g);
+});
+function openDrink(g) {
+  const d = g.drink; document.getElementById('b-no').textContent = 'No. ' + d.no + (d.zero ? ' · No alcohol' : '');
+  document.getElementById('b-name').textContent = d.name; document.getElementById('b-note').textContent = d.method || d.note;
+  document.getElementById('b-rec').innerHTML = (d.recipe || []).map(x => `<li><span>${x.u ? x.q + ' ' + x.u : ''}</span><span>${x.i}</span></li>`).join('');
+  document.getElementById('b-card').classList.add('on');
+  const p = g.group.position; bflyTo(new THREE.Vector3(p.x + 0.04, 0.2, 0.34), new THREE.Vector3(p.x, 0.08, 0));
+}
+let bfly = null;
+function bflyTo(p1, t1) { bfly = { p0: B.cam.position.clone(), t0: B.ctl.target.clone(), p1, t1, s: now() }; }
+B.tick = () => { if (!bfly) return; const k = Math.min(1, (now() - bfly.s) / 1200), e = ease(k); B.cam.position.lerpVectors(bfly.p0, bfly.p1, e); B.ctl.target.lerpVectors(bfly.t0, bfly.t1, e); if (k >= 1) bfly = null; };
+document.getElementById('b-x').onclick = () => { document.getElementById('b-card').classList.remove('on'); bflyTo(new THREE.Vector3(0.05, 0.32 * KB, 0.62 * KB), new THREE.Vector3(0, 0.07, 0)); };
+
+// hooks for the screen recording and the AR export
+window.__3d = { K, KB, THREE, M, B, map, bar, startDay, next: () => { step++; showStep(); }, done: () => document.getElementById('m-done').click(), openDrink: (i) => openDrink(bar.glasses[i]), closeDrink: () => document.getElementById('b-x').click(), jump: () => { if (fly) { fly.s = -1e9; M.tick(); } if (bfly) { bfly.s = -1e9; B.tick(); } } };
+</script>
+</body>
+</html>
