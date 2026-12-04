@@ -66,7 +66,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .navlinks{display:flex;gap:22px;flex-wrap:wrap;justify-content:center}
 
 /* hero polaroid navigation */
-.band{background:var(--mist);padding:40px 27px 0;position:relative;z-index:2}
+.band{background:var(--mist);padding:40px var(--margin) 0;position:relative;z-index:2}
 .pola{display:flex;justify-content:center;align-items:flex-start;gap:20px;flex-wrap:nowrap}
 .pola a{display:flex;flex-direction:column;gap:10px;width:150px;flex:none;background:#FFFFFF;padding:9px 9px 14px;box-shadow:0 14px 34px rgba(28,28,26,0.14);transform:rotate(var(--r)) translateY(0);transition:transform 0.7s var(--ease),box-shadow 0.7s var(--ease);color:#1C1C1A}
 .pola a:nth-child(odd){--r:-3deg}.pola a:nth-child(even){--r:2.5deg}.pola a:nth-child(3n){--r:-1.5deg}
@@ -80,7 +80,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .pola a:hover img{transform:scale(1.08)}
 .pola a:nth-child(1):hover .pc{color:var(--peri-ink)}.pola a:nth-child(2):hover .pc{color:var(--sage-ink)}.pola a:nth-child(3):hover .pc{color:var(--rose-ink)}
 .pola a:nth-child(4):hover .pc{color:var(--peri-ink)}.pola a:nth-child(5):hover .pc{color:var(--sage-ink)}.pola a:nth-child(6):hover .pc{color:var(--rose-ink)}
-.hero{background:#FFFFFF;padding:40px 27px 80px;display:flex;flex-direction:column;align-items:center;gap:56px;text-align:center}
+.hero{background:#FFFFFF;padding:40px var(--margin) 80px;display:flex;flex-direction:column;align-items:center;gap:56px;text-align:center}
 .hcopy{display:flex;flex-direction:column;align-items:center;gap:16px}
 
 /* itinerary */
@@ -220,6 +220,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .hero{padding:16px 16px 56px;gap:36px;min-height:0}
 .hcue{display:none}
 .two,.spread,.boat,.duo,.qa{grid-template-columns:minmax(0,1fr)}
+.two>[style*="justify-self: end"]{justify-self:start!important}
 .cards{grid-template-columns:minmax(0,1fr)}
 .page{min-height:0;padding:24px 16px}
 .kit,.stops{grid-template-columns:minmax(0,1fr)}
@@ -275,7 +276,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 /* extras */
 .cd{font-variant-numeric:tabular-nums}
 .today-tag{display:none}
-.card.today{outline:2px solid #1C1C1A;outline-offset:6px}
+.card.today{outline:0}
 .card.today .today-tag,.spread.today .today-tag{display:inline-flex;align-self:flex-start;background:#1C1C1A;color:#FFFFFF;padding:3px 8px;border-radius:999px}
 .ros.now{background:var(--blush);margin-inline:-10px;padding-inline:10px}
 .arr{margin-top:72px;border-top:1px solid #1C1C1A;padding-top:14px}
@@ -319,9 +320,9 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .dock.show{transform:none}
 /* the top bar is always there, from the first screen */
 .dock{transform:none}
-.dk-bar{position:relative;display:flex;align-items:center;gap:20px;height:56px;padding:env(safe-area-inset-top,0px) max(27px,env(safe-area-inset-right,0px)) 0 max(27px,env(safe-area-inset-left,0px));background:rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(28,28,26,.12)}
+.dk-bar{position:relative;display:flex;align-items:center;gap:20px;height:56px;padding:env(safe-area-inset-top,0px) max(var(--margin),env(safe-area-inset-right,0px)) 0 max(var(--margin),env(safe-area-inset-left,0px));background:rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(28,28,26,.12)}
 .dk-prog{position:absolute;left:0;bottom:-1px;height:2px;width:100%;background:var(--peri);transform-origin:0 50%;transform:scaleX(0)}
-.dk-home{font-weight:400;white-space:nowrap}
+.dk-home{font-weight:400;white-space:nowrap;font-size:19px;letter-spacing:-.045em;line-height:1;flex:none}
 .dk-tabs{display:flex;gap:6px;margin:0 auto;overflow-x:auto;scrollbar-width:none;min-width:0}
 .dk-tabs::-webkit-scrollbar{display:none}
 .dk-tabs a{white-space:nowrap;padding:7px 14px;border-radius:999px;transition:background .25s,color .25s}
@@ -331,7 +332,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .dk-idx i{position:relative;width:14px;height:8px;border-top:1px solid #1C1C1A;border-bottom:1px solid #1C1C1A;transition:transform .4s var(--ease)}
 .dk-idx[aria-expanded="true"] i{transform:rotate(90deg)}
 .dk-idx:focus-visible,.dock a:focus-visible{outline:2px solid var(--peri-ink);outline-offset:3px}
-.dk-list{position:absolute;left:0;right:0;top:100%;background:#FFFFFF;border-bottom:1px solid #1C1C1A;padding:24px max(27px,env(safe-area-inset-right,0px)) 26px max(27px,env(safe-area-inset-left,0px));max-height:75vh;overflow:auto}
+.dk-list{position:absolute;left:0;right:0;top:100%;background:#FFFFFF;border-bottom:1px solid #1C1C1A;padding:24px max(var(--margin),env(safe-area-inset-right,0px)) 26px max(var(--margin),env(safe-area-inset-left,0px));max-height:75vh;overflow:auto}
 .dk-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px 32px}
 .dk-g p{margin:0 0 8px;font-size:11px;letter-spacing:.04em;color:var(--peri-ink)}
 .dk-g ul{list-style:none;margin:0;padding:0}
@@ -339,7 +340,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .dk-g li a:hover,.dk-g li a.on{padding-left:8px}
 .dk-g li a.on{color:var(--peri-ink)}
 .dk-out{display:flex;gap:24px;margin-top:20px;font-family:'Aspekta',Helvetica,Arial,sans-serif;font-size:11px}
-@media (max-width:760px){.dk-bar{gap:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.dk-home{display:none}.dk-tabs{margin:0;flex:1}.dk-tabs a{padding:7px 12px;font-size:13px}.dk-idx span{display:none}.dk-list{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+@media (max-width:760px){.dk-bar{gap:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.dk-home{font-size:17px}.dk-tabs{overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12px,#000 calc(100% - 16px),transparent)}.dk-tabs::-webkit-scrollbar{display:none}.dk-tabs{margin:0;flex:1}.dk-tabs a{padding:7px 12px;font-size:13px}.dk-idx span{display:none}.dk-list{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
 @media (prefers-reduced-motion:reduce){.dock,.dk-list{transition:none;animation:none}}
 
 /* ===== exhibition + tape layer ===== */
@@ -526,7 +527,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 @media (max-width:760px){.wear{display:flex;flex-direction:column;gap:20px;padding:24px 0 32px}.wear-ph,.wear-ph[data-n]{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.wear-ph[data-n="3"] figure:first-child{grid-column:1/-1;aspect-ratio:4/3}}
 /* The bar: a short menu, set like a printed card */
 .barsec{background:#151514;color:#F2F0EC}
-.bar-in{padding:88px 27px 72px;display:flex;flex-direction:column;gap:40px;max-width:1200px;margin:0 auto}
+.bar-in{padding:88px var(--margin) 72px;display:flex;flex-direction:column;gap:40px}
 .barsec .mono{color:rgba(242,240,236,.55)}
 .bar-head{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px 24px;align-items:end}
 .bar-head>p.mono{grid-column:1/-1;margin:0}
@@ -608,7 +609,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 </section>
 
 <!-- ARRIVALS STATEMENT -->
-<section aria-label="Arrivals and departures" style="margin-top: 120px; padding: 96px 27px 80px; background: var(--blush)">
+<section aria-label="Arrivals and departures" style="margin-top: 120px; padding: 96px var(--margin) 80px; background: var(--blush)">
 <p class="ess sv">Everyone gets in at different times on Friday, at <span class="ip">MIA</span> or <span class="ip">Fort Lauderdale</span>. Some of you fly home Sunday night and others stay until Monday evening. Either works.</p>
 <div class="lbl mono" style="display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; font-size: 11px"><span>In — Fri, Dec 4</span><span class="ir">RSVP by Tue, Nov 10</span><span>Out — Sun or Mon</span></div>
 </section>
@@ -697,7 +698,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <section id="itinerary" class="sec wrap" aria-label="Itinerary" style="scroll-margin-top: 56px">
 <div class="two" style="align-items: end; row-gap: 24px; margin-bottom: 48px">
 <h2 class="big trk">Itinerary</h2>
-<div class="sv" style="justify-self: end; max-width: 340px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start"><p class="mono lbl">Times might shift a little. Anything marked <span class="ir">book</span>, I’ll reserve once I know who’s coming.</p><a class="pill" href="/openedition.ics" download>Add to my calendar</a></div>
+<div class="sv" style="justify-self: end; max-width: 340px; display: flex; flex-direction: column; gap: 14px; align-items: flex-start"><p class="mono lbl">Times might shift a little. Anything marked <span class="ir">book</span>, I’ll reserve once I know who’s coming.</p></div>
 </div>
 
 <nav class="cards" aria-label="Days">
@@ -841,7 +842,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 </div>
 <div></div>
 </div>
-<div style="background: var(--sage); display: flex; align-items: center; justify-content: center; padding: 64px 27px; min-height: 760px">
+<div style="background: var(--sage); display: flex; align-items: center; justify-content: center; padding: 64px var(--margin); min-height: 760px">
 <figure class="sc maybe" style="position: relative; background: #F2F2EE; padding: 18px 18px 14px; width: min(420px, 100%)"><span class="hold mono" style="left: 32px; top: 32px">On hold</span><img src="assets/9208bb2aa1b5568c58d43073ad5e76c6.jpg" alt="Sunset over the wake from a pink-lit boat" style="display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover"></figure>
 </div>
 </div>
@@ -849,7 +850,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 
 <!-- 05 · WARDROBE -->
 <section id="wardrobe" class="sec" aria-label="Wardrobe" style="scroll-margin-top: 56px">
-<div style="background: var(--blush); padding: 56px 27px 64px">
+<div style="background: var(--blush); padding: 56px var(--margin) 64px">
 <div class="two" style="align-items: start; row-gap: 24px; margin-bottom: 48px">
 <div style="display: flex; flex-direction: column; gap: 18px">
 <h2 class="big trk">Wardrobe</h2>
@@ -977,7 +978,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <!-- 07 · SOUNDTRACK -->
 <section id="soundtrack" class="sec" aria-label="Soundtrack" style="scroll-margin-top: 56px">
 <div class="two" style="gap: 0">
-<div style="background: var(--mist); padding: 40px 27px 28px; display: flex; flex-direction: column; justify-content: flex-start; gap: 40px; min-height: 520px">
+<div style="background: var(--mist); padding: 40px var(--margin) 28px; display: flex; flex-direction: column; justify-content: flex-start; gap: 40px; min-height: 520px">
 <h2 class="big trk">Soundtrack</h2>
 <div style="display: flex; flex-direction: column; gap: 22px; align-items: flex-start">
 <p class="mono lbl sv" style="max-width: 360px; line-height: 1.5">Songs for the weekend: three step at the house, Afrobeats for Casa Neos, R&amp;B in the Uber, and Sheryl Crow and Michael Jackson for Monday.</p>
@@ -1029,8 +1030,8 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 </section>
 
 <!-- 08 · COSTS -->
-<section id="costs" class="sec wrap" aria-label="Costs" style="scroll-margin-top: 56px">
-<div class="sv" style="background: #FFFFFF; padding: clamp(28px, 3vw, 44px) clamp(16px, 2.4vw, 36px) 32px">
+<section id="costs" class="sec" aria-label="Costs" style="scroll-margin-top: 56px">
+<div class="sv" style="background: #FFFFFF; padding: clamp(40px, 4vw, 64px) var(--margin) 40px">
 <h2 class="big trk">Costs</h2>
 <div class="costgrid">
 <div class="costlist">
@@ -1112,7 +1113,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <p class="sv" style="font-size: 15px; line-height: 1.45; font-weight: 400; letter-spacing: 0; text-transform: none; max-width: 400px">Four quick steps. Your answers help me plan rides, beds and bookings.</p>
 </div>
 </div>
-<div class="rsvp" role="group" aria-label="RSVP form" style="padding: 48px 27px; background: #FFFFFF; border-left: 1px solid #1C1C1A; display: flex; flex-direction: column; gap: 32px"><div id="rsvp-app" style="display: contents"></div><template id="rsvp-tpl">
+<div class="rsvp" role="group" aria-label="RSVP form" style="padding: 48px var(--margin); background: #FFFFFF; border-left: 1px solid #1C1C1A; display: flex; flex-direction: column; gap: 32px"><div id="rsvp-app" style="display: contents"></div><template id="rsvp-tpl">
 <div class="mono lbl" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
 <sc-for list="{{ progress }}" as="p" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; gap: 8px"><span class="{{ p.bar }}"></span><span>{{ p.label }}</span></div></sc-for>
 </div>
@@ -1290,7 +1291,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 </nav>
 <div class="grain" aria-hidden="true"></div>
 <!-- FOOTER -->
-<footer style="width: 100%; box-sizing: border-box; padding: 120px 27px 92px">
+<footer style="width: 100%; box-sizing: border-box; padding: 120px var(--margin) 92px">
 <div class="mono cap" style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid #1C1C1A; text-transform: uppercase"><span class="rec">See you in Miami</span><span>Brought to you by Roaming Haus</span></div>
 </footer>
 

@@ -1,6 +1,6 @@
 // Open Edition app: keeps the shell available offline (useful on the boat).
 // API calls always go to the network; photos are cached as they're viewed.
-const SHELL = 'oe-shell-v5';
+const SHELL = 'oe-shell-v6';
 const FILES = ['/app/', '/app/app.js', '/app/upload.js', '/app/itinerary.json', '/app/manifest.webmanifest', '/app/icons/icon-192.png', '/assets/fonts/Aspekta-400.woff2', '/assets/fonts/Aspekta-550.woff2'];
 
 self.addEventListener('install', (e) => {
