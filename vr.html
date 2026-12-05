@@ -41,7 +41,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <div class="start" id="start">
   <p class="cap">Virtual reality · The exhibition</p>
   <h1>The weekend,<br>as a show</h1>
-  <p>One room, four walls, one for each day. The plan is written on the walls and the photos hang as prints. The map is on a plinth in the middle, and the bar is by the door.</p>
+  <p>One room, four walls, one for each day. The plan is written on the walls, and every photo added to the album hangs on that day’s wall, credited to whoever took it.</p>
   <button class="enter" id="enter">Step inside →</button>
 </div>
 <script type="module">
@@ -88,16 +88,47 @@ for (const d of DAYS) {
   const vinyl = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4 * 1400 / 2048), new THREE.MeshBasicMaterial({ map: text, transparent: true }));
   // make the canvas background see-through: draw on a transparent canvas
   vinyl.position.set(-2.55, 1.62, 0.003); g.add(vinyl);
-  const ps = PRINTS[d.key], pw = 0.78, ph = pw * 1.3, gap = 0.36, x0 = 0.55 + (3 - ps.length) * (pw + gap) / 2;
-  ps.forEach((n, k) => {
-    const x = x0 + k * (pw + gap);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.05, ph + 0.05, 0.04), std({ color: '#1C1C1A', roughness: 0.45 })); frame.position.set(x, 1.6, 0.02); g.add(frame);
-    const t = loader.load(`/assets/gallery/exh-${String(n).padStart(2, '0')}.jpg`); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-    const paper = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), std({ map: t, roughness: 0.85 })); paper.position.set(x, 1.6, 0.041); g.add(paper);
-    const spot = new THREE.SpotLight('#FFF3E2', 7, 4.5, 0.4, 0.6, 1.4); spot.position.set(x, H - 0.05, 1.4); spot.target = paper; g.add(spot);
-  });
-  stops[d.key] = { group: g };
+  stops[d.key] = { group: g, hung: null };
 }
+
+
+// hang a wall: the curated prints first, then everything people add to the album that day, newest last
+const LABEL = { fri: 'Friday', sat: 'Saturday', sun: 'Sunday', mon: 'Monday' };
+const texCache = {};
+function photoTex(url, done) {
+  if (texCache[url]) return done(texCache[url]);
+  loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const a = t.image.width / t.image.height, want = 0.8; if (a > want) { t.repeat.set(want / a, 1); t.offset.set((1 - want / a) / 2, 0); } else { t.repeat.set(1, a / want); t.offset.set(0, (1 - a / want) / 2); } texCache[url] = t; done(t); });
+}
+function hang(key, live) {
+  const st = stops[key]; if (st.hung) { st.group.remove(st.hung); }
+  const h = new THREE.Group(); st.hung = h; st.group.add(h);
+  const items = PRINTS[key].map(n => ({ url: `/assets/gallery/exh-${String(n).padStart(2, '0')}.jpg`, print: true })).concat(live.map(x => ({ url: x.url, who: x.who }))).slice(-10);
+  const n = items.length, rows = n > 4 ? 2 : 1, perRow = Math.ceil(n / rows);
+  const areaL = 0.35, areaR = 4.55, gap = rows > 1 ? 0.22 : 0.36;
+  const pw = Math.min(rows > 1 ? 0.62 : 0.78, (areaR - areaL - gap * (perRow - 1)) / perRow), ph = pw * 1.25;
+  items.forEach((it, k) => {
+    const r = Math.floor(k / perRow), c = k % perRow, inRow = Math.min(perRow, n - r * perRow);
+    const rowW = inRow * pw + (inRow - 1) * gap, x = areaL + (areaR - areaL - rowW) / 2 + pw / 2 + c * (pw + gap);
+    const y = rows > 1 ? (r === 0 ? 2.3 : 1.12) : 1.6;
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.04, ph + 0.04, 0.035), std({ color: '#1C1C1A', roughness: 0.45 })); frame.position.set(x, y, 0.018); h.add(frame);
+    const mat = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), std({ color: '#FAF8F3' })); mat.position.set(x, y, 0.036); h.add(mat);
+    const inset = it.print ? 1 : 0.86;
+    const ph2 = new THREE.Mesh(new THREE.PlaneGeometry(pw * inset, ph * inset * (it.print ? 1 : 0.92)), std({ color: '#DDD7CC', roughness: 0.85 })); ph2.position.set(x, y + (it.print ? 0 : ph * 0.03), 0.037); h.add(ph2);
+    photoTex(it.url, (t) => { ph2.material = std({ map: t, roughness: 0.85 }); });
+    if (!it.print && it.who) { const lab = new THREE.Mesh(new THREE.PlaneGeometry(pw * 0.86, 0.05), new THREE.MeshBasicMaterial({ map: tex(512, 60, (g2, W2, H2) => { g2.fillStyle = '#FAF8F3'; g2.fillRect(0, 0, W2, H2); g2.fillStyle = '#6F6B66'; g2.font = `26px ${FONT}`; g2.fillText(('Shot by ' + it.who).toUpperCase(), 0, 38); }) })); lab.position.set(x, y - ph / 2 + 0.045, 0.038); h.add(lab); }
+    if (k < 6) { const spot = new THREE.SpotLight('#FFF3E2', 5, 4.5, 0.42, 0.6, 1.4); spot.position.set(x, H - 0.05, 1.4); spot.target = frame; h.add(spot); }
+  });
+}
+let lastSig = '';
+async function pullAlbum() {
+  let mem = [];
+  if (!Q.has('sample')) { try { const r = await fetch('/api/memories', { credentials: 'same-origin', cache: 'no-store' }); if (r.ok) mem = (await r.json()).memories || []; } catch (e) {} }
+  const by = { fri: [], sat: [], sun: [], mon: [] };
+  mem.forEach(m => { const k = Object.keys(LABEL).find(k => LABEL[k] === m.day); if (!k) return; (m.media || []).forEach(x => { if (x.type !== 'video' && x.url) by[k].push({ url: x.url, who: String(m.name || '').split(/\s+/)[0] }); }); });
+  const sig = JSON.stringify(by); if (sig === lastSig) return; lastSig = sig;
+  Object.keys(by).forEach(k => hang(k, by[k]));
+}
+await pullAlbum(); setInterval(pullAlbum, 30000);
 
 // the plinths: the map in the middle, the bar by the door
 const plinth = (w, d, h) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), std({ color: '#F6F4EF', roughness: 0.95 })); m.position.y = h / 2; return m; };
@@ -156,6 +187,7 @@ function frame() {
   R.render(scene, cam); requestAnimationFrame(frame);
 }
 frame();
+if (Q.has('tour')) { document.getElementById('start').classList.add('off'); document.getElementById('go').style.display = 'none'; const order = ['fri', 'sat', 'sun', 'mon', 'map']; let ti = order.indexOf(Q.get('tour')); if (ti < 0) ti = 0; goTo(order[ti]); setInterval(() => { ti = (ti + 1) % order.length; goTo(order[ti]); }, 14000); }
 window.__vr = { goTo, set: (y, p) => { tYaw = yaw = y; tPitch = pitch = p; }, start: () => document.getElementById('start').classList.add('off'), get: () => ({ yaw, pitch }) };
 </script>
 </body>
