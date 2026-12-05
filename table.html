@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>The Salon · Open Edition</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
+/* The Salon: a conversation game for the table. One phone, passed around. Draw a card, answer, pass it left. */
+:root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:rgba(28,28,26,.55);--rule:rgba(28,28,26,.18);--c:#D8E2DC}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
+p,h1,h2{margin:0;font-weight:400}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase}
+.mute{color:var(--mute)}
+.app{position:fixed;inset:0;display:grid;grid-template-rows:auto auto 1fr auto;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:18px 20px 12px;border-bottom:1px solid var(--ink)}
+.top a{text-decoration:none;color:inherit;font-size:19px;letter-spacing:-.045em}
+.decks{display:flex;gap:6px;overflow-x:auto;padding:12px 20px;scrollbar-width:none}
+.decks::-webkit-scrollbar{display:none}
+.decks button{flex:none;padding:9px 14px;border:1px solid var(--rule);font-size:14px;white-space:nowrap}
+.decks button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.stage{display:grid;place-items:center;padding:8px 20px;min-height:0}
+.card{position:relative;width:min(100%,560px);height:min(100%,640px);background:#FBFAF6;box-shadow:0 18px 40px rgba(28,28,26,.12);display:flex;flex-direction:column;padding:22px 22px 20px;transition:transform .45s cubic-bezier(.2,.7,0,1),opacity .3s;touch-action:pan-y}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:var(--c)}
+.card.out{transform:translateX(-30px) rotate(-2deg);opacity:0}
+.card.in{transform:translateX(30px) rotate(2deg);opacity:0}
+.card .hd{display:flex;justify-content:space-between;padding:6px 0 12px;border-bottom:1px solid var(--rule)}
+.card .q{flex:1;display:flex;align-items:center;font-size:clamp(28px,7.4vw,46px);letter-spacing:-.04em;line-height:1.08;padding:18px 0}
+.card .tw{display:flex;gap:10px;align-items:baseline;padding-top:12px;border-top:1px solid var(--rule);font-size:16px;min-height:44px}
+.card .tw:empty{border-top:0}
+.card .tw b{font-weight:400}
+.card .ft{display:flex;justify-content:space-between;padding-top:12px;color:var(--mute)}
+.bar{display:grid;grid-template-columns:1fr 2fr;gap:8px;padding:12px 20px 18px}
+.bar button{padding:17px;font-size:17px;border:1px solid var(--ink);text-align:center}
+.bar .next{background:var(--ink);color:var(--paper)}
+.start{position:fixed;inset:0;z-index:5;background:var(--paper);display:flex;flex-direction:column;justify-content:flex-end;padding:24px 20px calc(30px + env(safe-area-inset-bottom,0px))}
+.start h1{font-size:clamp(60px,17vw,130px);letter-spacing:-.06em;line-height:.84;margin:10px 0 20px}
+.start ol{list-style:none;margin:0 0 24px;padding:0}
+.start li{display:grid;grid-template-columns:30px 1fr;padding:11px 0;border-top:1px solid var(--rule);font-size:17px;line-height:1.35}
+.start li span{font-size:11px;letter-spacing:.08em;color:var(--mute);padding-top:4px}
+.start .go{padding:18px;font-size:18px;background:var(--ink);color:var(--paper);text-align:center}
+.start.off{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top"><a href="/app/">Open Edition</a><p class="cap">The Salon</p></header>
+  <nav class="decks" id="decks"></nav>
+  <main class="stage"><article class="card" id="card"></article></main>
+  <div class="bar"><button id="back">Back</button><button class="next" id="next">Next card</button></div>
+</div>
+<div class="start" id="start">
+  <p class="cap mute">A game for the table</p>
+  <h1>The<br>Salon</h1>
+  <ol>
+    <li><span>01</span>Whoever’s holding the phone reads the card out loud.</li>
+    <li><span>02</span>They answer first, unless the card says otherwise. Then it opens up.</li>
+    <li><span>03</span>No wrong answers, no phones but this one. Pass it left when you’re done.</li>
+  </ol>
+  <button class="go" id="go">Draw the first card</button>
+</div>
+<script>
+(function () {
+  'use strict';
+  var DECKS = {
+    time: { label: 'Time & Place', color: '#D8E2DC', q: [
+      'If you could live one year of your life in any city, in any decade, where and when? What do you do on a Friday night?',
+      'What song puts you in one exact room, in one exact year? Describe the room.',
+      'Which city shaped your taste the most, even if you’ve never lived there?',
+      'What did your parents’ generation do for fun that you wish still existed?',
+      'What will people in 2050 find charming about the way we live right now?',
+      'Name a place that doesn’t exist anymore that you still miss.',
+      'Which decade’s style would you wear for the rest of your life?',
+      'What does this year feel like, in one smell, one song and one place?',
+      'If tonight were a scene in a film about this era, what would the audience notice first?',
+      'Where were you, and who were you, five years ago tonight?'
+    ] },
+    taste: { label: 'Taste', color: '#F8ECEA', q: [
+      'What’s a taste you acquired on purpose?',
+      'What do you love that you’d be nervous to defend at an art fair?',
+      'Whose taste do you trust more than your own, and why?',
+      'What’s the most underrated thing you saw today?',
+      'What smell is a whole memory for you?',
+      'What’s something expensive that’s worth it, and something expensive that isn’t?',
+      'When did you first realise you had taste of your own?',
+      'What’s a trend you were early to, and one you’ll never join?'
+    ] },
+    culture: { label: 'Culture', color: '#DCE2BE', q: [
+      'What part of your culture do you most want to pass on, and what would you leave behind?',
+      'What dish from home tells your family’s story?',
+      'Which tradition from another culture have you made your own?',
+      'What does home sound like?',
+      'What word from another language does English need?',
+      'Where is culture being made right now: in cities, online, or in group chats?',
+      'Which artist changed how you see yourself?',
+      'What’s something that feels universal but is actually very specific to where you grew up?',
+      'Which city understands you best, and which one gets you completely wrong?',
+      'What would a museum about your family hold?'
+    ] },
+    art: { label: 'Art Week', color: '#A2AEDA', q: [
+      'If you could take one piece home from this week, what is it and where does it hang?',
+      'What makes something art instead of design?',
+      'Would you rather own a famous piece nobody sees, or a friend’s piece everybody sees?',
+      'Where’s the line between a trend and a movement?',
+      'If this trip were an exhibition, what’s the title?',
+      'What would you make if money and skill weren’t a question?',
+      'Which artist would you want to paint you, and what would they get right?',
+      'What’s more important in a piece: how it looks, or the story behind it?'
+    ] },
+    us: { label: 'Us', color: '#EAD9C6', q: [
+      'What’s a moment from this year you want to remember exactly as it was?',
+      'What have you changed your mind about in the last five years?',
+      'What small luxury makes you feel most like yourself?',
+      'What would your 19-year-old self be most surprised by in your life now?',
+      'Describe the person on your left as a city.',
+      'What do you want to be known for in five years?',
+      'Who at this table would you call first with good news, and why?',
+      'Where should the next trip be, and what’s the theme?',
+      'What’s something you’re proud of that nobody here knows about yet?',
+      'What did this year teach you that you didn’t ask to learn?'
+    ] }
+  };
+  var TWISTS = ['Everyone answers, going left.', 'One word first. Then explain.', 'The person who answers names a song that fits.', 'The person on the reader’s right answers first.', 'Answer in under ten seconds.', 'The table votes on the best answer.'];
+  var $ = function (s) { return document.querySelector(s); };
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var store = { get: function (k, d) { try { var v = localStorage.getItem('oe-salon-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: function (k, v) { try { localStorage.setItem('oe-salon-' + k, JSON.stringify(v)); } catch (e) {} } };
+  var deck = store.get('deck', 'all'), seen = store.get('seen', {}), hist = [], pos = -1;
+  function pool() {
+    var out = [];
+    Object.keys(DECKS).forEach(function (k) { if (deck === 'all' || deck === k) DECKS[k].q.forEach(function (q, i) { out.push({ k: k, i: i, q: q }); }); });
+    return out;
+  }
+  function draw() {
+    var p = pool(), fresh = p.filter(function (c) { return !seen[c.k + c.i]; });
+    if (!fresh.length) { p.forEach(function (c) { delete seen[c.k + c.i]; }); fresh = p; }
+    var c = fresh[Math.floor(Math.random() * fresh.length)];
+    seen[c.k + c.i] = 1; store.set('seen', seen);
+    c.tw = Math.random() < 0.35 ? TWISTS[Math.floor(Math.random() * TWISTS.length)] : '';
+    hist = hist.slice(0, pos + 1); hist.push(c); pos = hist.length - 1; show('out');
+  }
+  function show(dir) {
+    var el = $('#card'), c = hist[pos], d = DECKS[c.k];
+    var total = pool().length, done = pool().filter(function (x) { return seen[x.k + x.i]; }).length;
+    el.classList.add(dir);
+    setTimeout(function () {
+      el.style.setProperty('--c', d.color);
+      el.innerHTML = '<div class="hd"><p class="cap">' + esc(d.label) + '</p><p class="cap mute">No. ' + String(pos + 1).padStart(2, '0') + '</p></div>' +
+        '<p class="q">' + esc(c.q) + '</p>' +
+        '<p class="tw">' + (c.tw ? '<span class="cap mute">Twist</span><b>' + esc(c.tw) + '</b>' : '') + '</p>' +
+        '<div class="ft"><p class="cap">Open Edition · The Salon</p><p class="cap">' + done + ' / ' + total + '</p></div>';
+      el.classList.remove('out', 'in'); el.classList.add(dir === 'out' ? 'in' : 'out');
+      requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.remove('in', 'out'); }); });
+    }, 220);
+    $('#back').disabled = pos <= 0; $('#back').style.opacity = pos <= 0 ? .35 : 1;
+  }
+  function decks() {
+    $('#decks').innerHTML = '<button data-k="all">All</button>' + Object.keys(DECKS).map(function (k) { return '<button data-k="' + k + '">' + esc(DECKS[k].label) + '</button>'; }).join('');
+    document.querySelectorAll('#decks button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-k') === deck); b.onclick = function () { deck = b.getAttribute('data-k'); store.set('deck', deck); decks(); draw(); }; });
+  }
+  $('#next').onclick = draw;
+  $('#back').onclick = function () { if (pos > 0) { pos--; show('in'); } };
+  $('#go').onclick = function () { $('#start').classList.add('off'); draw(); };
+  // swipe left for the next card
+  (function () { var x0 = null; $('#card').addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true }); $('#card').addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (dx < -50) draw(); else if (dx > 50 && pos > 0) { pos--; show('in'); } }); })();
+  decks();
+})();
+</script>
+</body>
+</html>

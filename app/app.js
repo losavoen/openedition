@@ -339,6 +339,7 @@
     var rank = S.game.players.indexOf(S.game.players.filter(function (p) { return firstName(p.name) === firstName(S.name); })[0]) + 1;
     var lit = {}; LINES.forEach(function (l) { if (l.every(function (i) { return sp[i]; })) l.forEach(function (i) { lit[i] = 1; }); });
     el.innerHTML = '<div class="page">' +
+      '<a class="salon" href="/table"><span class="eyebrow">At the table</span><span class="h2">The Salon</span><span class="small">Questions about time, place, taste and culture. One phone, passed around.</span><span class="go">Draw a card →</span></a>' +
       '<div class="stack"><p class="eyebrow">The trip game</p><h1 class="h1">Spotted</h1><p class="small">See it, snap it, tap it. One point a square, three more for every full line.</p></div>' +
       '<div class="score"><div><b>' + sc.squares + '<span>/16</span></b><p>Spotted</p></div><div><b>' + sc.bingos + '</b><p>Lines</p></div><div><b>' + sc.points + '</b><p>Points</p></div><div><b>' + (rank > 0 ? '#' + rank : '–') + '</b><p>Place</p></div></div>' +
       '<div class="bingo">' + SQ.map(function (t, i) {
