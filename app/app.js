@@ -420,6 +420,8 @@
     var add = function (n) { n = String(n || '').trim().split(/\s+/)[0]; if (n && !set[n.toLowerCase()]) { set[n.toLowerCase()] = 1; out.push(n); } };
     if (S.name) add(S.name);
     (S.guests || []).forEach(function (g) { if (g.status !== 'Not this time') add(g.name); });
+    // always on the tab, profile or not
+    ['Chiara', 'Nicole'].forEach(add);
     (TAB || []).forEach(function (it) { add(it.paidBy); (it.split || []).forEach(add); });
     return out;
   }
