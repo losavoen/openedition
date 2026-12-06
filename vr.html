@@ -70,6 +70,8 @@ const sun = new THREE.DirectionalLight('#FFF6EA', 0.7); sun.position.set(2, 6, 3
 
 // four walls, one per day: the wall in the day's colour, the plan as vinyl text, the prints hung to the right
 const PRINTS = { fri: [1, 2, 3], sat: [4, 5, 6], sun: [7, 8], mon: [9, 10] };
+// moving prints: short clips that loop silently in their frames
+const CLIPS = { fri: [], sat: [{ url: '/assets/vr/sculpture.mp4', who: 'Ilelosa' }, { url: '/assets/vr/boat.mp4', who: 'Ilelosa' }], sun: [], mon: [] };
 const DATES = { fri: 'Friday, December 4', sat: 'Saturday, December 5', sun: 'Sunday, December 6', mon: 'Monday, December 7' };
 const WALLS = { fri: { pos: [0, -S / 2], rot: 0 }, sat: { pos: [S / 2, 0], rot: -Math.PI / 2 }, sun: { pos: [0, S / 2], rot: Math.PI }, mon: { pos: [-S / 2, 0], rot: Math.PI / 2 } };
 const loader = new THREE.TextureLoader();
@@ -99,10 +101,18 @@ function photoTex(url, done) {
   if (texCache[url]) return done(texCache[url]);
   loader.load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const a = t.image.width / t.image.height, want = 0.8; if (a > want) { t.repeat.set(want / a, 1); t.offset.set((1 - want / a) / 2, 0); } else { t.repeat.set(1, a / want); t.offset.set(0, (1 - a / want) / 2); } texCache[url] = t; done(t); });
 }
+const videos = [];
+function videoTex(url) {
+  const v = document.createElement('video'); v.src = url; v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.crossOrigin = 'anonymous'; v.preload = 'auto';
+  v.play().catch(() => {}); videos.push(v);
+  const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace;
+  const fit = () => { const a = v.videoWidth / v.videoHeight, want = 0.8; if (!a) return; if (a > want) { t.repeat.set(want / a, 1); t.offset.set((1 - want / a) / 2, 0); } else { t.repeat.set(1, a / want); t.offset.set(0, (1 - a / want) / 2); } };
+  v.addEventListener('loadedmetadata', fit); return t;
+}
 function hang(key, live) {
   const st = stops[key]; if (st.hung) { st.group.remove(st.hung); }
   const h = new THREE.Group(); st.hung = h; st.group.add(h);
-  const items = PRINTS[key].map(n => ({ url: `/assets/gallery/exh-${String(n).padStart(2, '0')}.jpg`, print: true })).concat(live.map(x => ({ url: x.url, who: x.who }))).slice(-10);
+  const items = PRINTS[key].map(n => ({ url: `/assets/gallery/exh-${String(n).padStart(2, '0')}.jpg`, print: true })).concat(CLIPS[key].map(x => ({ url: x.url, who: x.who, video: true })), live.map(x => ({ url: x.url, who: x.who, video: x.video }))).slice(-10);
   const n = items.length, rows = n > 4 ? 2 : 1, perRow = Math.ceil(n / rows);
   const areaL = 0.35, areaR = 4.55, gap = rows > 1 ? 0.22 : 0.36;
   const pw = Math.min(rows > 1 ? 0.62 : 0.78, (areaR - areaL - gap * (perRow - 1)) / perRow), ph = pw * 1.25;
@@ -114,8 +124,8 @@ function hang(key, live) {
     const mat = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), std({ color: '#FAF8F3' })); mat.position.set(x, y, 0.036); h.add(mat);
     const inset = it.print ? 1 : 0.86;
     const ph2 = new THREE.Mesh(new THREE.PlaneGeometry(pw * inset, ph * inset * (it.print ? 1 : 0.92)), std({ color: '#DDD7CC', roughness: 0.85 })); ph2.position.set(x, y + (it.print ? 0 : ph * 0.03), 0.037); h.add(ph2);
-    photoTex(it.url, (t) => { ph2.material = std({ map: t, roughness: 0.85 }); });
-    if (!it.print && it.who) { const lab = new THREE.Mesh(new THREE.PlaneGeometry(pw * 0.86, 0.05), new THREE.MeshBasicMaterial({ map: tex(512, 60, (g2, W2, H2) => { g2.fillStyle = '#FAF8F3'; g2.fillRect(0, 0, W2, H2); g2.fillStyle = '#6F6B66'; g2.font = `26px ${FONT}`; g2.fillText(('Shot by ' + it.who).toUpperCase(), 0, 38); }) })); lab.position.set(x, y - ph / 2 + 0.045, 0.038); h.add(lab); }
+    if (it.video) ph2.material = new THREE.MeshBasicMaterial({ map: videoTex(it.url) }); else photoTex(it.url, (t) => { ph2.material = std({ map: t, roughness: 0.85 }); });
+    if (!it.print && it.who) { const lab = new THREE.Mesh(new THREE.PlaneGeometry(pw * 0.86, 0.05), new THREE.MeshBasicMaterial({ map: tex(512, 60, (g2, W2, H2) => { g2.fillStyle = '#FAF8F3'; g2.fillRect(0, 0, W2, H2); g2.fillStyle = '#6F6B66'; g2.font = `26px ${FONT}`; g2.fillText(((it.video ? 'B-roll by ' : 'Shot by ') + it.who).toUpperCase(), 0, 38); }) })); lab.position.set(x, y - ph / 2 + 0.045, 0.038); h.add(lab); }
     if (k < 6) { const spot = new THREE.SpotLight('#FFF3E2', 5, 4.5, 0.42, 0.6, 1.4); spot.position.set(x, H - 0.05, 1.4); spot.target = frame; h.add(spot); }
   });
 }
@@ -124,7 +134,7 @@ async function pullAlbum() {
   let mem = [];
   if (!Q.has('sample')) { try { const r = await fetch('/api/memories', { credentials: 'same-origin', cache: 'no-store' }); if (r.ok) mem = (await r.json()).memories || []; } catch (e) {} }
   const by = { fri: [], sat: [], sun: [], mon: [] };
-  mem.forEach(m => { const k = Object.keys(LABEL).find(k => LABEL[k] === m.day); if (!k) return; (m.media || []).forEach(x => { if (x.type !== 'video' && x.url) by[k].push({ url: x.url, who: String(m.name || '').split(/\s+/)[0] }); }); });
+  mem.forEach(m => { const k = Object.keys(LABEL).find(k => LABEL[k] === m.day); if (!k) return; (m.media || []).forEach(x => { if (x.url) by[k].push({ url: x.url, who: String(m.name || '').split(/\s+/)[0], video: x.type === 'video' }); }); });
   const sig = JSON.stringify(by); if (sig === lastSig) return; lastSig = sig;
   Object.keys(by).forEach(k => hang(k, by[k]));
 }
@@ -171,6 +181,7 @@ addEventListener('pointermove', e => { if (!drag || motion) return; tYaw = drag.
 addEventListener('pointerup', () => drag = null);
 function onOrient(e) { if (e.alpha == null) return; const a = THREE.MathUtils.degToRad(e.alpha); if (base == null) base = a - tYaw; tYaw = a - base; tPitch = Math.max(-0.7, Math.min(0.5, THREE.MathUtils.degToRad(e.beta) - Math.PI / 2)); }
 document.getElementById('enter').onclick = async () => {
+  videos.forEach(v => v.play().catch(() => {}));
   document.getElementById('start').classList.add('off');
   const hint = document.getElementById('hint');
   try { if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) { if (await DeviceOrientationEvent.requestPermission() === 'granted') { motion = true; addEventListener('deviceorientation', onOrient); } } else if ('ontouchstart' in window) { motion = true; addEventListener('deviceorientation', onOrient); } } catch (e) {}
