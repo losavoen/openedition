@@ -199,7 +199,7 @@ function frame() {
 }
 frame();
 if (Q.has('tour')) { document.getElementById('start').classList.add('off'); document.getElementById('go').style.display = 'none'; const order = ['fri', 'sat', 'sun', 'mon', 'map']; let ti = order.indexOf(Q.get('tour')); if (ti < 0) ti = 0; goTo(order[ti]); setInterval(() => { ti = (ti + 1) % order.length; goTo(order[ti]); }, 14000); }
-window.__vr = { goTo, set: (y, p) => { tYaw = yaw = y; tPitch = pitch = p; }, start: () => document.getElementById('start').classList.add('off'), get: () => ({ yaw, pitch }) };
+window.__vr = { fly: (p, l) => { SPOTS.custom = { p, look: l }; goTo('custom'); }, goTo, set: (y, p) => { tYaw = yaw = y; tPitch = pitch = p; }, start: () => document.getElementById('start').classList.add('off'), get: () => ({ yaw, pitch }) };
 </script>
 </body>
 </html>
