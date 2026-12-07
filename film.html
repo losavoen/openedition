@@ -74,6 +74,14 @@ body.open .lb{height:0}
 .ctl button{padding:12px 18px;border-radius:999px;font-size:15px;font-weight:550}
 .ctl button:hover{background:rgba(242,240,236,.12)}
 .prog{position:fixed;left:0;bottom:0;height:2px;background:var(--fg);opacity:.5;z-index:9;width:0}
+/* Phones held upright: a vertical film, with type sized to the width */
+@media (orientation:portrait){
+:root{--u:1.7vw}
+.lt{left:6vw;right:6vw;bottom:calc(6.5vh + 28px)}.lt .b{max-width:none}
+.tc{right:6vw;bottom:calc(6.5vh + 8px)}
+.card .k,.lt .a,.tc,.roll .k{font-size:max(10px,calc(1.6*var(--u)))}
+.card .cast{max-width:88vw}
+}
 </style>
 </head>
 <body>
@@ -96,6 +104,9 @@ body.open .lb{height:0}
 <div class="ctl" id="ctl"><button id="b-pp">Pause</button><button id="b-next">Skip →</button><button id="b-full">Full screen</button><button id="b-again">Start over</button></div>
 
 <script>
+// A frame that doesn't match the screen's shape is shown whole, over a blurred copy of itself.
+function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w > h * 1.05 : h > w * 1.05; }
+
 (function () {
   'use strict';
   var Q = new URLSearchParams(location.search), SAMPLE = Q.has('sample');
@@ -167,12 +178,12 @@ body.open .lb{height:0}
       if (r.type === 'photo') {
         d.innerHTML = '<img class="bg" src="' + esc(r.url) + '" alt=""><img class="kb" src="' + esc(r.url) + '" alt="">';
         var im = d.querySelector('.kb'); im.style.setProperty('--d', (PHOTO + 1200) / 1000 + 's'); im.style.setProperty('--x0', rnd(1.5)); im.style.setProperty('--y0', rnd(1.5)); im.style.setProperty('--x1', rnd(2.5)); im.style.setProperty('--y1', rnd(2.5));
-        im.onload = function () { if (im.naturalHeight > im.naturalWidth * 1.05 && innerWidth > innerHeight) im.classList.add('fit'); };
+        im.onload = function () { if (mismatch(im.naturalWidth, im.naturalHeight)) im.classList.add('fit'); };
         ms = PHOTO;
       } else {
         d.innerHTML = '<video class="bg" muted playsinline preload="auto" src="' + esc(r.url) + '"></video><video muted playsinline preload="auto" src="' + esc(r.url) + '"></video>';
         var vs = d.querySelectorAll('video'), v = vs[1];
-        v.addEventListener('loadedmetadata', function () { if (v.videoHeight > v.videoWidth * 1.05 && innerWidth > innerHeight) v.classList.add('fit'); var len = Math.min(CLIP, Math.max(2500, (v.duration || 6) * 1000 - 300)); clearTimeout(timer); timer = setTimeout(next, len); dur = len; started = Date.now(); });
+        v.addEventListener('loadedmetadata', function () { if (mismatch(v.videoWidth, v.videoHeight)) v.classList.add('fit'); var len = Math.min(CLIP, Math.max(2500, (v.duration || 6) * 1000 - 300)); clearTimeout(timer); timer = setTimeout(next, len); dur = len; started = Date.now(); });
         vs.forEach(function (x) { var p = x.play(); if (p && p.catch) p.catch(function () {}); });
         ms = CLIP;
       }
