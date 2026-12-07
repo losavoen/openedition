@@ -113,10 +113,10 @@ function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w >
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var CH = [
-    { day: 'Friday', date: 'FRI 12.04', t: 'Wheels down', color: '#D8E2DC' },
-    { day: 'Saturday', date: 'SAT 12.05', t: 'The fairs', color: '#A2AEDA' },
-    { day: 'Sunday', date: 'SUN 12.06', t: 'Casa Neos', color: '#DCE2BE' },
-    { day: 'Monday', date: 'MON 12.07', t: 'Last swim', color: '#F8ECEA' }
+    { day: 'Friday', date: 'FRI 12.04', t: 'December 4', color: '#D8E2DC' },
+    { day: 'Saturday', date: 'SAT 12.05', t: 'December 5', color: '#A2AEDA' },
+    { day: 'Sunday', date: 'SUN 12.06', t: 'December 6', color: '#DCE2BE' },
+    { day: 'Monday', date: 'MON 12.07', t: 'December 7', color: '#F8ECEA' }
   ];
   var A = '/assets/';
   var DEMO = { Friday: ['f63505a42750c5a52910c41fafde0526', 'c4eb66219cdb3bccb6a3bd147e0dcdea', '9208bb2aa1b5568c58d43073ad5e76c6'], Saturday: ['11a1b42b2656fccd82af0047a0a10060', '487dd456b4007dab547d2dbdda5fdc60', '6d5b2c5b16a2856583fe6d970384b8b9', 'ce9c479ce68a77630ab0c0e8cee3ed96'], Sunday: ['f74d28082aed0a2416fb3f59121b5f88', '45d3085f470d21e1b85bcaedd49351e5'], Monday: ['a84798b4498739329e65cf17fed751f2', 'd95dbf2f141cda43394cd25cdb42755f'] };
@@ -140,7 +140,7 @@ function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w >
     mem.forEach(function (m) { var n = String(m.name || '').trim().split(/\s+/)[0]; if (n && n !== 'Someone') people[n] = (people[n] || 0) + 1; });
     cast = Object.keys(people).sort(function (a, b) { return people[b] - people[a]; });
     var items = 0;
-    reel = [{ type: 'pre' }, { type: 'title' }];
+    reel = [{ type: 'title' }];
     if (cast.length) reel.push({ type: 'cast' });
     CH.forEach(function (c, ci) {
       var shots = [];
@@ -153,7 +153,6 @@ function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w >
       reel.push({ type: 'chap', ch: c, n: ci + 1 });
       shots.forEach(function (x) { reel.push(x); });
     });
-    if (dr.length) reel.push({ type: 'bar' });
     reel.push({ type: 'end' }, { type: 'credits' });
     $('#count').textContent = items ? items + ' photos and clips · ' + cast.length + (cast.length === 1 ? ' person' : ' people') : 'The film fills in as people add to the album.';
     if (!items) $('#go').textContent = '▶ Play the titles';
@@ -171,8 +170,8 @@ function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w >
     lower(); $('#tc').textContent = '';
     if (r.type === 'pre') { card('<p class="k">Open Edition presents</p>'); ms = 3200; }
     else if (r.type === 'title') { card('<h1 class="big">Open<br>Edition</h1><p class="s">Miami Art Week · December 4–7, 2026</p>'); ms = 5200; }
-    else if (r.type === 'cast') { var c = card('<p class="k">Starring</p><div class="cast">' + cast.map(function (n, j) { return '<span style="transition-delay:' + (0.3 + j * 0.25) + 's">' + esc(n) + '</span>'; }).join('') + '</div>'); ms = 3000 + cast.length * 450; }
-    else if (r.type === 'chap') { document.documentElement.style.setProperty('--dc', r.ch.color); card('<span class="dot"></span><p class="k">Chapter ' + r.n + ' · ' + r.ch.day + '</p><h2>' + esc(r.ch.t) + '</h2>', 'chap', r.ch.color); ms = 3600; }
+    else if (r.type === 'cast') { var c = card('<p class="k">With</p><div class="cast">' + cast.map(function (n, j) { return '<span style="transition-delay:' + (0.3 + j * 0.25) + 's">' + esc(n) + '</span>'; }).join('') + '</div>'); ms = 3000 + cast.length * 450; }
+    else if (r.type === 'chap') { document.documentElement.style.setProperty('--dc', r.ch.color); card('<span class="dot"></span><h2>' + esc(r.ch.day) + '</h2><p class="s">' + esc(r.ch.t) + '</p>', 'chap', r.ch.color); ms = 3600; }
     else if (r.type === 'photo' || r.type === 'clip') {
       var d = document.createElement('div'); d.className = 'shot';
       if (r.type === 'photo') {
@@ -197,7 +196,7 @@ function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w >
     else if (r.type === 'credits') {
       var roll = document.createElement('div'); roll.className = 'roll';
       roll.innerHTML = '<section><p class="k">Open Edition</p><h1>Miami Art Week</h1><p>December 4–7, 2026</p></section>' +
-        (cast.length ? '<section><p class="k">Starring</p>' + cast.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</section>' : '') +
+        (cast.length ? '<section><p class="k">With</p>' + cast.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</section>' : '') +
         '<section><p class="k">Shot by</p><p>Everyone, on our phones</p></section>' +
         (DR.length ? '<section><p class="k">Drinks</p>' + DR.map(function (x) { return '<p>' + esc(x.name) + '</p>'; }).join('') + '</section>' : '') +
         '<section><p class="k">Locations</p><p>Wynwood</p><p>Miami Beach</p><p>The Design District</p><p>Casa Neos</p></section>' +
