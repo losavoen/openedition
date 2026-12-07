@@ -39,7 +39,7 @@ export default async function handler(req, res) {
   if (!checkPassword(req)) return res.status(401).json({ error: 'Wrong password' });
   try {
     if (req.method === 'GET') {
-      const cards = await listAll('game/cards/');
+      const cards = await listAll('game/cards-monday/');
       const latest = new Map();
       for (const b of cards.sort((a, c) => new Date(a.uploadedAt) - new Date(c.uploadedAt))) latest.set(b.pathname.split('/')[2].replace(/--[^/]*$/, ''), b);
       const players = (await Promise.all([...latest.values()].map(async (b) => { try { return await (await fetch(b.url, { cache: 'no-store' })).json(); } catch { return null; } }))).filter(Boolean)
@@ -72,7 +72,7 @@ export default async function handler(req, res) {
       const id = Number(body.id);
       if (!name || !(id >= 0 && id < SQUARES)) return res.status(400).json({ error: 'Add your name and pick a square' });
       const key = slug(name);
-      const old = (await list({ prefix: `game/cards/${key}--` })).blobs.sort((a, c) => new Date(a.uploadedAt) - new Date(c.uploadedAt));
+      const old = (await list({ prefix: `game/cards-monday/${key}--` })).blobs.sort((a, c) => new Date(a.uploadedAt) - new Date(c.uploadedAt));
       let doc = { name, spotted: {} };
       if (old.length) { try { doc = await (await fetch(old[old.length - 1].url, { cache: 'no-store' })).json(); } catch {} }
       doc.name = name; doc.spotted = doc.spotted || {};
@@ -80,7 +80,7 @@ export default async function handler(req, res) {
         const photo = typeof body.photo === 'string' && /^https:\/\/[^/]+\.blob\.vercel-storage\.com\/album\//.test(body.photo) ? body.photo : (doc.spotted[id] && doc.spotted[id].photo) || '';
         doc.spotted[id] = { at: new Date().toISOString(), photo };
       } else delete doc.spotted[id];
-      await put(`game/cards/${key}--.json`, JSON.stringify(doc), { access: 'public', addRandomSuffix: true, contentType: 'application/json', cacheControlMaxAge: 0 });
+      await put(`game/cards-monday/${key}--.json`, JSON.stringify(doc), { access: 'public', addRandomSuffix: true, contentType: 'application/json', cacheControlMaxAge: 0 });
       await Promise.all(old.map((b) => del(b.url).catch(() => {})));
       return res.status(200).json({ ok: true, ...score(doc.spotted) });
     }

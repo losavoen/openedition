@@ -315,11 +315,12 @@
 
 
   // ---------- Play: Spotted, the trip game ----------
+  // Last-day board: things you pass just walking around Miami Beach.
   var SQ = [
-    'A banana taped to a wall', 'Head-to-toe white linen', 'A Lambo or a Rolls on Collins', 'A neon sign with a quote',
-    'A dog dressed better than us', 'Art or a fire exit?', 'An artist at their own booth', 'Two of us in matching outfits',
-    'A pink building', 'A flamingo, real or not', 'Someone filming a “day in my life”', 'A celebrity sighting',
-    'A piece that costs more than a house', 'A stranger compliments your fit', 'Cafecito at a ventanita', 'Sunset from the water'
+    'A palm tree taller than a building', 'A pink or pastel building', 'Someone on rollerblades', 'A lifeguard tower',
+    'A dog in a stroller', 'A neon sign', 'Art Deco lettering', 'Someone in head-to-toe white',
+    'A mural', 'A yacht or a boat', 'A fresh coconut or juice', 'A flamingo, anywhere',
+    'A Lambo or a Rolls', 'A stranger compliments a fit', 'Someone filming content', 'Matching sunglasses moment'
   ];
   var COUNTERS = [
     { id: 'giving', label: 'Times someone said “it’s giving”' }, { id: 'lost', label: 'Times we lost someone at the fair' },
@@ -339,7 +340,7 @@
     var rank = S.game.players.indexOf(S.game.players.filter(function (p) { return firstName(p.name) === firstName(S.name); })[0]) + 1;
     var lit = {}; LINES.forEach(function (l) { if (l.every(function (i) { return sp[i]; })) l.forEach(function (i) { lit[i] = 1; }); });
     el.innerHTML = '<div class="page">' +
-      '<header class="sp-hero"><div class="sp-k"><span class="eyebrow">The trip game</span><span class="eyebrow">16 squares</span></div><h1 class="sp-t">Spotted</h1><p class="sp-d">See it, snap it, tap it. One point a square, three more for every full line.</p>' +
+      '<header class="sp-hero"><div class="sp-k"><span class="eyebrow">The trip game</span><span class="eyebrow">16 squares</span></div><h1 class="sp-t">Spotted</h1><p class="sp-d">Last day, new board. Tap a square when you see it, photo optional. One point a square, three more for a full line.</p>' +
       '<div class="score"><div><b>' + sc.squares + '<span>/16</span></b><p>Spotted</p></div><div><b>' + sc.bingos + '</b><p>Lines</p></div><div><b>' + sc.points + '</b><p>Points</p></div><div><b>' + (rank > 0 ? '#' + rank : '–') + '</b><p>Place</p></div></div></header>' +
       '<div class="bingo">' + SQ.map(function (t, i) {
         var hit = sp[i], ph = hit && hit.photo;
@@ -364,10 +365,10 @@
       $('#sq-un').onclick = function () { saveSpot(i, 'unspot'); };
       return;
     }
-    sheet('<p class="eyebrow">Square ' + String(i + 1).padStart(2, '0') + '</p><h2 class="h2">' + esc(SQ[i]) + '</h2><p class="small">Add a photo as proof. It goes on your card and into the shared album.</p>' +
-      '<label class="btn">Take a photo<input type="file" accept="image/*" capture="environment" id="sq-cam" hidden></label>' +
-      '<label class="btn sec">Choose from library<input type="file" accept="image/*" id="sq-lib" hidden></label>' +
-      '<button class="btn sec" id="sq-trust">I saw it, no photo</button>');
+    sheet('<p class="eyebrow">Square ' + String(i + 1).padStart(2, '0') + '</p><h2 class="h2">' + esc(SQ[i]) + '</h2><p class="small">One tap counts. A photo is optional and goes into the shared album.</p>' +
+      '<button class="btn" id="sq-trust">Spotted it</button>' +
+      '<label class="btn sec">Add a photo<input type="file" accept="image/*" capture="environment" id="sq-cam" hidden></label>' +
+      '<label class="btn sec">From your camera roll<input type="file" accept="image/*" id="sq-lib" hidden></label>');
     ['#sq-cam', '#sq-lib'].forEach(function (sel) { $(sel).onchange = function (e) { var f = e.target.files && e.target.files[0]; if (f) proof(i, f); }; });
     $('#sq-trust').onclick = function () { saveSpot(i, 'spot'); };
   }
