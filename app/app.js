@@ -340,9 +340,8 @@
     var rank = S.game.players.indexOf(S.game.players.filter(function (p) { return firstName(p.name) === firstName(S.name); })[0]) + 1;
     var lit = {}; LINES.forEach(function (l) { if (l.every(function (i) { return sp[i]; })) l.forEach(function (i) { lit[i] = 1; }); });
     el.innerHTML = '<div class="page">' +
-      '<a class="salon" href="/table"><span class="eyebrow">At the table</span><span class="h2">The Salon</span><span class="small">Questions about time, place, taste and culture. One phone, passed around.</span><span class="go">Draw a card →</span></a>' +
-      '<div class="stack"><p class="eyebrow">The trip game</p><h1 class="h1">Spotted</h1><p class="small">See it, snap it, tap it. One point a square, three more for every full line.</p></div>' +
-      '<div class="score"><div><b>' + sc.squares + '<span>/16</span></b><p>Spotted</p></div><div><b>' + sc.bingos + '</b><p>Lines</p></div><div><b>' + sc.points + '</b><p>Points</p></div><div><b>' + (rank > 0 ? '#' + rank : '–') + '</b><p>Place</p></div></div>' +
+      '<header class="sp-hero"><div class="sp-k"><span class="eyebrow">The trip game</span><span class="eyebrow">16 squares</span></div><h1 class="sp-t">Spotted</h1><p class="sp-d">See it, snap it, tap it. One point a square, three more for every full line.</p>' +
+      '<div class="score"><div class="pts"><b>' + sc.points + '</b><p>Points</p></div><div><b>' + sc.squares + '<span>/16</span></b><p>Spotted</p></div><div><b>' + sc.bingos + '</b><p>Lines</p></div><div><b>' + (rank > 0 ? '#' + rank : '–') + '</b><p>Place</p></div></div></header>' +
       '<div class="bingo">' + SQ.map(function (t, i) {
         var hit = sp[i], ph = hit && hit.photo;
         return '<button data-sq="' + i + '" class="' + (hit ? 'hit' : '') + (lit[i] ? ' lit' : '') + '">' + (ph ? '<img src="' + esc(ph) + '" alt="">' : '') + '<span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t">' + esc(t) + '</span>' + (hit ? '<span class="ok">✓</span>' : '') + '</button>';
@@ -353,6 +352,7 @@
       '<section><div class="sec-h"><h2 class="h3">Keep count</h2><span class="small">Everyone adds to these</span></div><div class="counters">' + COUNTERS.map(function (c) {
         return '<div class="counter"><b>' + (S.game.tallies[c.id] || 0) + '</b><p>' + c.label + '</p><div class="cbt"><button data-undo="' + c.id + '" aria-label="Undo">↺</button><button data-plus="' + c.id + '" class="plus" aria-label="Add one">+1</button></div></div>';
       }).join('') + '</div></section>' +
+      '<a class="salon" href="/table"><span class="eyebrow">Also at the table</span><span class="h3">The Salon</span><span class="small">Questions about time, place, taste and culture. One phone, passed around.</span><span class="go">Draw a card →</span></a>' +
       '</div>';
     $$('[data-sq]', el).forEach(function (b) { b.onclick = function () { if (!S.name) { askName(function () { spotSheet(+b.getAttribute('data-sq')); }); return; } spotSheet(+b.getAttribute('data-sq')); }; });
     $$('[data-plus]', el).forEach(function (b) { b.onclick = function () { tally(b.getAttribute('data-plus'), b); }; });
