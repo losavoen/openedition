@@ -571,6 +571,12 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .mwhat,.bar-in .mwhat{font-size:15px;line-height:1.35}
 .hero .big{font-size:clamp(64px,9vw,132px);line-height:.86}
 .ros .cap{margin-top:4px}
+/* The wordmark: Open Edition in Monsieur La Doulaise (SIL OFL), in the nav and the hero */
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+.dk-home{font-family:'Monsieur La Doulaise',cursive;font-size:30px;letter-spacing:0;line-height:1;padding-top:2px}
+@media (max-width:760px){.dk-home{font-size:27px}}
+.hero .big.wm{font-family:'Monsieur La Doulaise',cursive;letter-spacing:0;line-height:.95;font-size:clamp(88px,12vw,184px);padding:0 .12em}
+.hero .mask:has(.wm){overflow:visible}
 /* Photo slots wait for the group's own photos from the album */
 img[data-fill]:not([src]){visibility:hidden}
 :is(.ph,.cimg,.sc,.fb):has(>img[data-fill]:not([src])){background:#E9E5DC}
@@ -630,7 +636,7 @@ img[data-fill]:not([src]){visibility:hidden}
 
 <div class="hcue mono lbl pop hbar" style="animation-delay: 1.2s"><span class="rec">Rec</span><span>(Scroll)</span><span>Four days in Miami for Art Week</span></div>
 <div class="hcopy">
-<h1 style="display: flex; flex-direction: column; align-items: center; gap: 14px; color: #1C1C1A; font-size: 48px"><span class="mask"><span class="big" style="animation-delay: 0.3s">Open <br>Edition</span></span><span class="mask"><span style="animation-delay: 0.42s; font-weight: 400; font-size: clamp(18px, 1.9vw, 28px); line-height: 1.1; letter-spacing: -0.01em; color: #6E6A69">Miami Art Week · December 4–7, 2026</span></span></h1>
+<h1 style="display: flex; flex-direction: column; align-items: center; gap: 14px; color: #1C1C1A; font-size: 48px"><span class="mask"><span class="big wm" style="animation-delay: 0.3s">Open <br>Edition</span></span><span class="mask"><span style="animation-delay: 0.42s; font-weight: 400; font-size: clamp(18px, 1.9vw, 28px); line-height: 1.1; letter-spacing: -0.01em; color: #6E6A69">Miami Art Week · December 4–7, 2026</span></span></h1>
 </div></section>
 
 <!-- 01 · THE PLAN -->
