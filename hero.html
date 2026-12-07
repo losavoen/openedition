@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>open edition · four walls</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400}
+/* Concept: the hero as a small gallery. Four walls, one per day, the camera turning slowly in the middle of the room.
+   The prints are the group's own photos and clips; clips play inside their frames. */
+html,body{margin:0;height:100%;background:#F4F1EA;overflow:hidden;font-family:'Aspekta',Helvetica,Arial,sans-serif;color:#1C1C1A;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;display:block}
+.bar{position:fixed;left:0;right:0;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,3vw,40px);background:rgba(250,249,246,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(28,28,26,.12)}
+.bar .wm{font-family:'Monsieur La Doulaise',cursive;font-size:34px;line-height:1}
+.bar nav{display:flex;gap:26px;font-size:15px}
+.bar nav span:first-child{background:#1C1C1A;color:#fff;border-radius:99px;padding:7px 14px;margin:-7px 0}
+.ttl{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;pointer-events:none}
+.ttl::before{content:"";position:absolute;width:min(880px,100vw);height:min(560px,62vh);background:radial-gradient(closest-side,rgba(250,249,246,.97),rgba(250,249,246,.93) 55%,rgba(250,249,246,.6) 78%,transparent);z-index:-1}
+.ttl h1{padding:0 .1em}
+.ttl h1{margin:0;font-family:'Monsieur La Doulaise',cursive;font-weight:400;font-size:clamp(128px,13vw,200px);line-height:.82;text-align:center}
+.sub{display:flex;gap:22px;font-size:13px;letter-spacing:.06em;color:#55524F}
+.sub span{display:inline-flex;align-items:center;gap:6px}
+.sub svg{width:16px;height:16px;fill:currentColor}
+@media (max-width:760px){.bar nav{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.module.min.js"}}</script>
+</head><body>
+<div class="bar"><span class="wm">open edition</span><nav><span>The trip</span><span>Itinerary</span><span>What to bring</span><span>Costs</span><span>RSVP</span></nav></div>
+<div class="ttl"><h1>open<br>edition</h1>
+<p class="sub"><span><svg viewBox="0 -960 960 960"><path d="M526.04-511.65Q545-530.62 545-557.69q0-27.08-18.96-46.04T480-622.69q-27.08 0-46.04 18.96T415-557.69q0 27.07 18.96 46.04 18.96 18.96 46.04 18.96t46.04-18.96ZM480-159.77q125.31-111.77 190.92-213.15 65.62-101.39 65.62-177.16 0-116.07-73.77-190.5Q589-815 480-815q-109 0-182.77 74.42-73.77 74.43-73.77 190.5 0 75.77 66.73 177.16Q356.92-271.54 480-159.77Zm0 60.15Q329-230.46 253.54-343.15q-75.46-112.7-75.46-206.93 0-138.46 89.57-224.19Q357.23-860 480-860t212.35 85.73q89.57 85.73 89.57 224.19 0 94.23-75.46 206.93Q631-230.46 480-99.62Zm0-458.07Z"/></svg>miami art week</span><span><svg viewBox="0 -960 960 960"><path d="M197.69-100q-23.53 0-40.61-17.08T140-157.69v-579.23q0-23.53 17.08-40.61t40.61-17.08h73.85v-70h50.38v70h317.69v-70h49.23v70h73.47q23.53 0 40.61 17.08T820-736.92v579.23q0 23.53-17.08 40.61T762.31-100H197.69Zm0-45.39h564.62q4.61 0 8.46-3.84 3.84-3.85 3.84-8.46V-555H185.39v397.31q0 4.61 3.84 8.46 3.85 3.84 8.46 3.84Zm-12.3-454.99h589.22v-136.54q0-4.62-3.84-8.46-3.85-3.85-8.46-3.85H197.69q-4.61 0-8.46 3.85-3.84 3.84-3.84 8.46v136.54Zm0 0v-148.85 148.85Z"/></svg>december 4–7</span></p></div>
+<script type="module">
+import * as THREE from 'three';
+const W = innerWidth, H = innerHeight;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.setSize(W, H);
+renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.NoToneMapping;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#F1EEE7');
+const cam = new THREE.PerspectiveCamera(W > H ? 62 : 78, W / H, 0.05, 60); cam.position.set(0, 1.6, 0);
+scene.add(new THREE.HemisphereLight('#ffffff', '#efe7da', 2.4));
+const sun = new THREE.DirectionalLight('#fff6ea', 0.5); sun.position.set(2, 5, 3); scene.add(sun);
+
+const S = 4.2, HT = 3.4;   // room half-size and height
+const wallMat = new THREE.MeshLambertMaterial({ color: '#F7F4EE' });
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(S * 2, S * 2), new THREE.MeshLambertMaterial({ color: '#E3DACB' }));
+floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(S * 2, S * 2), new THREE.MeshBasicMaterial({ color: '#F3F0EA' }));
+ceil.rotation.x = Math.PI / 2; ceil.position.y = HT; scene.add(ceil);
+// skylight strip
+const sky = new THREE.Mesh(new THREE.PlaneGeometry(S * 1.2, .5), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+sky.rotation.x = Math.PI / 2; sky.position.y = HT - .01; scene.add(sky);
+
+const DAYS = ['friday', 'saturday', 'sunday', 'monday'];
+// her own footage, stills pulled from the same clips for the side frames
+const CLIPS = ['/assets/sample/jetski.mp4', '/assets/vr/boat.mp4', '/assets/vr/sculpture.mp4', '/assets/sample/beach.mp4'];
+const videos = [];
+function vidTex(src) {
+  const v = document.createElement('video'); v.src = src; v.muted = true; v.loop = true; v.playsInline = true; v.crossOrigin = 'anonymous'; v.preload = 'auto';
+  if (!window.__shot) v.play().catch(() => {});
+  videos.push(v); const t = new THREE.VideoTexture(v); t.colorSpace = THREE.SRGBColorSpace; return { v, t };
+}
+function label(text, w, h) {
+  const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#1C1C1A'; g.font = '400 120px Aspekta'; g.textBaseline = 'middle'; g.fillText(text, 8, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true }));
+}
+function frame(tex, w, h, aspectFit) {
+  const g = new THREE.Group();
+  const fr = new THREE.Mesh(new THREE.BoxGeometry(w + .12, h + .12, .05), new THREE.MeshStandardMaterial({ color: '#1C1C1A', roughness: .5 }));
+  const mat = new THREE.Mesh(new THREE.PlaneGeometry(w + .04, h + .04), new THREE.MeshStandardMaterial({ color: '#FFFFFF' })); mat.position.z = .027;
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(w - .14, h - .14), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false })); pic.position.z = .03;
+  g.add(fr, mat, pic); return g;
+}
+await document.fonts.load('400 120px Aspekta');
+const walls = [];
+for (let i = 0; i < 4; i++) {
+  const g = new THREE.Group(); g.rotation.y = -i * Math.PI / 2; scene.add(g);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(S * 2, HT), wallMat); wall.position.set(0, HT / 2, -S); g.add(wall);
+  const { t } = vidTex(CLIPS[i]);
+  const big = frame(t, 1.5, 2.0); big.position.set(0, 1.75, -S + .04); g.add(big);
+  // side frames: the same clip, offset in time, so every frame moves
+  [-1, 1].forEach((sx, k) => { const s = vidTex(CLIPS[(i + 1 + k) % 4]); const f = frame(s.t, .9, 1.2); f.position.set(sx * 1.95, 1.65, -S + .04); g.add(f); s.v.dataset.off = String(1.3 + k); });
+  const l = label(DAYS[i], 1.6, .4); l.position.set(-2.2, 2.95, -S + .02); g.add(l);
+  const n = label('0' + (i + 1), .8, .2); n.position.set(-2.82, 2.72, -S + .02); n.scale.set(.5, .5, 1); g.add(n);
+  // a picture light over each frame
+  const sp = new THREE.SpotLight('#fff3df', 6, 6, .5, .7); sp.position.set(0, HT - .2, -S + 1.4); sp.target.position.set(0, 1.7, -S); g.add(sp, sp.target);
+}
+// slow turn around the room, with a gentle drift so it feels walked rather than spun
+function pose(t) {
+  const yaw = t * 0.16, bob = Math.sin(t * 0.9) * 0.015;
+  cam.position.set(Math.sin(t * .23) * .35, 1.6 + bob, Math.cos(t * .19) * .35);
+  cam.rotation.set(Math.sin(t * .4) * .02, -yaw, 0, 'YXZ');
+}
+window.__set = async (t) => {
+  pose(t);
+  await Promise.all(videos.map((v) => new Promise((r) => { const d = v.duration || 5; const tt = (t + Number(v.dataset.off || 0)) % d; if (Math.abs(v.currentTime - tt) < 1 / 60) return r(); v.addEventListener('seeked', r, { once: true }); v.currentTime = tt; })));
+  renderer.render(scene, cam);
+};
+window.__ready = Promise.all(videos.map((v) => new Promise((r) => { if (v.readyState >= 2) r(); else v.addEventListener('loadeddata', r, { once: true }); }))).then(() => document.fonts.ready);
+if (!window.__shot) { const t0 = performance.now(); renderer.setAnimationLoop(() => { pose((performance.now() - t0) / 1000); renderer.render(scene, cam); }); }
+addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>
+</body></html>
