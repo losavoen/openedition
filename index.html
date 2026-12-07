@@ -217,7 +217,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .top3{grid-template-columns:1fr auto}
 .pola{justify-content:flex-start;overflow-x:auto;padding:8px 16px 24px;gap:14px;scroll-snap-type:x mandatory;align-self:stretch;margin:0 -16px}
 .pola a{width:118px;scroll-snap-align:start}
-.hero{padding:16px 16px 56px;gap:36px;min-height:0}
+.hero{padding:16px 16px 40px;gap:28px;min-height:0}
 .hcue{display:none}
 .two,.spread,.boat,.duo,.qa{grid-template-columns:minmax(0,1fr)}
 .two>[style*="justify-self: end"]{justify-self:start!important}
@@ -401,6 +401,18 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .hl{background:linear-gradient(var(--peri),var(--peri)) no-repeat 0 88%/0% 38%;transition:background-size 1.2s var(--ease) .2s}
 .hl.go{background-size:100% 38%}
 /* countdown dots */
+.plan-intro{max-width:44em}
+.eidx{list-style:none;margin:clamp(36px,5vw,64px) 0 0;padding:0;border-top:1px solid #1C1C1A}
+.eidx li{border-bottom:1px solid rgba(28,28,26,.18)}
+.eidx a{display:grid;grid-template-columns:clamp(64px,9vw,140px) minmax(0,1fr) minmax(0,1.3fr);align-items:baseline;gap:20px;padding:18px 0 20px;color:inherit;text-decoration:none;transition:color .3s}
+.eidx a:hover{color:var(--rose-ink)}
+.eidx .en{font-size:clamp(40px,5vw,76px);line-height:.85;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.eidx .ed{display:flex;flex-direction:column;gap:6px}
+.eidx .ed .lbl{display:flex;align-items:center;gap:6px}
+.eidx .ed i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.eidx .et{font-size:clamp(20px,1.9vw,28px);letter-spacing:-.03em;line-height:1.05}
+.eidx .es{font-size:15px;line-height:1.4;color:#5F5C57}
+@media (max-width:760px){.eidx a{grid-template-columns:64px minmax(0,1fr);row-gap:8px;padding:16px 0 18px}.eidx .es{grid-column:2}}
 .plan-intro .pl-a{grid-column:1/7}
 .plan-intro .pl-b{grid-column:8/13;display:flex;flex-direction:column;gap:var(--s2)}
 .plan-intro .lead{max-width:none}
@@ -591,27 +603,15 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <!-- 01 · THE PLAN -->
 <section id="plan" class="sec wrap" aria-label="The plan" style="scroll-margin-top: 56px">
 <h2 class="big trk sectitle">Four days in Miami</h2>
-<div class="g12 plan-intro">
-<div class="sv pl-a">
-<p class="lead">My birthday falls the same week as Art Week, so I’m celebrating in Miami and I’d love you there. The fair, the galleries, long dinners and a slow Sunday, with a house in Little River as home base. Every plan is built around what works for the group, <span class="ir">budget included</span>.</p>
+<div class="plan-intro">
+<p class="lead">My birthday falls the same week as Art Week, so we celebrated in Miami. The fair, the galleries, long dinners and a slow Sunday, with a house in Little River as home base.</p>
 </div>
-<div class="sv pl-b">
-<p class="mono lbl is">What I need from you</p>
-<p class="lead">Let me know if you’re coming by <span class="ip">Tuesday, November 10</span>, so I can confirm the Airbnb.</p>
-<p class="mono lbl">Doors open Friday, December 4. <a href="/app/" style="text-decoration: underline">The Open Edition app</a> goes live that day too, so add it to your home screen when you land.</p>
-</div>
-</div>
-<div class="days sv" id="days" aria-live="polite">
-<div class="days-top"><p class="mono lbl ip">Days to Miami</p><p class="mono cap" id="days-cap">December 4–7</p></div>
-<p class="days-n" id="days-n">Counting down to December 4</p>
-<div class="dots" id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-</div>
-</section>
-
-<!-- ARRIVALS STATEMENT -->
-<section aria-label="Arrivals and departures" style="margin-top: 120px; padding: 96px var(--margin) 80px; background: var(--blush)">
-<p class="ess sv">Everyone gets in at different times on Friday, at <span class="ip">MIA</span> or <span class="ip">Fort Lauderdale</span>. Some of you fly home Sunday night and others stay until Monday evening. Either works.</p>
-<div class="lbl mono" style="display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; font-size: 11px"><span>In — Fri, Dec 4</span><span class="ir">RSVP by Tue, Nov 10</span><span>Out — Sun or Mon</span></div>
+<ol class="eidx" aria-label="The four days">
+<li><a href="#fri"><span class="en">04</span><span class="ed"><span class="mono lbl">Friday <i style="--c:var(--mist)"></i></span><span class="et">Wheels down</span></span><span class="es">InScope, Louis Vuitton, Faena Beach, the mixer, Mangrove</span></a></li>
+<li><a href="#sat"><span class="en">05</span><span class="ed"><span class="mono lbl">Saturday <i style="--c:var(--peri)"></i></span><span class="et">The fair</span></span><span class="es">Libertino, the water taxi, Untitled, Art Basel</span></a></li>
+<li><a href="#sun"><span class="en">06</span><span class="ed"><span class="mono lbl">Sunday <i style="--c:var(--sage)"></i></span><span class="et">The slow day</span></span><span class="es">Church and matcha, the flea market, Wynwood Walls, Casa Neos</span></a></li>
+<li><a href="#mon"><span class="en">07</span><span class="ed"><span class="mono lbl">Monday <i style="--c:var(--blush)"></i></span><span class="et">Last swim</span></span><span class="es">Nikki Beach, then home</span></a></li>
+</ol>
 </section>
 
 <!-- 02 · STAY -->
