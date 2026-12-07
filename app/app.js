@@ -341,7 +341,7 @@
     var lit = {}; LINES.forEach(function (l) { if (l.every(function (i) { return sp[i]; })) l.forEach(function (i) { lit[i] = 1; }); });
     el.innerHTML = '<div class="page">' +
       '<header class="sp-hero"><div class="sp-k"><span class="eyebrow">The trip game</span><span class="eyebrow">16 squares</span></div><h1 class="sp-t">Spotted</h1><p class="sp-d">See it, snap it, tap it. One point a square, three more for every full line.</p>' +
-      '<div class="score"><div class="pts"><b>' + sc.points + '</b><p>Points</p></div><div><b>' + sc.squares + '<span>/16</span></b><p>Spotted</p></div><div><b>' + sc.bingos + '</b><p>Lines</p></div><div><b>' + (rank > 0 ? '#' + rank : '–') + '</b><p>Place</p></div></div></header>' +
+      '<div class="score"><div><b>' + sc.squares + '<span>/16</span></b><p>Spotted</p></div><div><b>' + sc.bingos + '</b><p>Lines</p></div><div><b>' + sc.points + '</b><p>Points</p></div><div><b>' + (rank > 0 ? '#' + rank : '–') + '</b><p>Place</p></div></div></header>' +
       '<div class="bingo">' + SQ.map(function (t, i) {
         var hit = sp[i], ph = hit && hit.photo;
         return '<button data-sq="' + i + '" class="' + (hit ? 'hit' : '') + (lit[i] ? ' lit' : '') + '">' + (ph ? '<img src="' + esc(ph) + '" alt="">' : '') + '<span class="n">' + String(i + 1).padStart(2, '0') + '</span><span class="t">' + esc(t) + '</span>' + (hit ? '<span class="ok">✓</span>' : '') + '</button>';
