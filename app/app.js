@@ -73,6 +73,7 @@
     return Promise.all(jobs);
   }
   // Preview: the album starts empty; the real photos are the group's. A bar says how to get the real app.
+  if (SAMPLE && Q.has('shot') && window.__demoMemories) S.memories = window.__demoMemories;   // recordings only
   function pvbar() {
     var b = document.createElement('a'); b.href = '/login?next=' + encodeURIComponent('/app/'); b.className = 'pvbar';
     b.innerHTML = '<span>Preview</span><span>Sign in with the group password to add photos →</span>'; document.body.prepend(b);
