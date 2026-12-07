@@ -157,7 +157,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 
 
 /* hero composition: polaroids scattered around the title */
-.hero{position:relative;min-height:820px;justify-content:center;overflow:hidden}
+.hero{position:relative;min-height:880px;justify-content:center;overflow:hidden}
 .hcopy{position:relative;z-index:2;gap:18px}
 .hcue{position:absolute;left:0;right:0;bottom:26px;z-index:2}
 @media (min-width:761px){
@@ -562,6 +562,35 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .cards .cimg{border:0!important;box-shadow:none!important;border-radius:12px}
 .cards .cimg img{border-radius:12px}
 .route .lab{paint-order:stroke;stroke:#F4F3EF;stroke-width:5px;stroke-linejoin:round}
+/* ---- Type scale and rhythm (one set of sizes used everywhere) ---- */
+:root{--t-label:11px;--t-cap:14px;--t-body:16px}
+@media (min-width:1024px){:root{--t-cap:15px;--t-body:17px}}
+.lbl{font-size:var(--t-label);line-height:1.35}
+.cap{font-size:var(--t-cap);line-height:1.45}
+.wear-dl dd{font-size:var(--t-cap);line-height:1.45}
+.mwhat,.bar-in .mwhat{font-size:15px;line-height:1.35}
+.hero .big{font-size:clamp(64px,9vw,132px);line-height:.86}
+.ros .cap{margin-top:4px}
+.fitlog{margin-top:20px;border-top:1px solid #1C1C1A}
+.fitday{display:grid;grid-template-columns:minmax(180px,260px) minmax(0,1fr);gap:24px;padding:20px 0;border-bottom:1px solid rgba(28,28,26,.18)}
+.fit-h{display:flex;flex-direction:column;gap:6px}
+.fit-t{font-size:clamp(18px,1.6vw,22px);letter-spacing:-.02em;line-height:1.15}
+.fit-n{color:#5F5C57}
+.fit-row{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.fit-row::-webkit-scrollbar{display:none}
+.fit-row figure{position:relative;margin:0;flex:none;width:clamp(120px,12vw,168px);aspect-ratio:3/4;overflow:hidden;background:#FFFFFF}
+.fit-row img,.fit-row video{display:block;width:100%;height:100%;object-fit:cover}
+.fit-row figcaption{position:absolute;left:8px;right:8px;bottom:8px;color:#FFFFFF;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.fit-add{flex:none;width:clamp(120px,12vw,168px);aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed rgba(28,28,26,.35);background:transparent;color:#1C1C1A;cursor:pointer;font:inherit}
+.fit-add>span:first-child{font-size:28px;line-height:1;font-weight:300}
+.fit-add:hover{border-style:solid;background:rgba(255,255,255,.5)}
+@media (max-width:760px){.fitday{grid-template-columns:1fr;gap:12px}}
+@media (max-width:760px){
+.pola a{--r:0deg!important;width:124px}
+.pola .pc{gap:8px;white-space:nowrap}
+.pola .pc span:last-child{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#stay p[style*="justify"]{text-align:left!important}
+}
 </style>
 <script src="rsvp.js" defer></script>
 <script src="guests.js" defer></script>
@@ -604,7 +633,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <section id="plan" class="sec wrap" aria-label="The plan" style="scroll-margin-top: 56px">
 <h2 class="big trk sectitle">Four days in Miami</h2>
 <div class="plan-intro">
-<p class="lead">My birthday falls the same week as Art Week, so we celebrated in Miami. The fair, the galleries, long dinners and a slow Sunday, with a house in Little River as home base.</p>
+<p class="lead">My birthday falls the same week as Art Week, so I’m celebrating in Miami and I’d love you there. The fair, the galleries, long dinners and a slow Sunday, with a house in Little River as home base.</p>
 </div>
 <ol class="eidx" aria-label="The four days">
 <li><a href="#fri"><span class="en">04</span><span class="ed"><span class="mono lbl">Friday <i style="--c:var(--mist)"></i></span><span class="et">Wheels down</span></span><span class="es">InScope, Louis Vuitton, Faena Beach, the mixer, Mangrove</span></a></li>
@@ -622,11 +651,9 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <h2 class="big" style="padding-bottom: .16em; overflow: visible">Where<br>we’re<br>staying</h2>
 </div>
 <div class="sv" style="display: flex; flex-direction: column; gap: 24px">
-<p style="font-size: clamp(18px, 1.5vw, 22px); line-height: 1.32; text-align: justify">It’s a white house under big trees in Little River, about 10 minutes from the Design District. <span class="hl">I’m covering half of the house</span>, so your share is <span class="ip">$175 CAD each</span> (about $125 USD). Please send it by Interac e-Transfer to <span data-house="pay">the email shown once you’re signed in</span>.</p>
+<p style="font-size: clamp(18px, 1.5vw, 22px); line-height: 1.32">It’s a white house under big trees in Little River, about 10 minutes from the Design District. The address goes to everyone once you’re signed in.</p>
 <div class="mono" style="display: grid; grid-template-columns: auto 1fr; column-gap: 40px; row-gap: 6px; font-size: 12px; text-transform: uppercase">
 <span class="ip">Address</span><span data-house="address">Shared once you’re signed in</span>
-<span class="ip">Cost</span><span>$175 CAD (about $125 USD) each, with half covered by me</span>
-<span class="ip">Pay</span><span>Interac e-Transfer to <span data-house="pay" style="text-transform: none">the email shown once you’re signed in</span></span>
 <span class="ip">From MIA</span><span>About 20 minutes</span>
 <span class="ip">From FLL</span><span>About 40–50 minutes</span>
 </div>
@@ -924,8 +951,8 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 </article>
 </div>
 <div style="margin-top: 72px; border-top: 1px solid #1C1C1A; padding-top: 14px">
-<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap"><p class="mono lbl ip">Fits of the weekend</p><button type="button" class="pill" id="fit-open">Add today’s fit</button></div>
-<div class="fits" id="fits"><p class="mono cap">One photo a day, once we’re there.</p></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap"><div><p class="mono lbl ip">The fit log</p><p class="cap" style="margin-top:6px;color:#5F5C57">Log each look as you wear it, day by day.</p></div><button type="button" class="pill" id="fit-open">Add today’s fit</button></div>
+<div class="fitlog" id="fits"></div>
 </div>
 <div id="closet" class="closet" style="margin-top: 72px; border-top: 1px solid #1C1C1A; padding-top: 14px">
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap"><p class="mono lbl ip">Your closet</p><p class="mono cap">Only you can see this</p></div>
@@ -1036,7 +1063,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <div class="costgrid">
 <div class="costlist">
 <p class="lbl costhead"><span>Per person</span><span>USD unless noted</span></p>
-<div class="cost sv"><span>The house, Fri–Mon</span><span class="mono cap">$175 CAD (about $125 USD), half covered</span><span class="mono cap is">Core</span></div>
+<div class="cost sv"><span>The house, Fri–Mon</span><span class="mono cap">$175 CAD (about $125 USD) each</span><span class="mono cap is">Core</span></div>
 <div class="cost sv"><span>Art Basel day ticket</span><span class="mono cap">$92</span><span class="mono cap is">Core</span></div>
 <div class="cost sv"><span>Soulection</span><span class="mono cap">Already bought</span><span class="mono cap is">Paid</span></div>
 <div class="cost sv"><span>Wynwood Walls</span><span class="mono cap">About $12–15</span><span class="mono cap is">Core</span></div>
@@ -1054,7 +1081,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <p class="tot" style="line-height: 0.82; font-weight: 550; letter-spacing: -0.045em">$254–347</p>
 <p class="mono cap" style="text-transform: uppercase"><span class="is">Core $104–107</span> · <span class="ip">dinners $150–240</span></p>
 </div>
-<p class="cap" style="max-width: 280px; font-size: 13px">A rough total per person in USD, not including the house ($175 CAD, or about $125 USD, after I cover half). Rides and lunches are extra. If it’s more than you want to spend, tell me in the RSVP and we’ll adjust.</p>
+<p class="cap" style="max-width: 280px; font-size: 13px">A rough total per person in USD, not including the house ($175 CAD, or about $125 USD, each). Rides and lunches are extra. If it’s more than you want to spend, tell me in the RSVP and we’ll adjust.</p>
 </div>
 </div>
 <div class="tab sv" id="tab">
@@ -1258,7 +1285,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 <div class="mbar" id="mem-bar" hidden><i></i></div>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><p class="mono cap" id="mem-msg" role="status"></p><button type="submit" class="btn" id="mem-save">Share</button></div>
 </form>
-<div class="daily-wrap" id="daily-wrap" style="margin-bottom: 56px">
+<div class="daily-wrap" id="daily-wrap" data-daily hidden style="margin-bottom: 56px">
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; border-top: 1px solid #1C1C1A; padding-top: 14px"><p class="mono lbl ip">Same spot, every day</p><p class="mono cap">One group photo each morning, same place, same pose</p></div>
 <div class="daily" id="daily"><figure><span class="mono cap">Fri</span></figure><figure><span class="mono cap">Sat</span></figure><figure><span class="mono cap">Sun</span></figure><figure><span class="mono cap">Mon</span></figure></div>
 </div>

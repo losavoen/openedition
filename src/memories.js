@@ -37,7 +37,7 @@ async function loadAlbum() {
   const items = [];
   const all = j.memories || [];
   renderFits(all.filter((m) => m.kind === 'fit'));
-  renderDaily(all.filter((m) => m.kind === 'daily'));
+  renderDaily(all.filter((m) => m.kind === 'daily'), all.filter((m) => m.kind === 'memory'));
   const memories = all.filter((m) => m.kind !== 'fit' && m.kind !== 'daily');
   memories.forEach((m) => {
     const who = esc(m.name) + (m.day ? ' · ' + esc(m.day.slice(0, 3)) : '');
@@ -53,33 +53,47 @@ async function loadAlbum() {
 
 const SHOTS = { Friday: 'Your first look at the fair', Saturday: 'Golden hour on the boat', Sunday: 'Sand to Wynwood', Monday: 'The last view before you fly' };
 
-// Same spot, every day: newest group photo per day fills the 4-up strip.
-function renderDaily(list) {
+// Same spot, every day: the newest group photo per day; if a day has none, its newest album photo.
+function renderDaily(list, album = []) {
   const el = $('daily'); if (!el) return;
-  const byDay = {};
-  list.forEach((m) => { const x = (m.media || []).find((y) => y.type !== 'video'); if (x && m.day) byDay[m.day] = x.url; });
-  el.innerHTML = ['Friday', 'Saturday', 'Sunday', 'Monday'].map((d) => byDay[d]
-    ? `<figure class="has"><span class="mono cap">${d.slice(0, 3)}</span><img src="${esc(byDay[d])}" alt="Group photo, ${d}" loading="lazy"></figure>`
+  const pick = (arr) => { const by = {}; arr.forEach((m) => { const x = (m.media || []).find((y) => !/^video/.test(y.type || '')); if (x && m.day) by[m.day] = x.url; }); return by; };
+  const byDay = Object.assign(pick(album), pick(list));
+  const any = Object.keys(byDay).length;
+  const wrap = el.closest('[data-daily]'); if (wrap) wrap.hidden = !any;
+  el.innerHTML = DAYS.map((d) => byDay[d]
+    ? `<figure class="has"><span class="mono cap">${d.slice(0, 3)}</span><img src="${esc(byDay[d])}" alt="${d}" loading="lazy"></figure>`
     : `<figure><span class="mono cap">${d.slice(0, 3)}</span></figure>`).join('');
 }
 
+const DAYS = ['Friday', 'Saturday', 'Sunday', 'Monday'];
+const DATES = { Friday: 'Dec 4', Saturday: 'Dec 5', Sunday: 'Dec 6', Monday: 'Dec 7' };
+const LOOKS = { Friday: 'Flying in, then the mixer', Saturday: 'Fair day, then Soulection', Sunday: 'The flea market, then Casa Neos', Monday: 'Last day and the flight home' };
+
+// The fit log: one row per day, every look that was worn, with a tile to add the next one.
 function renderFits(fits) {
   const el = $('fits'); if (!el) return;
-  const items = [];
-  fits.forEach((m) => m.media.forEach((x) => {
-    const cap = `<figcaption class="mono cap">${esc(m.name)}${m.day ? ' · ' + esc(m.day.slice(0, 3)) : ''}</figcaption>`;
-    items.push(x.type === 'video'
-      ? `<figure><video src="${esc(x.url)}" muted playsinline loop autoplay preload="metadata"></video>${cap}</figure>`
-      : `<figure><img src="${esc(x.url)}" alt="${esc(m.name)}’s fit" loading="lazy">${cap}</figure>`);
-  }));
-  el.innerHTML = items.length ? items.join('') : '<p class="mono cap">One photo a day, once we’re there.</p>';
+  el.className = 'fitlog';
+  el.innerHTML = DAYS.map((d) => {
+    const mine = fits.filter((m) => m.day === d);
+    const tiles = [];
+    mine.forEach((m) => (m.media || []).forEach((x) => {
+      const cap = `<figcaption class="mono lbl">${esc(m.name)}</figcaption>`;
+      tiles.push(/^video/.test(x.type || '')
+        ? `<figure><video src="${esc(x.url)}" muted playsinline loop autoplay preload="metadata"></video>${cap}</figure>`
+        : `<figure><img src="${esc(x.url)}" alt="${esc(m.name)}’s fit, ${d}" loading="lazy">${cap}</figure>`);
+    }));
+    tiles.push(`<button type="button" class="fit-add" data-fit-day="${d}"><span>+</span><span class="mono lbl">Add a fit</span></button>`);
+    const n = tiles.length - 1;
+    return `<div class="fitday"><div class="fit-h"><p class="mono lbl">${d.slice(0, 3)} · ${DATES[d]}</p><p class="fit-t">${LOOKS[d]}</p><p class="mono lbl fit-n">${n ? n + (n === 1 ? ' look' : ' looks') : 'No looks yet'}</p></div><div class="fit-row">${tiles.join('')}</div></div>`;
+  }).join('');
 }
 
-function open(mode) {
+function open(mode, d) {
   kind = mode === 'fit' ? 'fit' : mode === 'daily' ? 'daily' : 'memory';
+  if (d && d !== day) setDay(d);
   const panel = $('mem-panel');
   panel.hidden = false;
-  $('mem-title').textContent = mode === 'fit' ? 'Add today’s fit' : mode === 'daily' ? 'Add the daily group photo' : mode === 'note' ? 'Send a memory' : 'Add to the album';
+  $('mem-title').textContent = mode === 'fit' ? (d ? 'Add a fit · ' + d : 'Add today’s fit') : mode === 'daily' ? 'Add the daily group photo' : mode === 'note' ? 'Send a memory' : 'Add to the album';
   $('mem-pw-row').hidden = !!pw || authed;
   panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
   setTimeout(() => {
@@ -151,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
   $('mem-open-album').addEventListener('click', () => open('album'));
   $('mem-open-note').addEventListener('click', () => open('note'));
   if ($('fit-open')) $('fit-open').addEventListener('click', () => open('fit'));
+  if ($('fits')) { renderFits([]); $('fits').addEventListener('click', (e) => { const b = e.target.closest('[data-fit-day]'); if (b) open('fit', b.dataset.fitDay); }); }
   if ($('daily-open')) $('daily-open').addEventListener('click', () => open('daily'));
   $('mem-close').addEventListener('click', () => { $('mem-panel').hidden = true; });
   $('mem-day').addEventListener('click', (e) => { if (e.target.dataset && e.target.dataset.v) setDay(e.target.dataset.v); });
