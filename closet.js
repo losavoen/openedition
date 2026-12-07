@@ -5,7 +5,7 @@
   var root = document.getElementById('closet');
   if (!root) return;
 
-  var MOMENTS = ['Travel day', 'Welcome dinner · Fri', 'Art day · Sat', 'Everyday People · Sat', 'Church and Bigface · Sun', 'Casa Neos · Sun', 'Nikki Beach · Mon', 'Flying home', 'Any time'];
+  var MOMENTS = ['Travel day', 'Welcome dinner · Fri', 'Art day · Sat', 'Everyday People · Sat', 'Church and Bigface · Sun', 'Casa Neos · Sun', 'Big Face, Miam and PAMM · Mon', 'Flying home', 'Any time'];
   var C = { looks: [], buys: [] };
   var cred = null, editing = null, busy = false;
 

@@ -18,7 +18,7 @@ export const DAYS = [
   { key: 'fri', label: 'Friday', color: '#D8E2DC', stops: [[1, '11:00', 'InScope', 'For whoever’s in early'], [7, '15:00', 'Louis Vuitton', 'LVMH The Studio, Design District'], [9, '17:00', 'Faena Beach', 'The mirrored sphere at golden hour'], [5, '19:00', 'The mixer', 'Bronco, Wynwood'], [3, '22:30', 'Mangrove', 'Welcome dinner, Downtown']] },
   { key: 'sat', label: 'Saturday', color: '#A2AEDA', stops: [[5, '10:00', 'Libertino', 'Breakfast in Wynwood'], [4, '11:00', 'Water taxi', 'Venetian Marina, across the bay'], [11, '11:30', 'Untitled', 'Ocean Drive and 12th'], [10, '13:30', 'Art Basel', 'Convention Center, then Soulection']] },
   { key: 'sun', label: 'Sunday', color: '#DCE2BE', stops: [[7, '10:00', 'Church and matcha', 'Design District'], [8, '12:15', 'Flea market', 'Magic City, Little River'], [6, '13:45', 'Wynwood Walls', 'After the flea'], [2, '15:30', 'Casa Neos', 'The day party on the river']] },
-  { key: 'mon', label: 'Monday', color: '#F8ECEA', stops: [[13, 'Optional', 'Nikki Beach', 'Last swim before flights']] }
+  { key: 'mon', label: 'Monday', color: '#F8ECEA', stops: [[13, '14:30', 'Pérez Art Museum', 'The last stop before flights']] }
 ];
 // InScope is stop 12 on the site map; index the stops by their number there
 DAYS[0].stops[0][0] = 12;

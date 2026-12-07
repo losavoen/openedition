@@ -278,27 +278,39 @@
    "rows": [
     {
      "time": "09:00",
-     "title": "Coffee, then pack",
-     "desc": "Checkout is at 11, which I’m confirming with the host. We’ll bring our bags with us."
+     "title": "Pack and check out",
+     "desc": "Checkout is at 11. We bring our bags with us."
     },
     {
-     "time": "11:00",
-     "title": "Work from Miami",
-     "desc": "A coworking space in Wynwood or a café with good Wi-Fi. We’ll pick one closer to the date."
-    },
-    {
-     "time": "11:00",
-     "title": "Or take the day off",
-     "desc": "A swim, anything we missed, or a long lunch."
-    },
-    {
-     "time": "12:00",
-     "title": "Nikki Beach",
-     "desc": "A few of us are going. We’ll aim for a table, which has a $50 minimum spend per person. If you want to join, let me know in the RSVP.",
+     "time": "10:00",
+     "title": "Big Face",
+     "desc": "Matcha to start the day.",
      "links": [
       {
        "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=Nikki%20Beach%20Miami%20Beach"
+       "url": "https://www.google.com/maps/search/?api=1&query=Big%20Face%20Coffee%20Miami"
+      }
+     ]
+    },
+    {
+     "time": "12:00",
+     "title": "Miam",
+     "desc": "Brunch and lunch in Wynwood.",
+     "links": [
+      {
+       "label": "Map",
+       "url": "https://www.google.com/maps/search/?api=1&query=Miam%20Cafe%20Wynwood%20Miami"
+      }
+     ]
+    },
+    {
+     "time": "14:30",
+     "title": "Pérez Art Museum",
+     "desc": "PAMM, on the bay in Museum Park. The hanging gardens and the view are worth the walk.",
+     "links": [
+      {
+       "label": "Map",
+       "url": "https://www.google.com/maps/search/?api=1&query=Perez%20Art%20Museum%20Miami"
       }
      ]
     },
