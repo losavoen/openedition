@@ -12,6 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Azeret+Mono:wght@400&family=Cutive+Mono&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+.oe-wm{font-family:'Monsieur La Doulaise',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1}
+.title b.oe-wm{font-size:1.9em}
+
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-550.woff2') format('woff2');font-weight:550;font-display:swap}
 :root{--ink:#1C1C1A;--muted:#76736F;--rose:#B0456C;--ease:cubic-bezier(.2,.7,0,1)}
@@ -50,7 +54,7 @@ button:hover{transform:translateX(3px)}
 <div class="row mono"><span>Miami, FL</span><span>Password in the group chat</span></div>
 <main class="mid">
 <div class="pola fade"><span class="ph"><img src="/assets/og.jpg" alt=""></span><p class="mono"><span>No. 01</span><span>Miami</span></p></div>
-<div class="title fade" style="animation-delay:0.15s"><b>Open Edition</b><i>(miami art week)</i></div>
+<div class="title fade" style="animation-delay:0.15s"><b class="oe-wm">open edition</b><i>(miami art week)</i></div>
 <form class="fade" style="animation-delay:0.25s" method="post" action="/api/login">
 <input type="hidden" name="next" id="next" value="/">
 <input type="password" name="password" placeholder="Password or preview PIN" aria-label="Password or preview PIN" autocomplete="current-password" required autofocus>

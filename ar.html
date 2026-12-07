@@ -7,6 +7,10 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F4F1EA">
 <style>
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+.oe-wm{font-family:'Monsieur La Doulaise',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1}
+.top a.oe-wm{font-size:32px}
+
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
 /* AR: three pieces of the weekend you can place in a real room with AR Quick Look on iPhone and iPad. One tap each. */
 :root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:rgba(28,28,26,.55);--rule:rgba(28,28,26,.18);--m:clamp(16px,3.2vw,40px)}
@@ -41,7 +45,7 @@ a{color:inherit;text-decoration:none}
 </style>
 </head>
 <body>
-<header class="top"><a href="/">Open Edition</a><p class="cap">Bring it home · AR</p></header>
+<header class="top"><a class="oe-wm" href="/" aria-label="Open Edition">open edition</a><p class="cap">Bring it home · AR</p></header>
 <p class="note">AR opens in Safari on iPhone and iPad. Open openedition.vercel.app/ar there.</p>
 <section class="intro">
   <h1>Bring it<br>home</h1>

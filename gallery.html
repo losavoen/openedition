@@ -8,6 +8,10 @@
 <meta name="theme-color" content="#F4F1EA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+.oe-wm{font-family:'Monsieur La Doulaise',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1}
+.top a.oe-wm{font-size:32px}
+
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
 /* The weekend as an edition of six prints.
    On your wall: AR Quick Look on iPhone and iPad (a USDZ that anchors to a real wall).
@@ -50,7 +54,7 @@ main{padding:0 var(--m) 64px;max-width:1200px}
 </style>
 </head>
 <body>
-<header class="top"><a href="/">Open Edition</a><p class="cap">The gallery</p></header>
+<header class="top"><a class="oe-wm" href="/" aria-label="Open Edition">open edition</a><p class="cap">The gallery</p></header>
 <main>
   <section class="intro">
     <h1>An edition<br>of six</h1>

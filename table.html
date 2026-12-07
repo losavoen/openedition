@@ -8,6 +8,11 @@
 <meta name="theme-color" content="#F4F1EA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+.oe-wm{font-family:'Monsieur La Doulaise',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1}
+.top a.oe-wm{font-size:32px}
+.mk.oe-wm{font-size:44px;line-height:.85}
+
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
 /* The Salon: a conversation game for the table. One phone, passed around. Draw a card, answer, pass it left. */
 :root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:rgba(28,28,26,.55);--rule:rgba(28,28,26,.18);--c:#D8E2DC}
@@ -66,7 +71,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </head>
 <body>
 <div class="app">
-  <header class="top"><a href="/app/">Open Edition</a><button class="camb" id="cam">Table view</button></header>
+  <header class="top"><a class="oe-wm" href="/app/" aria-label="Open Edition">open edition</a><button class="camb" id="cam">Table view</button></header>
   <nav class="decks" id="decks"></nav>
   <main class="stage"><div class="deck" id="deck"><div class="under" style="transform:translate(7px,9px)"></div><div class="under" style="transform:translate(3.5px,4.5px)"></div><div class="tilt" id="tilt"></div></div><p class="hint" id="hint">Tap to turn it over</p></main>
   <div class="bar"><button id="back">Back</button><button class="next" id="next">Next card</button></div>
@@ -166,7 +171,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
     var old = cur;
     if (old) { old.classList.add('gone'); old.style.transform = (old.classList.contains('flipped') ? 'rotateY(180deg) ' : '') + (dir === 'in' ? 'translate3d(120%,0,0) rotate(12deg)' : 'translate3d(-130%,-10%,0) rotate(-16deg)'); setTimeout(function () { old.remove(); }, 600); }
     var el = document.createElement('article'); el.className = 'card'; el.style.setProperty('--c', d.color);
-    el.innerHTML = '<div class="side back"><p class="cap k" style="color:rgba(244,241,234,.6)">The Salon · ' + esc(d.label) + '</p><span class="ring"></span><p class="mk">Open<br>Edition</p><p class="cap t" style="color:rgba(244,241,234,.6)">No. ' + String(pos + 1).padStart(2, '0') + ' · Miami 2026</p><span class="shine"></span></div>' +
+    el.innerHTML = '<div class="side back"><p class="cap k" style="color:rgba(244,241,234,.6)">The Salon · ' + esc(d.label) + '</p><span class="ring"></span><p class="mk oe-wm">open<br>edition</p><p class="cap t" style="color:rgba(244,241,234,.6)">No. ' + String(pos + 1).padStart(2, '0') + ' · Miami 2026</p><span class="shine"></span></div>' +
       '<div class="side front"><div class="hd"><p class="cap">' + esc(d.label) + '</p><p class="cap mute">No. ' + String(pos + 1).padStart(2, '0') + '</p></div>' +
       '<p class="q">' + esc(c.q) + '</p><p class="tw">' + (c.tw ? '<span class="cap mute">Twist</span><b>' + esc(c.tw) + '</b>' : '') + '</p>' +
       '<div class="ft"><p class="cap">Open Edition · The Salon</p><p class="cap">' + done + ' / ' + total + '</p></div><span class="shine"></span></div>';

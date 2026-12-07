@@ -12,6 +12,10 @@
 <meta name="theme-color" content="#F4F1EA">
 <link rel="apple-touch-icon" href="/app/icons/icon-192.png">
 <style>
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+.oe-wm{font-family:'Monsieur La Doulaise',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1}
+.top .wm.oe-wm,.wm.oe-wm{font-size:40px!important}
+
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
 /* The bar on the iPad at the counter: a printed menu, the recipe for whoever's mixing,
    and rounds (who's in for the next one), since six friends drink in rounds, not orders. */
@@ -88,7 +92,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 </head>
 <body>
 <div class="app">
-  <header class="top"><p class="wm">Open Edition</p><p class="cap" id="clock"></p></header>
+  <header class="top"><p class="wm oe-wm" aria-label="Open Edition">open edition</p><p class="cap" id="clock"></p></header>
   <div class="body">
     <section class="menu">
       <div class="hd"><p class="cap">The bar</p><p class="cap mute">Made at the house</p></div>

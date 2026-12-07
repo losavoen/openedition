@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
 <style>
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+.oe-wm{font-family:'Monsieur La Doulaise',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1}
+
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-550.woff2') format('woff2');font-weight:550;font-display:swap}
 /* The recap as a film: everyone's photos and b-roll, cut by day, with titles and credits.
@@ -169,7 +172,7 @@ function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w >
     document.body.classList.toggle('open', r.type === 'credits' || r.type === 'pre');
     lower(); $('#tc').textContent = '';
     if (r.type === 'pre') { card('<p class="k">Open Edition presents</p>'); ms = 3200; }
-    else if (r.type === 'title') { card('<h1 class="big">Open<br>Edition</h1><p class="s">Miami Art Week · December 4–7, 2026</p>'); ms = 5200; }
+    else if (r.type === 'title') { card('<h1 class="big oe-wm" style="line-height:.85">open<br>edition</h1><p class="s">Miami Art Week · December 4–7, 2026</p>'); ms = 5200; }
     else if (r.type === 'cast') { var c = card('<p class="k">With</p><div class="cast">' + cast.map(function (n, j) { return '<span style="transition-delay:' + (0.3 + j * 0.25) + 's">' + esc(n) + '</span>'; }).join('') + '</div>'); ms = 3000 + cast.length * 450; }
     else if (r.type === 'chap') { document.documentElement.style.setProperty('--dc', r.ch.color); card('<span class="dot"></span><h2>' + esc(r.ch.day) + '</h2><p class="s">' + esc(r.ch.t) + '</p>', 'chap', r.ch.color); ms = 3600; }
     else if (r.type === 'photo' || r.type === 'clip') {
@@ -192,10 +195,10 @@ function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w >
       $('#tc').textContent = r.ch.date;
     }
     else if (r.type === 'bar') { card('<p class="k">Intermission · The bar</p><h2>' + DR.map(function (x) { return esc(x.name); }).join('<br>') + '</h2>', '', '#F2A65A'); $('#screen').lastChild.querySelector('h2').style.fontSize = 'calc(5.4*var(--u))'; ms = 5200; }
-    else if (r.type === 'end') { card('<h1>Open<br>Edition</h1><p class="s">Thank you for coming</p>'); ms = 4800; }
+    else if (r.type === 'end') { card('<h1 class="oe-wm" style="line-height:.85">open<br>edition</h1><p class="s">Thank you for coming</p>'); ms = 4800; }
     else if (r.type === 'credits') {
       var roll = document.createElement('div'); roll.className = 'roll';
-      roll.innerHTML = '<section><p class="k">Open Edition</p><h1>Miami Art Week</h1><p>December 4–7, 2026</p></section>' +
+      roll.innerHTML = '<section><p class="k oe-wm" style="font-size:calc(5*var(--u))">open edition</p><h1>Miami Art Week</h1><p>December 4–7, 2026</p></section>' +
         (cast.length ? '<section><p class="k">With</p>' + cast.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') + '</section>' : '') +
         '<section><p class="k">Shot by</p><p>Everyone, on our phones</p></section>' +
         (DR.length ? '<section><p class="k">Drinks</p>' + DR.map(function (x) { return '<p>' + esc(x.name) + '</p>'; }).join('') + '</section>' : '') +

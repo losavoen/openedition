@@ -7,6 +7,10 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#F4F1EA">
 <style>
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+.oe-wm{font-family:'Monsieur La Doulaise',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1}
+.top a.oe-wm{font-size:32px}
+
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
 /* Open Edition in 3D: the weekend map and the bar as 3D models.
    On iPhone and iPad they open in AR Quick Look and sit on a real table. Everywhere else, turn them on screen. */
@@ -54,7 +58,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 <script type="importmap">{"imports":{"three":"/assets/vendor/three-0.160.module.min.js","svgloader":"/assets/vendor/SVGLoader.js","orbit":"/assets/vendor/OrbitControls.js"}}</script>
 </head>
 <body>
-<header class="top"><a href="/">Open Edition</a><p class="cap">In 3D</p></header>
+<header class="top"><a class="oe-wm" href="/" aria-label="Open Edition">open edition</a><p class="cap">In 3D</p></header>
 <p class="not-ios" style="margin:0;padding:12px var(--m);background:#1C1C1A;color:#F4F1EA;font-size:14px">AR works in Safari on iPhone and iPad. Open openedition.vercel.app/3d there to put the map and the drinks on a real table.</p>
 <section class="intro">
   <h1>The weekend,<br>in 3D</h1>

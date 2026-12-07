@@ -8,6 +8,10 @@
 <meta name="theme-color" content="#F4F1EA">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <style>
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+.oe-wm{font-family:'Monsieur La Doulaise',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1}
+.top a.oe-wm{font-size:32px}
+
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
 /* VR: the weekend as an exhibition. One room, four walls, one per day: the plan as wall text and the photos as prints.
    The map sits on a plinth in the middle and the bar on a plinth by the door. Turn your phone or drag to look; tap to walk. */
@@ -35,7 +39,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 </head>
 <body>
 <canvas id="c"></canvas>
-<header class="top"><a href="/">Open Edition</a><p class="cap">Step inside</p></header>
+<header class="top"><a class="oe-wm" href="/" aria-label="Open Edition">open edition</a><p class="cap">Step inside</p></header>
 <p class="hint" id="hint" style="opacity:0"></p>
 <nav class="go" id="go"><button data-k="fri">Fri</button><button data-k="sat">Sat</button><button data-k="sun">Sun</button><button data-k="mon">Mon</button><button data-k="map">Map</button><button data-k="bar">Bar</button></nav>
 <div class="start" id="start">

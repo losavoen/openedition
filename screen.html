@@ -9,6 +9,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#151514">
 <style>
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+.oe-wm{font-family:'Monsieur La Doulaise',cursive!important;font-weight:400!important;letter-spacing:0!important;text-transform:none!important;line-height:1}
+
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-550.woff2') format('woff2');font-weight:550;font-display:swap}
 /* A display for the iPad and the projector: one idea per slide, readable from across the room. */
@@ -171,9 +174,9 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
   var slides=[], i=0, playing=true, timer=null, started=0;
   function build(days,drinks,mem){
     var n=miami(), di=DAYS[n.date]; var d=days[di==null?(n.date>'2026-12-07'?3:0):di];
-    var meta=function(r){return '<div class="meta"><span><b>Open Edition</b> · Miami Art Week</span><span>'+(r||'December 4–7, 2026')+'</span></div>';};
+    var meta=function(r){return '<div class="meta"><span><b class="oe-wm" style="font-size:1.7em">open edition</b> · Miami Art Week</span><span>'+(r||'December 4–7, 2026')+'</span></div>';};
     if(ONLY!=='bar'){
-      slides.push({ms:9000,col:'#D8E2DC',html:'<section class="slide welcome">'+meta('Welcome')+'<div><h1>Open<br>Edition</h1><p class="sub">Welcome to the house. Miami Art Week, December 4–7.</p></div><div class="dots">'+days.map(function(x){return '<i style="background:'+x.color+'"></i>';}).join('')+'</div></section>'});
+      slides.push({ms:9000,col:'#D8E2DC',html:'<section class="slide welcome">'+meta('Welcome')+'<div><h1 class="oe-wm" style="line-height:.85">open<br>edition</h1><p class="sub">Welcome to the house. Miami Art Week, December 4–7.</p></div><div class="dots">'+days.map(function(x){return '<i style="background:'+x.color+'"></i>';}).join('')+'</div></section>'});
       if(d){var cur=null;if(di!=null)d.rows.forEach(function(r,k){var m=toMin(r.time);if(m!=null&&m<=n.min)cur=k;});
         slides.push({ms:12000,col:d.color,html:'<section class="slide today" style="--dc:'+d.color+'">'+meta(di==null?'Starting Friday':'Today, Miami time')+'<h2><i style="background:'+d.color+'"></i>'+esc(d.day)+'</h2><div class="rows">'+d.rows.filter(function(r){return !/^Or /.test(r.title);}).map(function(r,k){return '<div class="row'+(d.rows.indexOf(r)===cur?' now':'')+'"><span>'+esc(clock(r.time))+'</span><div>'+esc(r.title)+'</div></div>';}).join('')+'</div></section>'});}
     }
@@ -210,7 +213,7 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
   if(ONLY==='orders'){
     var drinks={};document.body.classList.add('q');
     var drawQ=function(list){var open=list.filter(function(o){return !o.done;});
-      document.getElementById('stage').innerHTML='<section class="slide on queue"><div class="meta"><span><b>Open Edition</b> · The bar</span><span>'+(open.length?open.length+' waiting':'All caught up')+'</span></div><h2>Orders</h2><div class="qgrid">'+(open.length?open.slice().reverse().map(function(o){var d=drinks[o.drink]||{name:o.drink,color:'#ddd'};var m=Math.max(0,Math.round((Date.now()-o.at)/60000));
+      document.getElementById('stage').innerHTML='<section class="slide on queue"><div class="meta"><span><b class="oe-wm" style="font-size:1.7em">open edition</b> · The bar</span><span>'+(open.length?open.length+' waiting':'All caught up')+'</span></div><h2>Orders</h2><div class="qgrid">'+(open.length?open.slice().reverse().map(function(o){var d=drinks[o.drink]||{name:o.drink,color:'#ddd'};var m=Math.max(0,Math.round((Date.now()-o.at)/60000));
         return '<button class="qc" data-id="'+esc(o.id)+'" style="--dc:'+d.color+'"><img src="/assets/drinks/'+esc(o.drink)+'.png" alt=""><span class="qn">'+esc(d.name)+'</span><span class="qw">For '+esc(o.name)+(o.note?' · '+esc(o.note):'')+'</span><span class="qt">'+(m<1?'Just now':m+' min ago')+' · tap when made</span></button>';}).join(''):'<p class="qe">No drinks waiting. Orders from the app show up here.</p>')+'</div></section>';
       document.querySelectorAll('.qc').forEach(function(b){b.onclick=function(){b.style.opacity=.3;fetch('/api/orders',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'done',id:b.getAttribute('data-id')})}).then(pull);};});};
     var pull=function(){fetch('/api/orders',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(j){drawQ(j.orders||[]);}).catch(function(){});};
@@ -229,7 +232,7 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
   var SAMPLE=Q.has('sample');
   var memP=SAMPLE?Promise.resolve({memories:[{name:'Ilelosa',day:'Friday',createdAt:'1',media:[{url:'/assets/f63505a42750c5a52910c41fafde0526.jpg'}]},{name:'Ilelosa',day:'Saturday',createdAt:'2',media:[{url:'/assets/11a1b42b2656fccd82af0047a0a10060.jpg'},{url:'/assets/487dd456b4007dab547d2dbdda5fdc60.jpg'}]},{name:'Ilelosa',day:'Sunday',createdAt:'3',media:[{url:'/assets/f74d28082aed0a2416fb3f59121b5f88.jpg'},{url:'/assets/a84798b4498739329e65cf17fed751f2.jpg'}]}]}):fetch('/api/memories',{credentials:'same-origin',cache:'no-store'}).then(function(r){return r.ok?r.json():{};}).catch(function(){return {};});
   Promise.all([fetch('/app/itinerary.json').then(function(r){return r.json();}),fetch('/assets/drinks/drinks.json').then(function(r){return r.json();}),memP])
-    .then(function(a){build(a[0].days||[],a[1],a[2].memories||[]);pour(a[1]);}).catch(function(){document.getElementById('stage').innerHTML='<section class="slide on welcome"><h1>Open<br>Edition</h1></section>';});
+    .then(function(a){build(a[0].days||[],a[1],a[2].memories||[]);pour(a[1]);}).catch(function(){document.getElementById('stage').innerHTML='<section class="slide on welcome"><h1 class="oe-wm" style="line-height:.85">open<br>edition</h1></section>';});
 })();
 </script>
 </body>
