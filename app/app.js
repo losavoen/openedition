@@ -72,13 +72,12 @@
     }
     return Promise.all(jobs);
   }
-  // Preview only: the site's own trip photos stand in for the album.
-  if (SAMPLE) {
-    var DEMO = [['Friday', ['f63505a42750c5a52910c41fafde0526', 'c4eb66219cdb3bccb6a3bd147e0dcdea', '9208bb2aa1b5568c58d43073ad5e76c6']],
-      ['Saturday', ['11a1b42b2656fccd82af0047a0a10060', '487dd456b4007dab547d2dbdda5fdc60', '6d5b2c5b16a2856583fe6d970384b8b9']],
-      ['Sunday', ['f74d28082aed0a2416fb3f59121b5f88', 'a84798b4498739329e65cf17fed751f2', '45d3085f470d21e1b85bcaedd49351e5', 'd95dbf2f141cda43394cd25cdb42755f']]];
-    DEMO.forEach(function (d, i) { S.memories.push({ id: 'demo' + i, name: 'Ilelosa', day: d[0], media: d[1].map(function (h) { return { url: A + h + '.jpg', type: 'image' }; }) }); });
+  // Preview: the album starts empty; the real photos are the group's. A bar says how to get the real app.
+  function pvbar() {
+    var b = document.createElement('a'); b.href = '/login?next=' + encodeURIComponent('/app/'); b.className = 'pvbar';
+    b.innerHTML = '<span>Preview</span><span>Sign in with the group password to add photos →</span>'; document.body.prepend(b);
   }
+  if (SAMPLE && !Q.has('shot')) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pvbar); else pvbar(); }
   function loadPhotos() { return api('/api/memories').then(function (j) { S.memories = j.memories || []; }).catch(function () {}); }
 
   // ---------- navigation ----------
@@ -134,7 +133,7 @@
         '<button class="qa" style="--qc:#F8D9C8" data-q="bar">' + ICON.glass + '<div><b>The bar</b><span>I’m in for a round</span></div></button>' +
       '</section>' +
       '<section><div class="sec-h"><h3 class="h3">What to wear</h3><a class="small" href="/#wardrobe" style="text-decoration:none">All looks →</a></div><div class="wearx">' +
-        (WEAR[d.day] || []).map(function (w) { return '<div class="wx"><img src="' + A + w.img + '.jpg" alt="" loading="lazy"><div class="wx-t"><p class="lvl">' + esc(w.level) + '</p><p class="label">' + esc(w.when) + '</p><p class="small">' + esc(w.tip) + '</p></div></div>'; }).join('') +
+        (WEAR[d.day] || []).map(function (w) { return '<div class="wx nopic"><div class="wx-t"><p class="lvl">' + esc(w.level) + '</p><p class="label">' + esc(w.when) + '</p><p class="small">' + esc(w.tip) + '</p></div></div>'; }).join('') +
       '</div></section></div>' +
       '<a class="btn sec full" href="/">Open the site: costs, FAQs and more</a>' +
       '</div>';
@@ -269,7 +268,7 @@
 
   // Upload: photos are resized on the phone, videos go up as they are.
   function pickPhotos() {
-    if (SAMPLE) { toast('Uploads are off in the preview'); return; }
+    if (SAMPLE) { location.href = '/login?next=' + encodeURIComponent('/app/'); return; }
     if (!S.name) { askName(pickPhotos); return; }
     $('#pick').click();
   }

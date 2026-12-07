@@ -34,7 +34,12 @@ async function previewOnly(request, url) {
 export default async function middleware(request) {
   const password = process.env.GUEST_PASSWORD || '';
   const m = (request.headers.get('cookie') || '').match(/(?:^|;\s*)oe_auth=([a-f0-9]{64})/);
-  if (password && m && m[1] === (await siteToken(password))) return next();
+  if (password && m && m[1] === (await siteToken(password))) {
+    // Signed in with the group password: a saved preview link opens the real app.
+    const u = new URL(request.url);
+    if ((u.pathname === '/app' || u.pathname === '/app/') && u.searchParams.has('sample')) return Response.redirect(new URL('/app/', u), 302);
+    return next();
+  }
 
   const url = new URL(request.url);
   const preview = await previewOnly(request, url);

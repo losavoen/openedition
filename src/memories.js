@@ -38,6 +38,7 @@ async function loadAlbum() {
   const all = j.memories || [];
   renderFits(all.filter((m) => m.kind === 'fit'));
   renderDaily(all.filter((m) => m.kind === 'daily'), all.filter((m) => m.kind === 'memory'));
+  fillSlots(all.filter((m) => m.kind !== 'fit'));
   const memories = all.filter((m) => m.kind !== 'fit' && m.kind !== 'daily');
   memories.forEach((m) => {
     const who = esc(m.name) + (m.day ? ' · ' + esc(m.day.slice(0, 3)) : '');
@@ -66,6 +67,21 @@ function renderDaily(list, album = []) {
 }
 
 const DAYS = ['Friday', 'Saturday', 'Sunday', 'Monday'];
+
+// Photo slots across the site (hero, day cards, day pages, frames) take the group's own photos, by day.
+function fillSlots(list) {
+  const pool = {};
+  list.forEach((m) => (m.media || []).forEach((x) => { if (!/^video/.test(x.type || '') && m.day) (pool[m.day] = pool[m.day] || []).push(x.url); }));
+  const all = [].concat(...Object.values(pool));
+  if (!all.length) return;
+  const used = {};
+  document.querySelectorAll('img[data-fill]').forEach((img) => {
+    const d = img.dataset.fill, arr = pool[d] && pool[d].length ? pool[d] : all;
+    const k = used[d] || 0; used[d] = k + 1;
+    img.src = arr[(arr.length - 1 - (k % arr.length))];
+    img.style.objectPosition = '50% 40%';
+  });
+}
 const DATES = { Friday: 'Dec 4', Saturday: 'Dec 5', Sunday: 'Dec 6', Monday: 'Dec 7' };
 const LOOKS = { Friday: 'Flying in, then the mixer', Saturday: 'Fair day, then Soulection', Sunday: 'The flea market, then Casa Neos', Monday: 'Last day and the flight home' };
 
