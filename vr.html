@@ -142,8 +142,8 @@ async function pullAlbum() {
   if (!Q.has('sample')) { try { const r = await fetch('/api/memories', { credentials: 'same-origin', cache: 'no-store' }); if (r.ok) mem = (await r.json()).memories || []; } catch (e) {} }
   // our own trip photos hang first; the group's uploads go up beside them
   try { const t = await (await fetch('/assets/trip/trip.json')).json(); mem = (t.memories || []).concat(mem); } catch (e) {}
-  const by = { fri: [], sat: [], sun: [], mon: [] };
-  mem.forEach(m => { const k = Object.keys(LABEL).find(k => LABEL[k] === m.day); if (!k) return; (m.media || []).forEach(x => { if (x.url) by[k].push({ url: x.url, who: String(m.name || '').split(/\s+/)[0], video: /^video/.test(x.type || '') }); }); });
+  const by = { fri: [], sat: [], sun: [], mon: [] }; const seen = new Set(); // photos only, each hung once
+  mem.forEach(m => { const k = Object.keys(LABEL).find(k => LABEL[k] === m.day); if (!k) return; (m.media || []).forEach(x => { const f = (x.url || '').split('/').pop(); if (!x.url || /^video/.test(x.type || '') || /\.(mp4|mov|webm)$/i.test(x.url) || seen.has(f)) return; seen.add(f); by[k].push({ url: x.url, who: String(m.name || '').split(/\s+/)[0], video: false }); }); });
   const sig = JSON.stringify(by); if (sig === lastSig) return; lastSig = sig;
   Object.keys(by).forEach(k => hang(k, by[k]));
 }
