@@ -162,7 +162,7 @@ const bar = buildBar(drinks); bar.root.position.y = 0.95; bar.root.scale.setScal
 const barSpot = new THREE.SpotLight('#FFF3E2', 8, 4, 0.5, 0.6, 1.2); barSpot.position.set(0, H - 0.05, 0.5); barSpot.target = bar.root; barHold.add(barSpot);
 // the plaque at the door
 const plaqueT = tex(1024, 720, (g) => { g.fillStyle = '#1C1C1A'; g.font = `120px ${FONT}`; g.fillText('Open Edition', 0, 140); g.fillStyle = '#4A4743'; g.font = `42px ${FONT}`; ['Miami Art Week, December 4–7, 2026', 'Four days, four walls, ten prints.', 'Designed and built by Ilelosa.'].forEach((t, k) => g.fillText(t, 4, 260 + k * 64)); });
-const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.2), new THREE.MeshBasicMaterial({ map: plaqueT, transparent: true })); plaque.position.set(-2.6, 1.7, S / 2 - 0.004); plaque.rotation.y = Math.PI; scene.add(plaque);
+const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.2), new THREE.MeshBasicMaterial({ map: plaqueT, transparent: true })); plaque.position.set(-2.6, 1.7, S / 2 - 0.004); plaque.rotation.y = Math.PI;
 
 // where each button takes you
 const SPOTS = {
