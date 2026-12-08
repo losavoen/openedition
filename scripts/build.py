@@ -97,10 +97,10 @@ print('wrote openedition.ics with', len(events), 'events')
 # itinerary data for the app
 _days = []
 for aid, date, day, side, color, shot in [
-    ('fri', '2026-12-04', 'Friday', 'A', '#D8E2DC', 'Your first look at the fair'),
+    ('fri', '2026-12-04', 'Friday', 'A', '#F3EACB', 'Your first look at the fair'),
     ('sat', '2026-12-05', 'Saturday', 'B', '#A2AEDA', 'Golden hour on the boat'),
-    ('sun', '2026-12-06', 'Sunday', 'C', '#DCE2BE', 'Sand to Wynwood'),
-    ('mon', '2026-12-07', 'Monday', 'D', '#F8ECEA', 'The last view before you fly')]:
+    ('sun', '2026-12-06', 'Sunday', 'C', '#CFE7E0', 'Sand to Wynwood'),
+    ('mon', '2026-12-07', 'Monday', 'D', '#F7DDD0', 'The last view before you fly')]:
     art = re.search(r'<article id="%s".*?</article>' % aid, src, re.S)
     rows = []
     if art:

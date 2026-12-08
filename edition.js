@@ -4,7 +4,7 @@
 (function () {
   var W = 1080, H = 1350, M = 72;
   var INK = '#1C1C1A', RED = '#C0262D';
-  var PALETTE = ['#F8ECEA', '#F8ECEA', '#D8E2DC', '#D8E2DC', '#DCE2BE', '#DCE2BE', '#A2AEDA', '#EDE6DD', '#FFFFFF', '#B0456C', '#4F5DA8', '#66702A', '#1C1C1A'];
+  var PALETTE = ['#F7DDD0', '#F7DDD0', '#F3EACB', '#F3EACB', '#CFE7E0', '#CFE7E0', '#A2AEDA', '#EDE6DD', '#FFFFFF', '#B0456C', '#4F5DA8', '#3E7A6B', '#1C1C1A'];
 
   function seedFrom(str) { var h = 2166136261; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }

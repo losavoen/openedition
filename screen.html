@@ -176,7 +176,7 @@ body.q{background:#F7F5F3;color:#1C1C1A;cursor:auto}
     var n=miami(), di=DAYS[n.date]; var d=days[di==null?(n.date>'2026-12-07'?3:0):di];
     var meta=function(r){return '<div class="meta"><span><b class="oe-wm" style="font-size:1.7em">open edition</b> · Miami Art Week</span><span>'+(r||'December 4–7, 2026')+'</span></div>';};
     if(ONLY!=='bar'){
-      slides.push({ms:9000,col:'#D8E2DC',html:'<section class="slide welcome">'+meta('Welcome')+'<div><h1 class="oe-wm" style="line-height:.85">open<br>edition</h1><p class="sub">Welcome to the house. Miami Art Week, December 4–7.</p></div><div class="dots">'+days.map(function(x){return '<i style="background:'+x.color+'"></i>';}).join('')+'</div></section>'});
+      slides.push({ms:9000,col:'#F3EACB',html:'<section class="slide welcome">'+meta('Welcome')+'<div><h1 class="oe-wm" style="line-height:.85">open<br>edition</h1><p class="sub">Welcome to the house. Miami Art Week, December 4–7.</p></div><div class="dots">'+days.map(function(x){return '<i style="background:'+x.color+'"></i>';}).join('')+'</div></section>'});
       if(d){var cur=null;if(di!=null)d.rows.forEach(function(r,k){var m=toMin(r.time);if(m!=null&&m<=n.min)cur=k;});
         slides.push({ms:12000,col:d.color,html:'<section class="slide today" style="--dc:'+d.color+'">'+meta(di==null?'Starting Friday':'Today, Miami time')+'<h2><i style="background:'+d.color+'"></i>'+esc(d.day)+'</h2><div class="rows">'+d.rows.filter(function(r){return !/^Or /.test(r.title);}).map(function(r,k){return '<div class="row'+(d.rows.indexOf(r)===cur?' now':'')+'"><span>'+esc(clock(r.time))+'</span><div>'+esc(r.title)+'</div></div>';}).join('')+'</div></section>'});}
     }

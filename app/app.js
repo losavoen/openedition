@@ -97,7 +97,7 @@
     window.scrollTo(0, 0);
   }
   $$('.tabs [data-tab]').forEach(function (b) { b.onclick = function () { go(b.getAttribute('data-tab')); }; });
-  function setDay(d) { document.documentElement.style.setProperty('--day', d ? d.color : '#D8E2DC'); }
+  function setDay(d) { document.documentElement.style.setProperty('--day', d ? d.color : '#F3EACB'); }
   function who() { var b = $('#who'); b.textContent = S.name ? S.name.charAt(0).toUpperCase() : '+'; b.setAttribute('aria-label', S.name ? 'Your name: ' + S.name : 'Add your name'); }
   function tickClock() {
     var p = phase(), d = S.days[p.i], el = $('#clock span'); if (!el) return;
@@ -133,9 +133,9 @@
         later.map(function (r) { return '<div class="tl-r"><span class="t">' + esc(clock(r.time)) + '</span><p>' + esc(r.title) + '</p></div>'; }).join('') + '</div></section>' : '') +
       '</div><div class="col">' +
       '<section class="quick">' +
-        '<button class="qa" style="--qc:#D8E2DC" data-q="house">' + ICON.home + '<div><b>The house</b><span>' + (S.house ? 'Address and directions' : 'Sign in to see it') + '</span></div></button>' +
+        '<button class="qa" style="--qc:#F3EACB" data-q="house">' + ICON.home + '<div><b>The house</b><span>' + (S.house ? 'Address and directions' : 'Sign in to see it') + '</span></div></button>' +
         '<button class="qa" style="--qc:#A2AEDA" data-q="photo">' + ICON.cam + '<div><b>Add photos</b><span>To the shared album</span></div></button>' +
-        '<a class="qa" style="--qc:#DCE2BE" href="' + PLAYLIST + '" target="_blank" rel="noopener">' + ICON.music + '<div><b>Soundtrack</b><span>Open in Spotify</span></div></a>' +
+        '<a class="qa" style="--qc:#CFE7E0" href="' + PLAYLIST + '" target="_blank" rel="noopener">' + ICON.music + '<div><b>Soundtrack</b><span>Open in Spotify</span></div></a>' +
         '<button class="qa" style="--qc:#F8D9C8" data-q="bar">' + ICON.glass + '<div><b>The bar</b><span>I’m in for a round</span></div></button>' +
       '</section>' +
       '<section><div class="sec-h"><h3 class="h3">What to wear</h3><a class="small" href="/#wardrobe" style="text-decoration:none">All looks →</a></div><div class="wearx">' +
