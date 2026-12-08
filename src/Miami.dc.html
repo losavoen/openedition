@@ -578,6 +578,14 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .hero .mask:has(.wm){overflow:visible}
 /* Navigation in lowercase: the tabs, the index button and the full section list */
 .dk-tabs,.dk-idx,.dk-groups,.dk-list,.dk-g{text-transform:lowercase}
+/* Visible hover and active states on the white bar */
+.dk-tabs a:hover,.dk-tabs a:focus-visible{background:rgba(28,28,26,.08)!important;color:#1C1C1A}
+.dk-tabs a.on,.dk-tabs a.on:hover{background:#1C1C1A!important;color:#FFFFFF!important}
+@media (max-width:760px){
+#stay>div{margin:0 12px;border-radius:16px;overflow:hidden}
+#stay .stay-ph{padding-bottom:12px!important}
+.sc{animation:none!important}
+}
 .mask>.hsub,.hsub{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;font-size:13px;line-height:1;letter-spacing:.06em;color:#6E6A69;font-weight:400}
 .hsub>span{display:inline-flex;align-items:center;gap:6px}
 .hsub svg{width:16px;height:16px;fill:currentColor;flex:none}
