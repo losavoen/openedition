@@ -531,7 +531,7 @@
   }
   function houseSheet() {
     if (!S.house) { sheet('<p class="eyebrow">The house</p><h2 class="h2">Sign in to see the address</h2><p class="small">The address is only shown to signed-in guests.</p><a class="btn" href="/login?next=/app/">Sign in</a>'); return; }
-    sheet('<p class="eyebrow">The house · Little River</p><h2 class="h2">' + esc(SAFE ? 'Little River, Miami' : S.house.address) + '</h2>' +
+    sheet('<p class="eyebrow">The house</p><h2 class="h2">' + esc(SAFE ? 'Little River, Miami' : S.house.address) + '</h2>' +
       '<a class="btn" href="' + esc(S.house.maps) + '" target="_blank" rel="noopener">Directions</a><button class="btn sec" id="cp">Copy address</button>');
     $('#cp').onclick = function () { (navigator.clipboard && !SAFE ? navigator.clipboard.writeText(S.house.address) : Promise.reject()).then(function () { toast('Copied'); }).catch(function () { toast('Couldn’t copy'); }); };
   }

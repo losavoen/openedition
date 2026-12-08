@@ -11,7 +11,7 @@
     {
      "time": "Anytime",
      "title": "Land and drop your bags",
-     "desc": "MIA is about 20 minutes from the house and FLL is 40 to 50. Share an Uber with anyone landing around the same time."
+     "desc": "MIA is the closer airport; FLL takes longer. Share an Uber with anyone landing around the same time."
     },
     {
      "time": "11:00",
@@ -92,7 +92,7 @@
     {
      "time": "Late",
      "title": "Out, if you’re up for it",
-     "desc": "unKommon Art Week at Little River Studios is a few blocks from the house. Tickets on DICE.",
+     "desc": "unKommon Art Week at Little River Studios Tickets on DICE.",
      "links": [
       {
        "label": "Map",
@@ -222,7 +222,7 @@
     {
      "time": "12:15",
      "title": "Magic City Flea Market",
-     "desc": "At Ironside in Little River, 7580 NE 4th Ct, a few minutes from the house. Vintage clothes, handmade pieces and art from local vendors. It usually opens at noon on Sundays. I’ll confirm the hours for that weekend.",
+     "desc": "At Ironside in Little River, 7580 NE 4th Ct. Vintage clothes, handmade pieces and art from local vendors. It usually opens at noon on Sundays. I’ll confirm the hours for that weekend.",
      "links": [
       {
        "label": "Ironside calendar",
