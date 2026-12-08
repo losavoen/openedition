@@ -10,6 +10,7 @@
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 
+<script>(function(){try{var q=new URLSearchParams(location.search);if(q.has('safe'))localStorage.setItem('oe-safe',q.get('safe')==='0'?'':'1');if(localStorage.getItem('oe-safe'))document.documentElement.classList.add('safe');}catch(e){}})();</script>
 <style>
 @font-face{font-family:'Aspekta';src:url('/_blob/0f74346aba8ea7c3d33cf3de90043f0c') format('woff2');font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:'Aspekta';src:url('/_blob/e873dd4be31e13bab633b0f24c83403d') format('woff2');font-weight:550;font-style:normal;font-display:swap}
@@ -578,6 +579,12 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 .hero .mask:has(.wm){overflow:visible}
 /* Navigation in lowercase: the tabs, the index button and the full section list */
 .dk-tabs,.dk-idx,.dk-groups,.dk-list,.dk-g{text-transform:lowercase}
+/* Safe to film: openedition.vercel.app/?safe hides private details on this device until /?safe=0 */
+html.safe [data-house="address"]{font-size:0!important}
+html.safe [data-house="address"]::after{content:"Little River, Miami";font-size:12px}
+html.safe [data-house="map"],html.safe #host-contact{display:none!important}
+html.safe #stay .stay-ph .sc:first-child img{filter:blur(14px);transform:scale(1.08)}
+html.safe #arrivals-board .arr-day>div,html.safe #guest-list,html.safe #tab-names,html.safe #tab-balances,html.safe #tab-list .tab-row .cap,html.safe #song-requests,html.safe .fit-row figcaption,html.safe #mem-album figcaption,html.safe #guest-status{filter:blur(7px);pointer-events:none;user-select:none}
 /* Visible hover and active states on the white bar */
 .dk-tabs a:hover,.dk-tabs a:focus-visible{background:rgba(28,28,26,.08)!important;color:#1C1C1A}
 .dk-tabs a.on,.dk-tabs a.on:hover{background:#1C1C1A!important;color:#FFFFFF!important}

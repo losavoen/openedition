@@ -62,6 +62,9 @@
   }
 
   // ---------- data ----------
+  // Safe to film: /?safe or /app/?safe hides names, flights and the address on this device until ?safe=0.
+  var SAFE = (function () { try { if (Q.has('safe')) localStorage.setItem('oe-safe', Q.get('safe') === '0' ? '' : '1'); return !!localStorage.getItem('oe-safe'); } catch (e) { return false; } })();
+  if (SAFE) document.documentElement.classList.add('safe');
   var S = { days: [], memories: [], guests: [], house: null, name: store.get('name', ''), mine: store.get('mine', {}) };
   function load() {
     var jobs = [fetch('/app/itinerary.json').then(function (r) { return r.json(); }).then(function (j) { S.days = j.days || []; }).catch(function () {})];
@@ -528,9 +531,9 @@
   }
   function houseSheet() {
     if (!S.house) { sheet('<p class="eyebrow">The house</p><h2 class="h2">Sign in to see the address</h2><p class="small">The address is only shown to signed-in guests.</p><a class="btn" href="/login?next=/app/">Sign in</a>'); return; }
-    sheet('<p class="eyebrow">The house · Little River</p><h2 class="h2">' + esc(S.house.address) + '</h2>' +
+    sheet('<p class="eyebrow">The house · Little River</p><h2 class="h2">' + esc(SAFE ? 'Little River, Miami' : S.house.address) + '</h2>' +
       '<a class="btn" href="' + esc(S.house.maps) + '" target="_blank" rel="noopener">Directions</a><button class="btn sec" id="cp">Copy address</button>');
-    $('#cp').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(S.house.address) : Promise.reject()).then(function () { toast('Copied'); }).catch(function () { toast('Couldn’t copy'); }); };
+    $('#cp').onclick = function () { (navigator.clipboard && !SAFE ? navigator.clipboard.writeText(S.house.address) : Promise.reject()).then(function () { toast('Copied'); }).catch(function () { toast('Couldn’t copy'); }); };
   }
   function wire(el) {
     $$('[data-q]', el).forEach(function (b) { b.onclick = function () { var q = b.getAttribute('data-q'); if (q === 'house') houseSheet(); if (q === 'photo') pickPhotos(); if (q === 'bar') barSheet(); }; });

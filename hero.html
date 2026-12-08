@@ -12,9 +12,9 @@ html,body{margin:0;height:100%;background:#F4F1EA;overflow:hidden;font-family:'A
 canvas{position:fixed;inset:0;display:block}
 .bar{position:fixed;left:0;right:0;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,3vw,40px);background:rgba(250,249,246,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(28,28,26,.12)}
 .bar .wm{font-family:'Monsieur La Doulaise',cursive;font-size:34px;line-height:1}
-.bar nav{display:flex;gap:26px;font-size:15px}
+.bar nav{display:flex;gap:26px;font-size:15px;text-transform:lowercase}
 .bar nav span:first-child{background:#1C1C1A;color:#fff;border-radius:99px;padding:7px 14px;margin:-7px 0}
-.ttl{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;pointer-events:none}
+.ttl{position:fixed;inset:0;z-index:2;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;pointer-events:none}
 .ttl::before{content:"";position:absolute;width:min(880px,100vw);height:min(560px,62vh);background:radial-gradient(closest-side,rgba(250,249,246,.97),rgba(250,249,246,.93) 55%,rgba(250,249,246,.6) 78%,transparent);z-index:-1}
 .ttl h1{padding:0 .1em}
 .ttl h1{margin:0;font-family:'Monsieur La Doulaise',cursive;font-weight:400;font-size:clamp(128px,13vw,200px);line-height:.82;text-align:center}
@@ -98,7 +98,24 @@ window.__set = async (t) => {
   renderer.render(scene, cam);
 };
 window.__ready = Promise.all(videos.map((v) => new Promise((r) => { if (v.readyState >= 2) r(); else v.addEventListener('loadeddata', r, { once: true }); }))).then(() => document.fonts.ready);
-if (!window.__shot) { const t0 = performance.now(); renderer.setAnimationLoop(() => { pose((performance.now() - t0) / 1000); renderer.render(scene, cam); }); }
+// Drag (or swipe) to turn the room yourself; it keeps turning slowly on its own when you let go.
+let auto = 0, extra = 0, vel = 0, drag = null, last = performance.now();
+const cv = renderer.domElement; cv.style.touchAction = 'pan-y'; cv.style.cursor = 'grab';
+cv.addEventListener('pointerdown', (e) => { drag = { x: e.clientX }; vel = 0; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+cv.addEventListener('pointermove', (e) => { if (!drag) return; const dx = e.clientX - drag.x; drag.x = e.clientX; const d = dx * (W > H ? .0045 : .008); extra -= d; vel = -d; });
+const end = () => { drag = null; cv.style.cursor = 'grab'; };
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') extra -= .35; if (e.key === 'ArrowRight') extra += .35; });
+function poseYaw(t, yaw) {
+  const bob = Math.sin(t * 0.9) * 0.015;
+  cam.position.set(Math.sin(t * .23) * .35, 1.6 + bob, Math.cos(t * .19) * .35);
+  cam.rotation.set(Math.sin(t * .4) * .02, -yaw, 0, 'YXZ');
+}
+if (!window.__shot) renderer.setAnimationLoop(() => {
+  const now = performance.now(), dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (!drag) { auto += dt * 0.16; extra += vel; vel *= 0.92; }
+  poseYaw(now / 1000, auto + extra); renderer.render(scene, cam);
+});
 addEventListener('resize', () => { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 </script>
 </body></html>
