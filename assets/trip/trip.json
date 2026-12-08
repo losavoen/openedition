@@ -1,0 +1,180 @@
+{
+ "memories": [
+  {
+   "id": "trip-friday",
+   "name": "Ilelosa",
+   "day": "Friday",
+   "media": [
+    {
+     "url": "/assets/trip/IMG_7937.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_7961.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_7928.jpg",
+     "type": "image"
+    }
+   ],
+   "trip": true,
+   "kind": "memory"
+  },
+  {
+   "id": "trip-saturday",
+   "name": "Ilelosa",
+   "day": "Saturday",
+   "media": [
+    {
+     "url": "/assets/trip/IMG_8067.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8210_still.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8123.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8360.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8133.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8234.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8178.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8176.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8159.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8154.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8027.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8483.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8498.mp4",
+     "type": "video"
+    }
+   ],
+   "trip": true,
+   "kind": "memory"
+  },
+  {
+   "id": "trip-sunday",
+   "name": "Ilelosa",
+   "day": "Sunday",
+   "media": [
+    {
+     "url": "/assets/trip/IMG_8592.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8554.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8535.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8624.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8682.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8696.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8692.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8559.mp4",
+     "type": "video"
+    },
+    {
+     "url": "/assets/trip/IMG_8563.mp4",
+     "type": "video"
+    }
+   ],
+   "trip": true,
+   "kind": "memory"
+  },
+  {
+   "id": "trip-monday",
+   "name": "Ilelosa",
+   "day": "Monday",
+   "media": [
+    {
+     "url": "/assets/trip/IMG_8781.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8756.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8748.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8803.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8977.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8857.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_9014.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_9023.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_9024.jpg",
+     "type": "image"
+    },
+    {
+     "url": "/assets/trip/IMG_8967.mp4",
+     "type": "video"
+    }
+   ],
+   "trip": true,
+   "kind": "memory"
+  }
+ ]
+}

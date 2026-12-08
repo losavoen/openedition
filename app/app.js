@@ -15,18 +15,18 @@
   // What to wear, from the Wardrobe section of the site.
   var WEAR = {
     Friday: [
-      { when: 'Flying in', level: 'Easy', tip: 'Soft layers and relaxed denim. Flats or sneakers, mixer shoes in your carry-on.', img: '129874ecaee1daab39ba1658abed4daa' },
-      { when: 'The mixer, then Mangrove', level: 'Dressed up', tip: 'One outfit for both: satin, print and texture. Low heels or dressy flat sandals.', img: 'b623c243cec2470ab93878bfe7d2a8d6' }
+      { when: 'Flying in', level: 'Easy', tip: 'Soft layers and relaxed denim. Flats or sneakers, mixer shoes in your carry-on.' },
+      { when: 'The mixer, then Mangrove', level: 'Dressed up', tip: 'One outfit for both: satin, print and texture. Low heels or dressy flat sandals.' }
     ],
     Saturday: [
-      { when: 'Untitled, Art Basel, then Soulection', level: 'One look, morning to late', tip: 'No stop at the house, so dress once: a gallery look with colour and shine you can dance in. Clean sneakers or flat sandals.', img: 'f5c5a091e9af32afc7746a8036899c27' }
+      { when: 'Untitled, Art Basel, then Soulection', level: 'One look, morning to late', tip: 'No stop at the house, so dress once: a gallery look with colour and shine you can dance in. Clean sneakers or flat sandals.' }
     ],
     Sunday: [
-      { when: 'Church, matcha and the flea market', level: 'Easy', tip: 'Covered and comfortable. Flats or kitten heels.', img: '830d005a80498e5ed3c28d50b719a619' },
-      { when: 'Casa Neos', level: 'The dressiest', tip: 'Beach-club glam: flowing prints, a halter maxi or a ruffle mini. Mules or flat sandals, no stilettos in the sand.', img: '4526c458362b2ddf060bc5dc0df3cc9c' }
+      { when: 'Church, matcha and the flea market', level: 'Easy', tip: 'Covered and comfortable. Flats or kitten heels.' },
+      { when: 'Casa Neos', level: 'The dressiest', tip: 'Beach-club glam: flowing prints, a halter maxi or a ruffle mini. Mules or flat sandals, no stilettos in the sand.' }
     ],
     Monday: [
-      { when: 'Last day and the flight home', level: 'Easy', tip: 'Linen over a swimsuit, a big tote. We carry our bags all day.', img: 'ad825815a1adc46bdf5b2dbdbb544e6d' }
+      { when: 'Last day and the flight home', level: 'Easy', tip: 'Linen over a swimsuit, a big tote. We carry our bags all day.' }
     ]
   };
 
@@ -72,7 +72,7 @@
       jobs.push(api('/api/guests').then(function (j) { S.guests = j.guests || []; }).catch(function () {}));
       jobs.push(api('/api/house').then(function (j) { S.house = j.address ? j : null; }).catch(function () {}));
       jobs.push(loadPhotos());
-    }
+    } else if (!Q.has('shot')) jobs.push(tripP.then(function (t) { S.memories = t; }));
     return Promise.all(jobs);
   }
   // Preview: the album starts empty; the real photos are the group's. A bar says how to get the real app.
@@ -82,7 +82,9 @@
     b.innerHTML = '<span>Preview</span><span>Sign in with the group password to add photos →</span>'; document.body.prepend(b);
   }
   if (SAMPLE && !Q.has('shot')) { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pvbar); else pvbar(); }
-  function loadPhotos() { return api('/api/memories').then(function (j) { S.memories = j.memories || []; }).catch(function () {}); }
+  // Our own trip photos ship with the app, so every day has real pictures; the group's uploads sit on top.
+  var tripP = fetch('/assets/trip/trip.json').then(function (r) { return r.json(); }).then(function (j) { return j.memories || []; }).catch(function () { return []; });
+  function loadPhotos() { return Promise.all([api('/api/memories').then(function (j) { return j.memories || []; }).catch(function () { return []; }), tripP]).then(function (a) { S.memories = a[0].concat(a[1]); }); }
 
   // ---------- navigation ----------
   var tab = 'today';

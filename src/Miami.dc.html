@@ -403,16 +403,16 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 /* countdown dots */
 .plan-intro{max-width:44em}
 .site .eidx,.eidx{list-style:none;margin:clamp(36px,5vw,64px) 0 0;padding:0;border-top:1px solid #1C1C1A}
-.eidx li{border-bottom:1px solid rgba(28,28,26,.18)}
+.eidx li{background:var(--c);border-radius:16px;margin-top:8px;overflow:hidden}.site .eidx,.eidx{border-top:0}.eidx a{padding:18px clamp(16px,2vw,28px) 20px!important;grid-template-columns:clamp(64px,9vw,140px) minmax(0,1fr) minmax(0,1.3fr) auto!important;align-items:center!important}.eidx .eph{display:flex;gap:6px}.eidx .eph img{width:clamp(72px,7vw,104px);aspect-ratio:3/4;object-fit:cover;border-radius:8px;display:block;transition:transform .4s var(--ease)}.eidx a:hover .eph img{transform:rotate(-2deg) scale(1.04)}.eidx a:hover{color:inherit}.eidx a:hover .et{color:var(--rose-ink)}.eidx .es{color:#2A2926!important}
 .eidx a{display:grid;grid-template-columns:clamp(64px,9vw,140px) minmax(0,1fr) minmax(0,1.3fr);align-items:baseline;gap:20px;padding:18px 0 20px;color:inherit;text-decoration:none;transition:color .3s}
 .eidx a:hover{color:var(--rose-ink)}
 .eidx .en{font-size:clamp(40px,5vw,76px);line-height:.85;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
 .eidx .ed{display:flex;flex-direction:column;gap:6px}
 .eidx .ed .lbl{display:flex;align-items:center;gap:6px}
-.eidx .ed i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c)}
+.eidx .ed i{display:none}
 .eidx .et{font-size:clamp(20px,1.9vw,28px);letter-spacing:-.03em;line-height:1.05}
 .eidx .es{font-size:15px;line-height:1.4;color:#5F5C57}
-@media (max-width:760px){.eidx a{grid-template-columns:64px minmax(0,1fr);row-gap:8px;padding:16px 0 18px}.eidx .es{grid-column:2}}
+@media (max-width:760px){.eidx a{grid-template-columns:56px minmax(0,1fr)!important;row-gap:10px;padding:16px 16px 18px!important;align-items:baseline!important}.eidx .es{grid-column:2}.eidx .eph{grid-column:2}.eidx .eph img{width:96px}}
 .plan-intro .pl-a{grid-column:1/7}
 .plan-intro .pl-b{grid-column:8/13;display:flex;flex-direction:column;gap:var(--s2)}
 .plan-intro .lead{max-width:none}
@@ -636,12 +636,12 @@ img[data-fill]:not([src]){visibility:hidden}
 <!-- HERO -->
 <section class="hero" aria-label="Miami Art Week">
 <nav class="pola" aria-label="The weekend in six frames">
-<a href="#fri"><span class="ph"><img data-fill="Friday" alt="Sunset through the plane window, landing in Miami" style="object-position: 55% 55%"></span><span class="pc mono"><span>01</span><span>Fri · Dec 4</span></span></a>
+<a href="#fri"><span class="ph"><img data-fill="Friday" alt="A photo from Friday" style="object-position: 55% 55%"></span><span class="pc mono"><span>01</span><span>Fri · Dec 4</span></span></a>
 <a href="#stay"><span class="ph"><img data-fill="Friday" alt="A photo from Friday"></span><span class="pc mono"><span>02</span><span>Fri · Dec 4</span></span></a>
-<a href="#sat"><span class="ph"><img data-fill="Saturday" alt="Standing in front of a striped painting in a white gallery"></span><span class="pc mono"><span>03</span><span>Sat · Dec 5</span></span></a>
-<a href="#sat"><span class="ph"><img data-fill="Saturday" alt="A wall of pink and silver domes"></span><span class="pc mono"><span>04</span><span>Sat · Dec 5</span></span></a>
-<a href="#sun"><span class="ph"><img data-fill="Sunday" alt="Loungers under fringed umbrellas facing the skyline" style="object-position: 50% 55%"></span><span class="pc mono"><span>05</span><span>Sun · Dec 6</span></span></a>
-<a href="#mon"><span class="ph"><img data-fill="Monday" alt="Pool loungers under palm trees" style="object-position: 50% 70%"></span><span class="pc mono"><span>06</span><span>Mon · Dec 7</span></span></a>
+<a href="#sat"><span class="ph"><img data-fill="Saturday" alt="A photo from Saturday"></span><span class="pc mono"><span>03</span><span>Sat · Dec 5</span></span></a>
+<a href="#sat"><span class="ph"><img data-fill="Saturday" alt="A photo from Saturday"></span><span class="pc mono"><span>04</span><span>Sat · Dec 5</span></span></a>
+<a href="#sun"><span class="ph"><img data-fill="Sunday" alt="A photo from Sunday" style="object-position: 50% 55%"></span><span class="pc mono"><span>05</span><span>Sun · Dec 6</span></span></a>
+<a href="#mon"><span class="ph"><img data-fill="Monday" alt="A photo from Monday" style="object-position: 50% 70%"></span><span class="pc mono"><span>06</span><span>Mon · Dec 7</span></span></a>
 </nav>
 
 <div class="hcue mono lbl pop hbar" style="animation-delay: 1.2s"><span class="rec">Rec</span><span>(Scroll)</span><span>Four days in Miami for Art Week</span></div>
@@ -656,10 +656,10 @@ img[data-fill]:not([src]){visibility:hidden}
 <p class="lead">My birthday falls the same week as Art Week, so I’m celebrating in Miami and I’d love you there. The fair, the galleries, long dinners and a slow Sunday, with a house as home base.</p>
 </div>
 <ol class="eidx" aria-label="The four days">
-<li><a href="#fri"><span class="en">04</span><span class="ed"><span class="mono lbl">Friday <i style="--c:var(--mist)"></i></span><span class="et">December 4</span></span><span class="es">Drop bags, freshen up, dinner at Mangrove</span></a></li>
-<li><a href="#sat"><span class="en">05</span><span class="ed"><span class="mono lbl">Saturday <i style="--c:var(--peri)"></i></span><span class="et">December 5</span></span><span class="es">Libertino, Wynwood, the Faena disco ball, Art Basel, Soulection, Everyday People</span></a></li>
-<li><a href="#sun"><span class="en">06</span><span class="ed"><span class="mono lbl">Sunday <i style="--c:var(--sage)"></i></span><span class="et">December 6</span></span><span class="es">South Beach, Prizm Art Fair, Casa Neos</span></a></li>
-<li><a href="#mon"><span class="en">07</span><span class="ed"><span class="mono lbl">Monday <i style="--c:var(--blush)"></i></span><span class="et">December 7</span></span><span class="es">Big Face, Miam, the Pérez Art Museum, dinner at Chimba</span></a></li>
+<li style="--c:var(--mist)"><a href="#fri"><span class="en">04</span><span class="ed"><span class="mono lbl">Friday <i style="--c:var(--mist)"></i></span><span class="et">December 4</span></span><span class="es">Drop bags, freshen up, dinner at Mangrove</span><span class="eph" aria-hidden="true"><img src="/assets/trip/IMG_7937.jpg" alt="" loading="lazy"></span></a></li>
+<li style="--c:var(--peri)"><a href="#sat"><span class="en">05</span><span class="ed"><span class="mono lbl">Saturday <i style="--c:var(--peri)"></i></span><span class="et">December 5</span></span><span class="es">Libertino, Wynwood, the Faena disco ball, Art Basel, Soulection, Everyday People</span><span class="eph" aria-hidden="true"><img src="/assets/trip/IMG_8067.jpg" alt="" loading="lazy"></span></a></li>
+<li style="--c:var(--sage)"><a href="#sun"><span class="en">06</span><span class="ed"><span class="mono lbl">Sunday <i style="--c:var(--sage)"></i></span><span class="et">December 6</span></span><span class="es">South Beach, Prizm Art Fair, Casa Neos</span><span class="eph" aria-hidden="true"><img src="/assets/trip/IMG_8592.jpg" alt="" loading="lazy"></span></a></li>
+<li style="--c:var(--blush)"><a href="#mon"><span class="en">07</span><span class="ed"><span class="mono lbl">Monday <i style="--c:var(--blush)"></i></span><span class="et">December 7</span></span><span class="es">Big Face, Miam, the Pérez Art Museum, dinner at Chimba</span><span class="eph" aria-hidden="true"><img src="/assets/trip/IMG_8781.jpg" alt="" loading="lazy"></span></a></li>
 </ol>
 </section>
 
@@ -690,7 +690,7 @@ img[data-fill]:not([src]){visibility:hidden}
 <div style="display: flex; flex-direction: column; gap: 24px">
 <h2 class="big trk">Getting around</h2>
 <p class="lead sv">Traffic gets bad during Art Week, so we’re not renting a car. We’ll take the free water taxi to the fair and share Ubers everywhere else.</p>
-<div class="sc" style="aspect-ratio: 4/5; max-height: 560px; overflow: hidden"><img class="im" data-fill="Friday" alt="Downtown Miami traffic at dusk under pink-lit buildings" style="object-position: 50% 45%"></div>
+<div class="sc" style="aspect-ratio: 4/5; max-height: 560px; overflow: hidden"><img class="im" data-fill="Friday" alt="A photo from Friday" style="object-position: 50% 45%"></div>
 </div>
 <div>
 <div class="ros wide sv"><span class="mono lbl">Uber and Lyft</span><div><p style="font-weight: 550">For dinners and nights out</p><p class="cap">An XL fits six. Prices jump near the fair and late at night, so we’ll split rides and leave a little early.</p></div></div>
@@ -744,10 +744,10 @@ img[data-fill]:not([src]){visibility:hidden}
 </div>
 
 <nav class="cards" aria-label="Days">
-<a class="card sv" href="#fri"><span class="cimg"><img data-fill="Friday" alt="Sunset through the plane window, landing in Miami" style="object-position: 55% 55%"></span><span class="mono cap today-tag">Today</span><span class="mono lbl ip">Fri / Dec 4</span><span class="ct">Arrivals and the mixer</span><span class="cap">InScope, Louis Vuitton, Faena, the mixer, Mangrove</span></a>
-<a class="card sv" href="#sat"><span class="cimg"><img data-fill="Saturday" alt="Standing in front of a striped painting in a white gallery"></span><span class="mono cap today-tag">Today</span><span class="mono lbl ir">Sat / Dec 5</span><span class="ct">Fair day</span><span class="cap">Libertino, Untitled, Art Basel, Soulection</span></a>
-<a class="card sv" href="#sun"><span class="cimg"><img data-fill="Sunday" alt="Loungers under fringed umbrellas facing the Miami skyline" style="object-position: 50% 60%"></span><span class="mono cap today-tag">Today</span><span class="mono lbl is">Sun / Dec 6</span><span class="ct">Slow Sunday</span><span class="cap">Church, matcha, the flea, Wynwood, Casa Neos</span></a>
-<a class="card sv" href="#mon"><span class="cimg"><img data-fill="Monday" alt="Pool loungers under palm trees" style="object-position: 50% 70%"></span><span class="mono cap today-tag">Today</span><span class="mono lbl ip">Mon / Dec 7</span><span class="ct">Last day</span><span class="cap">Big Face, Miam, the Pérez Art Museum</span></a>
+<a class="card sv" href="#fri"><span class="cimg"><img data-fill="Friday" alt="A photo from Friday" style="object-position: 55% 55%"></span><span class="mono cap today-tag">Today</span><span class="mono lbl ip">Fri / Dec 4</span><span class="ct">Arrivals and the mixer</span><span class="cap">InScope, Louis Vuitton, Faena, the mixer, Mangrove</span></a>
+<a class="card sv" href="#sat"><span class="cimg"><img data-fill="Saturday" alt="A photo from Saturday"></span><span class="mono cap today-tag">Today</span><span class="mono lbl ir">Sat / Dec 5</span><span class="ct">Fair day</span><span class="cap">Libertino, Untitled, Art Basel, Soulection</span></a>
+<a class="card sv" href="#sun"><span class="cimg"><img data-fill="Sunday" alt="A photo from Sunday" style="object-position: 50% 60%"></span><span class="mono cap today-tag">Today</span><span class="mono lbl is">Sun / Dec 6</span><span class="ct">Slow Sunday</span><span class="cap">Church, matcha, the flea, Wynwood, Casa Neos</span></a>
+<a class="card sv" href="#mon"><span class="cimg"><img data-fill="Monday" alt="A photo from Monday" style="object-position: 50% 70%"></span><span class="mono cap today-tag">Today</span><span class="mono lbl ip">Mon / Dec 7</span><span class="ct">Last day</span><span class="cap">Big Face, Miam, the Pérez Art Museum</span></a>
 </nav>
 
 <div style="display: flex; flex-direction: column; gap: 56px; margin-top: 88px">
@@ -758,7 +758,7 @@ img[data-fill]:not([src]){visibility:hidden}
 <h3 class="big">Friday</h3>
 <p class="mono cap shot">December 4</p>
 <p style="max-width: 400px; font-size: 16px; line-height: 1.4">We landed, dropped our bags, got ready and went straight to a welcome dinner at Mangrove.</p>
-<div class="sc" style="flex: 1; min-height: 320px; overflow: hidden"><img class="im" data-fill="Friday" alt="Sunset through the plane window, landing in Miami" style="object-position: 55% 55%"></div>
+<div class="sc" style="flex: 1; min-height: 320px; overflow: hidden"><img class="im" data-fill="Friday" alt="A photo from Friday" style="object-position: 55% 55%"></div>
 </div>
 <div class="page" style="background: #FFFFFF">
 <p class="mono cap" style="text-transform: uppercase">What we did</p>
@@ -785,7 +785,7 @@ img[data-fill]:not([src]){visibility:hidden}
 <h3 class="big">Saturday</h3>
 <p class="mono cap shot">December 5</p>
 <p style="max-width: 400px; font-size: 16px; line-height: 1.4">Breakfast in Wynwood, the walls, the disco ball on Faena Beach, Art Basel, then Soulection and Everyday People.</p>
-<div class="sc" style="flex: 1; min-height: 320px; overflow: hidden"><img class="im" data-fill="Saturday" alt="Standing in front of a striped painting in a white gallery"></div>
+<div class="sc" style="flex: 1; min-height: 320px; overflow: hidden"><img class="im" data-fill="Saturday" alt="A photo from Saturday"></div>
 </div>
 <div class="page" style="background: #FFFFFF">
 <p class="mono cap" style="text-transform: uppercase">What we did</p>
@@ -815,7 +815,7 @@ img[data-fill]:not([src]){visibility:hidden}
 <h3 class="big">Sunday</h3>
 <p class="mono cap shot">December 6</p>
 <p style="max-width: 400px; font-size: 16px; line-height: 1.4">A South Beach day, Prizm Art Fair, then Casa Neos on the river.</p>
-<div class="sc" style="flex: 1; min-height: 320px; overflow: hidden"><img class="im" data-fill="Sunday" alt="Loungers under fringed umbrellas on the sand, facing the Miami skyline" style="object-position: 50% 55%"></div>
+<div class="sc" style="flex: 1; min-height: 320px; overflow: hidden"><img class="im" data-fill="Sunday" alt="A photo from Sunday" style="object-position: 50% 55%"></div>
 </div>
 <div class="page" style="background: #FFFFFF">
 <p class="mono cap" style="text-transform: uppercase">What we did</p>
@@ -841,7 +841,7 @@ img[data-fill]:not([src]){visibility:hidden}
 <h3 class="big">Monday</h3>
 <p class="mono cap shot">December 7</p>
 <p style="max-width: 400px; font-size: 16px; line-height: 1.4">Bags dropped for the day, matcha at Big Face, brunch at Miam, the Pérez Art Museum, then dinner at Chimba.</p>
-<div class="sc" style="flex: 1; min-height: 320px; overflow: hidden"><img class="im" data-fill="Monday" alt="Pool loungers under palm trees" style="object-position: 50% 70%"></div>
+<div class="sc" style="flex: 1; min-height: 320px; overflow: hidden"><img class="im" data-fill="Monday" alt="A photo from Monday" style="object-position: 50% 70%"></div>
 </div>
 <div class="page" style="background: #FFFFFF">
 <p class="mono cap" style="text-transform: uppercase">What we did</p>
@@ -901,7 +901,7 @@ img[data-fill]:not([src]){visibility:hidden}
 <div></div>
 </div>
 <div style="background: var(--sage); display: flex; align-items: center; justify-content: center; padding: 64px var(--margin); min-height: 760px">
-<figure class="sc maybe" style="position: relative; background: #F2F2EE; padding: 18px 18px 14px; width: min(420px, 100%)"><span class="hold mono" style="left: 32px; top: 32px">On hold</span><img data-fill="Saturday" alt="Sunset over the wake from a pink-lit boat" style="display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover"></figure>
+<figure class="sc maybe" style="position: relative; background: #F2F2EE; padding: 18px 18px 14px; width: min(420px, 100%)"><span class="hold mono" style="left: 32px; top: 32px">On hold</span><img data-fill="Saturday" alt="A photo from Saturday" style="display: block; width: 100%; aspect-ratio: 4/5; object-fit: cover"></figure>
 </div>
 </div>
 </section>
@@ -1319,12 +1319,12 @@ img[data-fill]:not([src]){visibility:hidden}
 <div class="daily" id="daily"><figure><span class="mono cap">Fri</span></figure><figure><span class="mono cap">Sat</span></figure><figure><span class="mono cap">Sun</span></figure><figure><span class="mono cap">Mon</span></figure></div>
 </div>
 <div class="sheet">
-<figure class="fr sv"><span class="mono cap ip">01 · Fri</span><span class="fb"><img data-fill="Friday" alt="Sunset through the plane window, landing in Miami"></span><figcaption class="cap">Friday</figcaption></figure>
+<figure class="fr sv"><span class="mono cap ip">01 · Fri</span><span class="fb"><img data-fill="Friday" alt="A photo from Friday"></span><figcaption class="cap">Friday</figcaption></figure>
 <figure class="fr sv"><span class="mono cap ip">02 · Fri</span><span class="fb"><img data-fill="Friday" alt="A photo from Friday"></span><figcaption class="cap">Friday</figcaption></figure>
-<figure class="fr sv"><span class="mono cap ir">03 · Sat</span><span class="fb"><img data-fill="Saturday" alt="Standing in front of a striped painting in a white gallery"></span><figcaption class="cap">Saturday</figcaption></figure>
-<figure class="fr sv"><span class="mono cap ir">04 · Sat</span><span class="fb"><img data-fill="Saturday" alt="A wall of pink and silver domes"></span><figcaption class="cap">Saturday</figcaption></figure>
-<figure class="fr sv"><span class="mono cap is">05 · Sun</span><span class="fb"><img data-fill="Sunday" alt="Loungers under fringed umbrellas facing the skyline"></span><figcaption class="cap">Sunday</figcaption></figure>
-<figure class="fr sv"><span class="mono cap ip">06 · Mon</span><span class="fb"><img data-fill="Monday" alt="Pool loungers under palm trees"></span><figcaption class="cap">Monday</figcaption></figure>
+<figure class="fr sv"><span class="mono cap ir">03 · Sat</span><span class="fb"><img data-fill="Saturday" alt="A photo from Saturday"></span><figcaption class="cap">Saturday</figcaption></figure>
+<figure class="fr sv"><span class="mono cap ir">04 · Sat</span><span class="fb"><img data-fill="Saturday" alt="A photo from Saturday"></span><figcaption class="cap">Saturday</figcaption></figure>
+<figure class="fr sv"><span class="mono cap is">05 · Sun</span><span class="fb"><img data-fill="Sunday" alt="A photo from Sunday"></span><figcaption class="cap">Sunday</figcaption></figure>
+<figure class="fr sv"><span class="mono cap ip">06 · Mon</span><span class="fb"><img data-fill="Monday" alt="A photo from Monday"></span><figcaption class="cap">Monday</figcaption></figure>
 </div>
 <div id="mem-album-wrap" style="margin-top: 64px" hidden>
 <div class="sh mono lbl" style="border-top: 1px solid #1C1C1A; padding-top: 14px"><span>The album</span><span id="mem-count"></span></div>

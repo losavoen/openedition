@@ -122,7 +122,7 @@ function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w >
     { day: 'Monday', date: 'MON 12.07', t: 'December 7', color: '#F8ECEA' }
   ];
   var A = '/assets/';
-  var DEMO = { Friday: ['f63505a42750c5a52910c41fafde0526', 'c4eb66219cdb3bccb6a3bd147e0dcdea', '9208bb2aa1b5568c58d43073ad5e76c6'], Saturday: ['11a1b42b2656fccd82af0047a0a10060', '487dd456b4007dab547d2dbdda5fdc60', '6d5b2c5b16a2856583fe6d970384b8b9', 'ce9c479ce68a77630ab0c0e8cee3ed96'], Sunday: ['f74d28082aed0a2416fb3f59121b5f88', '45d3085f470d21e1b85bcaedd49351e5'], Monday: ['a84798b4498739329e65cf17fed751f2', 'd95dbf2f141cda43394cd25cdb42755f'] };
+  var DEMO = { Friday: ["trip/IMG_7937", "trip/IMG_7961", "trip/IMG_7928"], Saturday: ["trip/IMG_8067", "trip/IMG_8210_still", "trip/IMG_8123", "trip/IMG_8360", "trip/IMG_8133", "trip/IMG_8234", "trip/IMG_8178", "trip/IMG_8176", "trip/IMG_8159", "trip/IMG_8154", "trip/IMG_8027", "trip/IMG_8483"], Sunday: ["trip/IMG_8592", "trip/IMG_8554", "trip/IMG_8535", "trip/IMG_8624", "trip/IMG_8682", "trip/IMG_8696", "trip/IMG_8692"], Monday: ["trip/IMG_8781", "trip/IMG_8756", "trip/IMG_8748", "trip/IMG_8803", "trip/IMG_8977", "trip/IMG_8857", "trip/IMG_9014", "trip/IMG_9023", "trip/IMG_9024"] };
   var PER_DAY = 22, PHOTO = 3600, CLIP = 6000;
 
   function load() {
@@ -131,7 +131,8 @@ function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w >
       CH.forEach(function (c) { (DEMO[c.day] || []).forEach(function (h, k) { mem.push({ name: 'Ilelosa', day: c.day, note: k === 0 ? '' : '', media: [{ url: A + h + '.jpg', type: 'image' }], createdAt: Date.now() }); }); });
       return Promise.all([Promise.resolve(mem), drinks()]);
     }
-    return Promise.all([fetch('/api/memories', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { memories: [] }; }).then(function (j) { return j.memories || []; }).catch(function () { return []; }), drinks()]);
+    var trip = fetch('/assets/trip/trip.json').then(function (r) { return r.json(); }).then(function (j) { return j.memories || []; }).catch(function () { return []; });
+    return Promise.all([Promise.all([fetch('/api/memories', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { memories: [] }; }).then(function (j) { return j.memories || []; }).catch(function () { return []; }), trip]).then(function (a) { return a[0].concat(a[1]); }), drinks()]);
   }
   function drinks() { return fetch('/assets/drinks/drinks.json').then(function (r) { return r.json(); }).catch(function () { return []; }); }
 

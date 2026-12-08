@@ -31,11 +31,16 @@ function unlocked() {
   $('mem-album-wrap').hidden = false;
 }
 
+// Our own photos from the trip, shipped with the site, so every day shows real pictures before anyone uploads.
+let TRIP = [];
+const tripReady = fetch('/assets/trip/trip.json').then((r) => r.json()).then((j) => { TRIP = j.memories || []; }).catch(() => {});
+
 async function loadAlbum() {
   const j = await api('GET');
+  await tripReady;
   unlocked();
   const items = [];
-  const all = j.memories || [];
+  const all = (j.memories || []).concat(TRIP);
   renderFits(all.filter((m) => m.kind === 'fit'));
   renderDaily(all.filter((m) => m.kind === 'daily'), all.filter((m) => m.kind === 'memory'));
   fillSlots(all.filter((m) => m.kind !== 'fit'));
@@ -196,6 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadAlbum().catch((err) => { pw = ''; e.target.password.value = ''; e.target.password.placeholder = err.status === 401 ? 'That’s not the password' : err.message; });
   });
   document.addEventListener('oe-unlock', (e) => { pw = e.detail; loadAlbum().catch(() => {}); });
+  tripReady.then(() => { fillSlots(TRIP); renderDaily([], TRIP); });
   loadAlbum().catch(() => {});
   // pick up new photos and notes every 30 seconds while the album is open
   setInterval(() => {

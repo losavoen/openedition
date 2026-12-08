@@ -75,7 +75,7 @@ const sun = new THREE.DirectionalLight('#FFF6EA', 0.7); sun.position.set(2, 6, 3
 // four walls, one per day: the wall in the day's colour, the plan as vinyl text, the prints hung to the right
 const PRINTS = { fri: [1, 2, 3], sat: [4, 5, 6], sun: [7, 8], mon: [9, 10] };
 // moving prints: short clips that loop silently in their frames
-const CLIPS = { fri: [], sat: [{ url: '/assets/vr/sculpture.mp4', who: 'Ilelosa' }, { url: '/assets/vr/boat.mp4', who: 'Ilelosa' }], sun: [], mon: [] };
+const CLIPS = { fri: [], sat: [], sun: [], mon: [] };
 const DATES = { fri: 'Friday, December 4', sat: 'Saturday, December 5', sun: 'Sunday, December 6', mon: 'Monday, December 7' };
 const WALLS = { fri: { pos: [0, -S / 2], rot: 0 }, sat: { pos: [S / 2, 0], rot: -Math.PI / 2 }, sun: { pos: [0, S / 2], rot: Math.PI }, mon: { pos: [-S / 2, 0], rot: Math.PI / 2 } };
 const loader = new THREE.TextureLoader();
@@ -140,8 +140,10 @@ let lastSig = '';
 async function pullAlbum() {
   let mem = [];
   if (!Q.has('sample')) { try { const r = await fetch('/api/memories', { credentials: 'same-origin', cache: 'no-store' }); if (r.ok) mem = (await r.json()).memories || []; } catch (e) {} }
+  // our own trip photos hang first; the group's uploads go up beside them
+  try { const t = await (await fetch('/assets/trip/trip.json')).json(); mem = (t.memories || []).concat(mem); } catch (e) {}
   const by = { fri: [], sat: [], sun: [], mon: [] };
-  mem.forEach(m => { const k = Object.keys(LABEL).find(k => LABEL[k] === m.day); if (!k) return; (m.media || []).forEach(x => { if (x.url) by[k].push({ url: x.url, who: String(m.name || '').split(/\s+/)[0], video: x.type === 'video' }); }); });
+  mem.forEach(m => { const k = Object.keys(LABEL).find(k => LABEL[k] === m.day); if (!k) return; (m.media || []).forEach(x => { if (x.url) by[k].push({ url: x.url, who: String(m.name || '').split(/\s+/)[0], video: /^video/.test(x.type || '') }); }); });
   const sig = JSON.stringify(by); if (sig === lastSig) return; lastSig = sig;
   Object.keys(by).forEach(k => hang(k, by[k]));
 }
