@@ -9,94 +9,23 @@
    "shot": "Your first look at the fair",
    "rows": [
     {
-     "time": "Anytime",
-     "title": "Land and drop your bags",
-     "desc": "MIA is the closer airport; FLL takes longer. Share an Uber with anyone landing around the same time."
-    },
-    {
-     "time": "11:00",
-     "title": "InScope",
-     "desc": "For whoever’s in early. The new beachfront fair at Ocean Drive and 8th Street, open 11 to 7, tickets from $60.",
-     "links": [
-      {
-       "label": "Details",
-       "url": "https://www.miamiandbeaches.com/event/inscope/10895"
-      },
-      {
-       "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=Ocean%20Drive%20and%208th%20Street%2C%20Miami%20Beach%2C%20FL"
-      }
-     ]
-    },
-    {
-     "time": "13:00",
-     "title": "Matcha, lunch or errands",
-     "desc": "Sayo and I will use this time for groceries, content and anything the house needs. Join us or rest."
-    },
-    {
      "time": "15:00",
-     "title": "Louis Vuitton at LVMH The Studio",
-     "desc": "Louis Vuitton artisans give live demonstrations at LVMH’s Art Week space in the Design District, 140 NE 39th St, 3rd floor. Open 11 to 4, so get there by 3.",
-     "links": [
-      {
-       "label": "Details",
-       "url": "https://thestudiomiami.lvmh.com/"
-      },
-      {
-       "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=140%20NE%2039th%20St%2C%20Miami%2C%20FL"
-      }
-     ]
+     "title": "Drop bags",
+     "desc": "Everyone lands and settles in."
     },
     {
      "time": "17:00",
-     "title": "Faena Art on the beach",
-     "desc": "A 27-foot mirrored sphere by Christopher Joshua Benton, half buried in the sand on Faena Beach, plus Marinella Senatore’s installation inside the Faena Cathedral. Free, open 12 to 9. Catch golden hour there, then head back to change for the mixer.",
-     "links": [
-      {
-       "label": "Details",
-       "url": "https://www.miamilivingmagazine.com/post/faena-art-announces-miami-art-week-2026-installations"
-      },
-      {
-       "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=Faena%20Beach%2C%203201%20Collins%20Ave%2C%20Miami%20Beach%2C%20FL"
-      }
-     ]
-    },
-    {
-     "time": "19:00",
-     "title": "Art Week Industry Mixer",
-     "desc": "We’ve RSVP’d. Hosted by Creative Titans at Bronco Wynwood, 2335 N Miami Ave, 7pm to midnight, with music from AYA, DJ Bassto and Lewis Martinee. Invitation only, so come with the group. We’ll head to dinner around 10.",
-     "links": [
-      {
-       "label": "Event",
-       "url": "https://partiful.com/e/8zpX8lBZHK2Pf0ELWs77"
-      },
-      {
-       "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=Bronco%20Wynwood%2C%202335%20N%20Miami%20Ave%2C%20Miami%2C%20FL"
-      }
-     ]
+     "title": "Freshen up",
+     "desc": "Showers, outfits, a slow start to the night."
     },
     {
      "time": "22:30",
-     "title": "Welcome dinner at Mangrove",
-     "desc": "A relaxed first night, late enough for the 8:30 arrivals to drop their bags first. Jamaican food and cocktails downtown at 103 NW 1st Ave. The kitchen is open until 11:45 on Fridays and there’s a DJ later. Around $30 each before drinks.",
-     "links": [
-      {
-       "label": "Reserve",
-       "url": "https://www.opentable.ca/r/mangrove-miami"
-      }
-     ]
-    },
-    {
-     "time": "Late",
-     "title": "Out, if you’re up for it",
-     "desc": "unKommon Art Week at Little River Studios Tickets on DICE.",
+     "title": "Dinner at Mangrove",
+     "desc": "The welcome dinner, downtown.",
      "links": [
       {
        "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=Little%20River%20Studios%2C%20Miami"
+       "url": "https://www.google.com/maps/search/?api=1&query=Mangrove%20Miami"
       }
      ]
     }
@@ -112,80 +41,62 @@
    "rows": [
     {
      "time": "10:00",
-     "title": "Breakfast at Libertino Cafe",
-     "desc": "Wynwood, 2659 NW 2nd Ave. Good coffee, milk bread sandwiches and waffles.",
+     "title": "Libertino Café",
+     "desc": "Breakfast in Wynwood.",
      "links": [
-      {
-       "label": "Details",
-       "url": "https://wynwoodmiami.com/businesses/libertino-cafe/"
-      },
       {
        "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=Libertino%20Cafe%2C%202659%20NW%202nd%20Ave%2C%20Miami%2C%20FL"
-      }
-     ]
-    },
-    {
-     "time": "10:00",
-     "title": "Or the Coconut Grove farmers market",
-     "desc": "Miami’s oldest weekly market, at 3300 Grand Ave. Organic produce, fresh juice and a raw food deli under the trees, open from 10 every Saturday. It’s about 20 minutes south of Wynwood, so go early if you want to make Untitled too.",
-     "links": [
-      {
-       "label": "Details",
-       "url": "https://glaserorganicfarms.com/pages/coconut-market"
-      },
-      {
-       "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=Coconut%20Grove%20Organic%20Farmers%20Market%2C%203300%20Grand%20Ave%2C%20Miami%2C%20FL"
-      }
-     ]
-    },
-    {
-     "time": "11:00",
-     "title": "Water taxi to Miami Beach",
-     "desc": "Free. Boats leave the Venetian Marina, 1635 N Bayshore Dr, every 7–9 minutes for Maurice Gibb Park, with free shuttles on to the fairs.",
-     "links": [
-      {
-       "label": "Times and stops",
-       "url": "https://www.miamibeachfl.gov/art-week-miami-beach/artweek-free-transportation/"
+       "url": "https://www.google.com/maps/search/?api=1&query=Libertino%20Miami%20Wynwood"
       }
      ]
     },
     {
      "time": "11:30",
-     "title": "Untitled Art",
-     "desc": "The beachfront fair at Ocean Drive and 12th Street. Check its hours and tickets on the site.",
+     "title": "Shopping around Wynwood",
+     "desc": "Boutiques and vintage on the way to the walls."
+    },
+    {
+     "time": "13:00",
+     "title": "Wynwood Walls",
+     "desc": "The murals.",
      "links": [
       {
-       "label": "Tickets",
-       "url": "https://untitledartfairs.com/tickets"
-      },
-      {
        "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=Ocean%20Drive%20and%2012th%20Street%2C%20Miami%20Beach%2C%20FL"
+       "url": "https://www.google.com/maps/search/?api=1&query=Wynwood%20Walls%20Miami"
       }
      ]
     },
     {
-     "time": "13:30",
-     "title": "Art Basel Miami Beach",
-     "desc": "Miami Beach Convention Center, a short ride up from Untitled. The $92 day ticket is all we need, and there’s food inside if you get hungry.",
+     "time": "15:00",
+     "title": "The Faena disco ball",
+     "desc": "A Lore Supreme, the giant mirrored sphere on Faena Beach.",
      "links": [
       {
-       "label": "Tickets",
-       "url": "https://www.artbasel.com/miami-beach"
+       "label": "Map",
+       "url": "https://www.google.com/maps/search/?api=1&query=Faena%20Beach%20Miami%20Beach"
       }
      ]
     },
     {
      "time": "16:30",
-     "title": "Soulection",
-     "desc": "It starts at 3. We’ll head over straight from Art Basel around 4 or 5. We all have tickets, and I’ll share the details in the group chat."
+     "title": "Art Basel",
+     "desc": "The main fair at the Miami Beach Convention Center.",
+     "links": [
+      {
+       "label": "Map",
+       "url": "https://www.google.com/maps/search/?api=1&query=Miami%20Beach%20Convention%20Center"
+      }
+     ]
+    },
+    {
+     "time": "21:00",
+     "title": "Soulection with Joe Kay",
+     "desc": "The night out."
     },
     {
      "time": "Late",
-     "title": "Dinner, place to be decided",
-     "desc": "Something low-key after Soulection. I’ll share the spot in the group chat."
+     "title": "Everyday People",
+     "desc": "The party after."
     }
    ]
   },
@@ -198,73 +109,37 @@
    "shot": "Sand to Wynwood",
    "rows": [
     {
-     "time": "10:00",
-     "title": "VOUS Church",
-     "desc": "Design District, 77 NE 40th St. Services at 10 and 12.",
+     "time": "11:00",
+     "title": "South Beach",
+     "desc": "A beach day.",
      "links": [
       {
        "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=VOUS%20Church%2C%2077%20NE%2040th%20St%2C%20Miami%2C%20FL"
+       "url": "https://www.google.com/maps/search/?api=1&query=South%20Beach%20Miami"
       }
      ]
     },
     {
-     "time": "11:30",
-     "title": "Matcha at Bigface",
-     "desc": "40 NE 40th St, across the street.",
+     "time": "15:00",
+     "title": "Prizm Art Fair",
+     "desc": "Contemporary art from the African diaspora.",
      "links": [
-      {
-       "label": "Details",
-       "url": "https://www.miamidesigndistrict.com/listing/1304/bigface/"
-      }
-     ]
-    },
-    {
-     "time": "12:15",
-     "title": "Magic City Flea Market",
-     "desc": "At Ironside in Little River, 7580 NE 4th Ct. Vintage clothes, handmade pieces and art from local vendors. It usually opens at noon on Sundays. I’ll confirm the hours for that weekend.",
-     "links": [
-      {
-       "label": "Ironside calendar",
-       "url": "https://miamiironside.com/allactivities"
-      },
       {
        "label": "Map",
-       "url": "https://www.google.com/maps/search/?api=1&query=Miami%20Ironside%2C%207580%20NE%204th%20Ct%2C%20Miami%2C%20FL"
+       "url": "https://www.google.com/maps/search/?api=1&query=Prizm%20Art%20Fair%20Miami"
       }
      ]
     },
     {
-     "time": "13:45",
-     "title": "Wynwood Walls",
-     "desc": "About $12–15. Keep it to 45 minutes so there’s time to change.",
-     "links": [
-      {
-       "label": "Tickets",
-       "url": "https://thewynwoodwalls.com"
-      }
-     ]
-    },
-    {
-     "time": "14:30",
-     "title": "Back to the house to change",
-     "desc": "About 10 minutes from Wynwood. Swap the church outfit for the day-party one."
-    },
-    {
-     "time": "15:30",
+     "time": "18:00",
      "title": "Casa Neos",
-     "desc": "A day party on the Miami River. About $100–150 each. If you’re flying home Sunday, pack in the morning and head to the airport from here.",
+     "desc": "The day party on the Miami River.",
      "links": [
       {
-       "label": "Reserve",
-       "url": "https://www.opentable.com/r/casa-neos-miami"
+       "label": "Map",
+       "url": "https://www.google.com/maps/search/?api=1&query=Casa%20Neos%20Miami"
       }
      ]
-    },
-    {
-     "time": "Evening",
-     "title": "Takeout at the house",
-     "desc": "For whoever’s still around. Everyone covers their own."
     }
    ]
   },
@@ -278,12 +153,12 @@
    "rows": [
     {
      "time": "09:00",
-     "title": "Pack and check out",
-     "desc": "Checkout is at 11. We bring our bags with us."
+     "title": "Drop our bags for the day",
+     "desc": "Out of the house, bags stored, free until the flights."
     },
     {
      "time": "10:00",
-     "title": "Big Face",
+     "title": "Big Face Matcha",
      "desc": "Matcha to start the day.",
      "links": [
       {
@@ -294,8 +169,8 @@
     },
     {
      "time": "12:00",
-     "title": "Miam",
-     "desc": "Brunch and lunch in Wynwood.",
+     "title": "Brunch at Miam",
+     "desc": "In Wynwood.",
      "links": [
       {
        "label": "Map",
@@ -306,7 +181,7 @@
     {
      "time": "14:30",
      "title": "Pérez Art Museum",
-     "desc": "PAMM, on the bay in Museum Park. The hanging gardens and the view are worth the walk.",
+     "desc": "PAMM, on the bay in Museum Park.",
      "links": [
       {
        "label": "Map",
@@ -315,9 +190,15 @@
      ]
     },
     {
-     "time": "18:00",
-     "title": "Airport",
-     "desc": "For flights around 9. Leave extra time for FLL."
+     "time": "19:00",
+     "title": "Dinner at Chimba",
+     "desc": "The last dinner.",
+     "links": [
+      {
+       "label": "Map",
+       "url": "https://www.google.com/maps/search/?api=1&query=Chimba%20Miami"
+      }
+     ]
     }
    ]
   }

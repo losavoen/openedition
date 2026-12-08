@@ -88,7 +88,8 @@ for (const d of DAYS) {
     c.fillStyle = '#1C1C1A'; c.font = `300px ${FONT}`; c.fillText(d.label, 0, 260);
     c.fillStyle = '#4A4743'; c.font = `56px ${FONT}`; c.fillText(DATES[d.key].toUpperCase(), 10, 380);
     c.fillStyle = 'rgba(28,28,26,.35)'; c.fillRect(10, 440, 1700, 3);
-    d.stops.forEach((s, i) => { const y = 560 + i * 165; c.fillStyle = '#4A4743'; c.font = `52px ${FONT}`; c.fillText(s[1], 10, y); c.fillStyle = '#1C1C1A'; c.font = `76px ${FONT}`; c.fillText(s[2], 330, y + 4); c.fillStyle = '#4A4743'; c.font = `44px ${FONT}`; c.fillText(s[3], 332, y + 66); });
+    const rows = d.wall || d.stops, step = rows.length > 5 ? 112 : 165, big = step === 165;
+    rows.forEach((s, i) => { const y = 560 + i * step; c.fillStyle = '#4A4743'; c.font = `52px ${FONT}`; c.fillText(s[1], 10, y); c.fillStyle = '#1C1C1A'; c.font = `${big ? 76 : 68}px ${FONT}`; c.fillText(s[2], 330, y + 4); if (big && s[3]) { c.fillStyle = '#4A4743'; c.font = `44px ${FONT}`; c.fillText(s[3], 332, y + 66); } });
   });
   text.premultiplyAlpha = false;
   const vinyl = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4 * 1400 / 2048), new THREE.MeshBasicMaterial({ map: text, transparent: true }));
@@ -113,10 +114,12 @@ function videoTex(url) {
   const fit = () => { const a = v.videoWidth / v.videoHeight, want = 0.8; if (!a) return; if (a > want) { t.repeat.set(want / a, 1); t.offset.set((1 - want / a) / 2, 0); } else { t.repeat.set(1, a / want); t.offset.set(0, (1 - a / want) / 2); } };
   v.addEventListener('loadedmetadata', fit); return t;
 }
+const FR = {};
 function hang(key, live) {
   const st = stops[key]; if (st.hung) { st.group.remove(st.hung); }
   const h = new THREE.Group(); st.hung = h; st.group.add(h);
-  const items = PRINTS[key].map(n => ({ url: `/assets/gallery/exh-${String(n).padStart(2, '0')}.jpg`, print: true })).concat(CLIPS[key].map(x => ({ url: x.url, who: x.who, video: true })), live.map(x => ({ url: x.url, who: x.who, video: x.video }))).slice(-10);
+  // only the group's own photos and clips hang on the walls
+  const items = [].concat(CLIPS[key].map(x => ({ url: x.url, who: x.who, video: true })), live.map(x => ({ url: x.url, who: x.who, video: x.video }))).slice(-10);
   const n = items.length, rows = n > 4 ? 2 : 1, perRow = Math.ceil(n / rows);
   const areaL = 0.35, areaR = 4.55, gap = rows > 1 ? 0.22 : 0.36;
   const pw = Math.min(rows > 1 ? 0.62 : 0.78, (areaR - areaL - gap * (perRow - 1)) / perRow), ph = pw * 1.25;
@@ -124,7 +127,7 @@ function hang(key, live) {
     const r = Math.floor(k / perRow), c = k % perRow, inRow = Math.min(perRow, n - r * perRow);
     const rowW = inRow * pw + (inRow - 1) * gap, x = areaL + (areaR - areaL - rowW) / 2 + pw / 2 + c * (pw + gap);
     const y = rows > 1 ? (r === 0 ? 2.3 : 1.12) : 1.6;
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.04, ph + 0.04, 0.035), std({ color: '#1C1C1A', roughness: 0.45 })); frame.position.set(x, y, 0.018); h.add(frame);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(pw + 0.04, ph + 0.04, 0.035), std({ color: '#1C1C1A', roughness: 0.45 })); frame.position.set(x, y, 0.018); h.add(frame); FR[it.url] = frame;
     const mat = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), std({ color: '#FAF8F3' })); mat.position.set(x, y, 0.036); h.add(mat);
     const inset = it.print ? 1 : 0.86;
     const ph2 = new THREE.Mesh(new THREE.PlaneGeometry(pw * inset, ph * inset * (it.print ? 1 : 0.92)), std({ color: '#DDD7CC', roughness: 0.85 })); ph2.position.set(x, y + (it.print ? 0 : ph * 0.03), 0.037); h.add(ph2);
@@ -203,7 +206,7 @@ function frame() {
 }
 frame();
 if (Q.has('tour')) { document.getElementById('start').classList.add('off'); document.getElementById('go').style.display = 'none'; const order = ['fri', 'sat', 'sun', 'mon', 'map']; let ti = order.indexOf(Q.get('tour')); if (ti < 0) ti = 0; goTo(order[ti]); setInterval(() => { ti = (ti + 1) % order.length; goTo(order[ti]); }, 14000); }
-window.__vr = { fly: (p, l) => { SPOTS.custom = { p, look: l }; goTo('custom'); }, goTo, set: (y, p) => { tYaw = yaw = y; tPitch = pitch = p; }, start: () => document.getElementById('start').classList.add('off'), get: () => ({ yaw, pitch }) };
+window.__vr = { fly: (p, l) => { SPOTS.custom = { p, look: l }; goTo('custom'); }, goTo, set: (y, p) => { tYaw = yaw = y; tPitch = pitch = p; }, start: () => document.getElementById('start').classList.add('off'), get: () => ({ yaw, pitch }), where: (u) => { const f = FR[u]; if (!f) return null; const v = new THREE.Vector3(), n = new THREE.Vector3(); f.getWorldPosition(v); f.getWorldDirection(n); return { p: v.toArray(), n: n.toArray() }; } };
 </script>
 </body>
 </html>
