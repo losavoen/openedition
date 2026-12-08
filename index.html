@@ -581,10 +581,7 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#4F5DA8}
 /* Navigation in lowercase: the tabs, the index button and the full section list */
 .dk-tabs,.dk-idx,.dk-groups,.dk-list,.dk-g{text-transform:lowercase}
 /* Safe to film: openedition.vercel.app/?safe hides private details on this device until /?safe=0 */
-html.safe [data-house="address"]{font-size:0!important}
-html.safe [data-house="address"]::after{content:"Little River, Miami";font-size:12px}
 html.safe [data-house="map"],html.safe #host-contact{display:none!important}
-html.safe #stay .stay-ph .sc:first-child img{filter:blur(14px);transform:scale(1.08)}
 html.safe #arrivals-board .arr-day>div,html.safe #guest-list,html.safe #tab-names,html.safe #tab-balances,html.safe #tab-list .tab-row .cap,html.safe #song-requests,html.safe .fit-row figcaption,html.safe #mem-album figcaption,html.safe #guest-status{filter:blur(7px);pointer-events:none;user-select:none}
 /* Visible hover and active states on the white bar */
 .dk-tabs a:hover,.dk-tabs a:focus-visible{background:rgba(28,28,26,.08)!important;color:#1C1C1A}
@@ -681,19 +678,18 @@ img[data-fill]:not([src]){visibility:hidden}
 <h2 class="big" style="padding-bottom: .16em; overflow: visible">Where<br>we’re<br>staying</h2>
 </div>
 <div class="sv" style="display: flex; flex-direction: column; gap: 24px">
-<p style="font-size: clamp(18px, 1.5vw, 22px); line-height: 1.32">It’s a white house under big trees in Little River, about 10 minutes from the Design District. The address goes to everyone once you’re signed in.</p>
+<p style="font-size: clamp(18px, 1.5vw, 22px); line-height: 1.32">It’s a white house under big trees in Little River, about 10 minutes from the Design District. The exact address goes to the group directly.</p>
 <div class="mono" style="display: grid; grid-template-columns: auto 1fr; column-gap: 40px; row-gap: 6px; font-size: 12px; text-transform: uppercase">
-<span class="ip">Address</span><span data-house="address">Shared once you’re signed in</span>
+<span class="ip">Area</span><span>Little River, Miami</span>
 <span class="ip">From MIA</span><span>About 20 minutes</span>
 <span class="ip">From FLL</span><span>About 40–50 minutes</span>
 </div>
 </div>
 </div>
 <div class="two wrap stay-ph" style="gap: 12px; padding-bottom: 24px">
-<div class="sc" style="height: clamp(300px, 40vw, 540px); overflow: hidden; border-radius: 12px"><img class="im" src="assets/33b2dca8bf23bad75dc01309e0e0694f.jpg" alt="The front of the house and the driveway"></div>
+<div class="sc" style="height: clamp(300px, 40vw, 540px); overflow: hidden; border-radius: 12px"><img class="im" src="/assets/house-front.jpg" alt="The front of the house and the driveway"></div>
 <div class="sc" style="position: relative; height: clamp(300px, 40vw, 540px); overflow: hidden; border-radius: 12px">
 <img class="im" src="assets/9839b35cc0a19e6c28087d20bc1d638b.jpg" alt="The living room, with a wood-beam ceiling">
-<a class="pill" data-house="map" href="#stay" target="_blank" rel="noopener" style="position: absolute; right: 16px; bottom: 16px; background: #FFFFFF; border-color: #FFFFFF">Open in Maps</a>
 </div>
 </div>
 </div>
@@ -1151,7 +1147,7 @@ img[data-fill]:not([src]){visibility:hidden}
 <div class="sv" style="display: grid; grid-template-columns: 40px minmax(0, 1fr); row-gap: 4px"><dt class="mono cap ip">Q.</dt><dt style="font-weight: 550">What’s happening Monday?</dt><dd class="mono cap ip">A.</dd><dd class="cap" style="font-size: 14px">Matcha at Big Face, lunch at Miam, then the Pérez Art Museum before flights around 9pm.</dd></div>
 <div class="sv" style="display: grid; grid-template-columns: 40px minmax(0, 1fr); row-gap: 4px"><dt class="mono cap ip">Q.</dt><dt style="font-weight: 550">Do I need a weekend ticket?</dt><dd class="mono cap ip">A.</dd><dd class="cap" style="font-size: 14px">No. We’re only getting the $92 day ticket for Saturday.</dd></div>
 <div class="sv" style="display: grid; grid-template-columns: 40px minmax(0, 1fr); row-gap: 4px"><dt class="mono cap ip">Q.</dt><dt style="font-weight: 550">What if it’s over my budget?</dt><dd class="mono cap ip">A.</dd><dd class="cap" style="font-size: 14px">Tell me in the RSVP. The dinner prices are estimates and we can adjust the plan.</dd></div>
-<div class="sv" style="display: grid; grid-template-columns: 40px minmax(0, 1fr); row-gap: 4px"><dt class="mono cap ip">Q.</dt><dt style="font-weight: 550">What if something goes wrong?</dt><dd class="mono cap ip">A.</dd><dd class="cap" style="font-size: 14px">Call 911 in an emergency. Then call me or message the group chat. The house address is in “Where we’re staying”.<span id="host-contact"></span></dd></div>
+<div class="sv" style="display: grid; grid-template-columns: 40px minmax(0, 1fr); row-gap: 4px"><dt class="mono cap ip">Q.</dt><dt style="font-weight: 550">What if something goes wrong?</dt><dd class="mono cap ip">A.</dd><dd class="cap" style="font-size: 14px">Call 911 in an emergency. Then call me or message the group chat. The house address is in the group chat.<span id="host-contact"></span></dd></div>
 <div class="sv" style="display: grid; grid-template-columns: 40px minmax(0, 1fr); row-gap: 4px"><dt class="mono cap ip">Q.</dt><dt style="font-weight: 550">What’s the weather like?</dt><dd class="mono cap ip">A.</dd><dd class="cap" style="font-size: 14px">Warm. Early December is usually in the mid 70s°F (around 25°C) by day and mid 60s°F (around 18°C) at night. Bring a layer for the evenings.</dd></div>
 </dl>
 </div>
