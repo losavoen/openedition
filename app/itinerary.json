@@ -5,7 +5,7 @@
    "day": "Friday",
    "date": "2026-12-04",
    "side": "A",
-   "color": "#F3EACB",
+   "color": "#D8E2DC",
    "shot": "Your first look at the fair",
    "rows": [
     {
@@ -36,7 +36,7 @@
    "day": "Saturday",
    "date": "2026-12-05",
    "side": "B",
-   "color": "#A2AEDA",
+   "color": "#E6C6D6",
    "shot": "Golden hour on the boat",
    "rows": [
     {
@@ -105,7 +105,7 @@
    "day": "Sunday",
    "date": "2026-12-06",
    "side": "C",
-   "color": "#CFE7E0",
+   "color": "#DCE2BE",
    "shot": "Sand to Wynwood",
    "rows": [
     {
@@ -148,7 +148,7 @@
    "day": "Monday",
    "date": "2026-12-07",
    "side": "D",
-   "color": "#F7DDD0",
+   "color": "#F8ECEA",
    "shot": "The last view before you fly",
    "rows": [
     {

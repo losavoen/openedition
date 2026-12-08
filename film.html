@@ -16,7 +16,7 @@
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-550.woff2') format('woff2');font-weight:550;font-display:swap}
 /* The recap as a film: everyone's photos and b-roll, cut by day, with titles and credits.
    Made for the projector and the iPad. ?sample plays it with site photos. */
-:root{--fg:#F2F0EC;--mute:rgba(242,240,236,.6);--u:min(1vw,1.78vh);--dc:#F3EACB}
+:root{--fg:#F2F0EC;--mute:rgba(242,240,236,.6);--u:min(1vw,1.78vh);--dc:#D8E2DC}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#000;color:var(--fg);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
 p,h1,h2{margin:0}
@@ -116,10 +116,10 @@ function mismatch(w, h) { var port = innerHeight > innerWidth; return port ? w >
   var $ = function (s) { return document.querySelector(s); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var CH = [
-    { day: 'Friday', date: 'FRI 12.04', t: 'December 4', color: '#F3EACB' },
-    { day: 'Saturday', date: 'SAT 12.05', t: 'December 5', color: '#A2AEDA' },
-    { day: 'Sunday', date: 'SUN 12.06', t: 'December 6', color: '#CFE7E0' },
-    { day: 'Monday', date: 'MON 12.07', t: 'December 7', color: '#F7DDD0' }
+    { day: 'Friday', date: 'FRI 12.04', t: 'December 4', color: '#D8E2DC' },
+    { day: 'Saturday', date: 'SAT 12.05', t: 'December 5', color: '#E6C6D6' },
+    { day: 'Sunday', date: 'SUN 12.06', t: 'December 6', color: '#DCE2BE' },
+    { day: 'Monday', date: 'MON 12.07', t: 'December 7', color: '#F8ECEA' }
   ];
   var A = '/assets/';
   var DEMO = { Friday: ["trip/IMG_7937", "trip/IMG_7961", "trip/IMG_7928"], Saturday: ["trip/IMG_8067", "trip/IMG_8210_still", "trip/IMG_8123", "trip/IMG_8360", "trip/IMG_8133", "trip/IMG_8234", "trip/IMG_8178", "trip/IMG_8176", "trip/IMG_8159", "trip/IMG_8154", "trip/IMG_8027", "trip/IMG_8483"], Sunday: ["trip/IMG_8592", "trip/IMG_8554", "trip/IMG_8535", "trip/IMG_8624", "trip/IMG_8682", "trip/IMG_8696", "trip/IMG_8692"], Monday: ["trip/IMG_8781", "trip/IMG_8756", "trip/IMG_8748", "trip/IMG_8803", "trip/IMG_8977", "trip/IMG_8857", "trip/IMG_9014", "trip/IMG_9023", "trip/IMG_9024"] };

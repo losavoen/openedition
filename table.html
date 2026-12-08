@@ -15,7 +15,7 @@
 
 @font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
 /* The Salon: a conversation game for the table. One phone, passed around. Draw a card, answer, pass it left. */
-:root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:rgba(28,28,26,.55);--rule:rgba(28,28,26,.18);--c:#F3EACB}
+:root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:rgba(28,28,26,.55);--rule:rgba(28,28,26,.18);--c:#D8E2DC}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;font-weight:400;-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
 p,h1,h2{margin:0;font-weight:400}
@@ -90,7 +90,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 (function () {
   'use strict';
   var DECKS = {
-    time: { label: 'Time & Place', color: '#F3EACB', q: [
+    time: { label: 'Time & Place', color: '#D8E2DC', q: [
       'If you could live one year of your life in any city, in any decade, where and when? What do you do on a Friday night?',
       'What song puts you in one exact room, in one exact year? Describe the room.',
       'Which city shaped your taste the most, even if you’ve never lived there?',
@@ -102,7 +102,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       'If tonight were a scene in a film about this era, what would the audience notice first?',
       'Where were you, and who were you, five years ago tonight?'
     ] },
-    taste: { label: 'Taste', color: '#F7DDD0', q: [
+    taste: { label: 'Taste', color: '#F8ECEA', q: [
       'What’s a taste you acquired on purpose?',
       'What do you love that you’d be nervous to defend at an art fair?',
       'Whose taste do you trust more than your own, and why?',
@@ -112,7 +112,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       'When did you first realise you had taste of your own?',
       'What’s a trend you were early to, and one you’ll never join?'
     ] },
-    culture: { label: 'Culture', color: '#CFE7E0', q: [
+    culture: { label: 'Culture', color: '#DCE2BE', q: [
       'What part of your culture do you most want to pass on, and what would you leave behind?',
       'What dish from home tells your family’s story?',
       'Which tradition from another culture have you made your own?',
@@ -124,7 +124,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
       'Which city understands you best, and which one gets you completely wrong?',
       'What would a museum about your family hold?'
     ] },
-    art: { label: 'Art Week', color: '#A2AEDA', q: [
+    art: { label: 'Art Week', color: '#E6C6D6', q: [
       'If you could take one piece home from this week, what is it and where does it hang?',
       'What makes something art instead of design?',
       'Would you rather own a famous piece nobody sees, or a friend’s piece everybody sees?',
