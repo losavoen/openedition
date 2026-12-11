@@ -420,7 +420,10 @@
   // from the payer to the person they paid, so the balances always add up. Nothing moves money; it's the record.
   var TAB = null;
   function myFirst() { return String(S.name || '').trim().split(/\s+/)[0]; }
-  var money = function (n) { return '$' + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ''); };
+  // Expenses are in USD or CAD. Each currency settles on its own, so nobody has to agree on an exchange rate.
+  var money = function (n, cur) { return (cur === 'CAD' ? 'CA$' : '$') + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ''); };
+  var curOf = function (it) { return it.currency === 'CAD' ? 'CAD' : 'USD'; };
+  function curs() { var c = ['USD', 'CAD'].filter(function (k) { return (TAB || []).some(function (it) { return curOf(it) === k; }); }); return c.length ? c : ['USD']; }
   function people() {
     var set = {}, out = [];
     var add = function (n) { n = String(n || '').trim().split(/\s+/)[0]; if (n && !set[n.toLowerCase()]) { set[n.toLowerCase()] = 1; out.push(n); } };
@@ -455,24 +458,36 @@
   function renderSplit() {
     var el = $('#main'); setDay(S.days[phase().i]);
     if (!TAB) { el.innerHTML = '<div class="page"><div class="stack"><p class="eyebrow">The tab</p><h1 class="h1">Split</h1></div><p class="small">Loading…</p></div>'; loadTab().then(function () { if (tab === 'split') renderSplit(); }); return; }
-    var everyone = people(), b = balances(TAB, everyone), me = myFirst(), mineV = me ? Math.round((b[me] || 0) * 100) / 100 : 0;
-    var plan = settle(b), mine = store.get('tab', {}), total = TAB.filter(function (x) { return !x.settle && !/^Paid back/.test(x.what); }).reduce(function (n, x) { return n + x.amount; }, 0);
+    var everyone = people(), me = myFirst(), mine = store.get('tab', {}), C = curs();
+    var B = {}, plan = [], totals = [];
+    C.forEach(function (c) {
+      var its = TAB.filter(function (x) { return curOf(x) === c; });
+      B[c] = balances(its, everyone);
+      settle(B[c]).forEach(function (t) { t.cur = c; plan.push(t); });
+      var tot = its.filter(function (x) { return !/^Paid back/.test(x.what); }).reduce(function (n, x) { return n + x.amount; }, 0);
+      if (tot || C.length === 1) totals.push(money(tot, c));
+    });
+    var myLine = !me ? 'Add your name' : (function () {
+      var parts = C.map(function (c) { var v = Math.round((B[c][me] || 0) * 100) / 100; return v > 0.009 ? 'You’re owed ' + money(v, c) : v < -0.009 ? 'You owe ' + money(-v, c) : ''; }).filter(Boolean);
+      return parts.length ? parts.join(' · ') : 'All square';
+    })();
+    var val = function (n) { var parts = C.map(function (c) { var v = Math.round((B[c][n] || 0) * 100) / 100; return v > 0.009 ? '+' + money(v, c) : v < -0.009 ? '−' + money(-v, c) : ''; }).filter(Boolean); return parts.length ? parts : null; };
     el.innerHTML = '<div class="page">' +
-      '<div class="stack"><p class="eyebrow">The tab · ' + money(total) + ' so far</p><h1 class="h1">Split</h1></div>' +
-      '<section class="sp-me"><p class="eyebrow">' + (me ? esc(me) : 'You') + '</p><p class="sp-big">' + (!me ? 'Add your name' : mineV > 0.009 ? 'You’re owed ' + money(mineV) : mineV < -0.009 ? 'You owe ' + money(-mineV) : 'All square') + '</p>' +
+      '<div class="stack"><p class="eyebrow">The tab · ' + totals.join(' + ') + ' so far</p><h1 class="h1">Split</h1></div>' +
+      '<section class="sp-me"><p class="eyebrow">' + (me ? esc(me) : 'You') + '</p><p class="sp-big">' + esc(myLine) + '</p>' +
         '<button class="btn" id="sp-add">Add an expense</button></section>' +
       (plan.length ? '<section class="stack"><p class="eyebrow">To settle up</p><div class="sp-list">' + plan.map(function (t, k) {
-        return '<div class="sp-row"><div><b>' + esc(t.from) + ' pays ' + esc(t.to) + '</b><span>' + money(t.amount) + '</span></div><button class="sp-paid" data-k="' + k + '">Mark paid</button></div>';
+        return '<div class="sp-row"><div><b>' + esc(t.from) + ' pays ' + esc(t.to) + '</b><span>' + money(t.amount, t.cur) + '</span></div><button class="sp-paid" data-k="' + k + '">Mark paid</button></div>';
       }).join('') + '</div><p class="small">The fewest payments that square everyone up. Pay however you like, then tap Mark paid.</p></section>' : (TAB.length ? '<p class="small">Everyone’s square.</p>' : '')) +
-      '<section class="stack"><p class="eyebrow">Everyone</p><div class="sp-list">' + everyone.map(function (n) { var v = Math.round((b[n] || 0) * 100) / 100; return '<div class="sp-row"><div><b>' + esc(n) + '</b></div><span class="sp-v' + (v < -0.009 ? ' neg' : '') + '">' + (v > 0.009 ? '+' + money(v) : v < -0.009 ? '−' + money(-v) : 'Square') + '</span></div>'; }).join('') + '</div></section>' +
+      '<section class="stack"><p class="eyebrow">Everyone</p><div class="sp-list">' + everyone.map(function (n) { var v = val(n); return '<div class="sp-row"><div><b>' + esc(n) + '</b></div><span class="sp-v' + (v && v.every(function (x) { return x[0] === '−'; }) ? ' neg' : '') + '">' + (v ? v.join(' · ') : 'Square') + '</span></div>'; }).join('') + '</div></section>' +
       '<section class="stack"><p class="eyebrow">Expenses</p>' + (TAB.length ? '<div class="sp-list">' + TAB.slice().reverse().map(function (it) {
         var to = it.split && it.split.length ? it.split : everyone, back = /^Paid back/.test(it.what);
-        return '<div class="sp-row"><div><b>' + esc(it.what) + '</b><span>' + (back ? esc(it.paidBy) + ' paid ' + esc(to[0]) : esc(it.paidBy) + ' paid · ' + (it.split && it.split.length ? 'split ' + to.length + ' ways' : 'split with everyone') + ' · ' + money(it.amount / to.length) + ' each') + '</span></div>' +
-          '<div class="sp-end"><span>' + money(it.amount) + '</span>' + (mine[it.id] ? '<button class="sp-del" data-id="' + esc(it.id) + '">Remove</button>' : '') + '</div></div>';
+        return '<div class="sp-row"><div><b>' + esc(it.what) + '</b><span>' + (back ? esc(it.paidBy) + ' paid ' + esc(to[0]) : esc(it.paidBy) + ' paid · ' + (it.split && it.split.length ? 'split ' + to.length + ' ways' : 'split with everyone') + ' · ' + money(it.amount / to.length, curOf(it)) + ' each') + '</span></div>' +
+          '<div class="sp-end"><span>' + money(it.amount, curOf(it)) + '</span>' + (mine[it.id] ? '<button class="sp-del" data-id="' + esc(it.id) + '">Remove</button>' : '') + '</div></div>';
       }).join('') + '</div>' : '<p class="small">Nothing yet. Add the first one: groceries, an Uber, a dinner.</p>') + '</section>' +
       '</div>';
     $('#sp-add').onclick = addExpense;
-    $$('.sp-paid', el).forEach(function (bt) { bt.onclick = function () { var t = plan[+bt.getAttribute('data-k')]; postTab({ what: 'Paid back', amount: t.amount, paidBy: t.from, split: [t.to] }, t.from + ' paid ' + t.to + ' ' + money(t.amount)); }; });
+    $$('.sp-paid', el).forEach(function (bt) { bt.onclick = function () { var t = plan[+bt.getAttribute('data-k')]; postTab({ what: 'Paid back', amount: t.amount, currency: t.cur, paidBy: t.from, split: [t.to] }, t.from + ' paid ' + t.to + ' ' + money(t.amount, t.cur)); }; });
     $$('.sp-del', el).forEach(function (bt) { bt.onclick = function () { var id = bt.getAttribute('data-id'), m = store.get('tab', {}); if (SAMPLE) { TAB = TAB.filter(function (x) { return x.id !== id; }); renderSplit(); return; } api('/api/tab', { method: 'DELETE', body: JSON.stringify({ id: id, token: m[id] }) }).then(function () { delete m[id]; store.set('tab', m); return loadTab(); }).then(function () { renderSplit(); toast('Removed'); }).catch(function (e) { toast(e.message); }); }; });
   }
   function postTab(body, msg) {
@@ -484,20 +499,23 @@
     sheet('<div class="stack"><p class="eyebrow">The tab</p><h2 class="h2">Add an expense</h2></div>' +
       '<form id="sp-f" class="stack" autocomplete="off">' +
       '<label class="sp-f"><span class="eyebrow">What was it for</span><input name="what" placeholder="Groceries, Uber, dinner" maxlength="60" required></label>' +
-      '<label class="sp-f"><span class="eyebrow">Amount</span><span class="sp-amt">$<input name="amount" inputmode="decimal" placeholder="0.00" required></span></label>' +
+      '<div class="sp-f"><span class="eyebrow">Currency</span><div class="sp-chips" id="sp-cur"><button type="button" class="on" data-c="USD">USD</button><button type="button" data-c="CAD">CAD</button></div></div>' +
+      '<label class="sp-f"><span class="eyebrow">Amount</span><span class="sp-amt"><i id="sp-sym" style="font-style:normal">$</i><input name="amount" inputmode="decimal" placeholder="0.00" required></span></label>' +
       '<div class="sp-f"><span class="eyebrow">Who paid</span><div class="sp-chips" id="sp-payer">' + everyone.map(function (n) { return '<button type="button" data-n="' + esc(n) + '"' + (n === me ? ' class="on"' : '') + '>' + esc(n) + '</button>'; }).join('') + '</div></div>' +
       '<div class="sp-f"><span class="eyebrow">Split between</span><div class="sp-chips multi" id="sp-who">' + everyone.map(function (n) { return '<button type="button" class="on" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div><p class="small" id="sp-each"></p></div>' +
       '<button class="btn" type="submit">Add to the tab</button></form>');
     var f = $('#sp-f');
-    var each = function () { var a = parseFloat(String(f.amount.value).replace(/[^0-9.]/g, '')) || 0, n = $$('#sp-who button.on').length; $('#sp-each').textContent = a && n ? money(a / n) + ' each, ' + n + (n === 1 ? ' person' : ' people') : ''; };
+    var cur = function () { var c = $('#sp-cur button.on'); return c ? c.getAttribute('data-c') : 'USD'; };
+    var each = function () { var a = parseFloat(String(f.amount.value).replace(/[^0-9.]/g, '')) || 0, n = $$('#sp-who button.on').length; $('#sp-each').textContent = a && n ? money(a / n, cur()) + ' each, ' + n + (n === 1 ? ' person' : ' people') : ''; };
     $$('#sp-payer button').forEach(function (bt) { bt.onclick = function () { $$('#sp-payer button').forEach(function (x) { x.classList.toggle('on', x === bt); }); }; });
+    $$('#sp-cur button').forEach(function (bt) { bt.onclick = function () { $$('#sp-cur button').forEach(function (x) { x.classList.toggle('on', x === bt); }); $('#sp-sym').textContent = cur() === 'CAD' ? 'CA$' : '$'; each(); }; });
     $$('#sp-who button').forEach(function (bt) { bt.onclick = function () { bt.classList.toggle('on'); each(); }; });
     f.amount.addEventListener('input', each);
     f.onsubmit = function (e) {
       e.preventDefault();
       var payer = $('#sp-payer button.on'), who = $$('#sp-who button.on').map(function (x) { return x.getAttribute('data-n'); }), a = parseFloat(String(f.amount.value).replace(/[^0-9.]/g, ''));
       if (!payer) return toast('Pick who paid'); if (!who.length) return toast('Pick who it’s split between'); if (!(a > 0)) return toast('Add the amount');
-      postTab({ what: f.what.value.trim(), amount: a, paidBy: payer.getAttribute('data-n'), split: who.length === everyone.length ? [] : who }, 'Added ' + money(a));
+      postTab({ what: f.what.value.trim(), amount: a, currency: cur(), paidBy: payer.getAttribute('data-n'), split: who.length === everyone.length ? [] : who }, 'Added ' + money(a, cur()));
     };
     setTimeout(function () { f.what.focus(); }, 250);
   }

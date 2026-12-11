@@ -1,5 +1,5 @@
 // GET    /api/tab -> everything on the shared tab
-// POST   /api/tab -> add { what, amount, paidBy, split: [names] } (empty split = everyone)
+// POST   /api/tab -> add { what, amount, currency: 'USD' | 'CAD', paidBy, split: [names] } (empty split = everyone)
 // DELETE /api/tab -> remove your own item { id, token }
 import { put, list, del } from '@vercel/blob';
 import { checkPassword, newId, newToken } from '../lib/guests.js';
@@ -23,7 +23,7 @@ export default async function handler(req, res) {
   if (!checkPassword(req)) return res.status(401).json({ error: 'Wrong password' });
   try {
     if (req.method === 'GET') {
-      const items = (await readAll()).map(({ id, what, amount, paidBy, split, createdAt }) => ({ id, what, amount, paidBy, split, createdAt }));
+      const items = (await readAll()).map(({ id, what, amount, currency, paidBy, split, createdAt }) => ({ id, what, amount, currency: currency === 'CAD' ? 'CAD' : 'USD', paidBy, split, createdAt }));
       return res.status(200).json({ items });
     }
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -31,7 +31,7 @@ export default async function handler(req, res) {
       const amount = Math.round(Number(body.amount) * 100) / 100;
       const doc = {
         id: newId(), token: newToken(),
-        what: clip(body.what, 60), paidBy: clip(body.paidBy, 60), amount,
+        what: clip(body.what, 60), paidBy: clip(body.paidBy, 60), amount, currency: body.currency === 'CAD' ? 'CAD' : 'USD',
         split: (Array.isArray(body.split) ? body.split : []).map((n) => clip(n, 60)).filter(Boolean).slice(0, 40),
         createdAt: new Date().toISOString()
       };

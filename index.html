@@ -1138,8 +1138,9 @@ img[data-fill]:not([src]){visibility:hidden}
 <p class="mono lbl ip">Add to the tab</p>
 <div class="duo">
 <label class="fld"><span class="lbl mono">What for</span><input type="text" name="what" maxlength="60" placeholder="Dinner, Uber, groceries" required></label>
-<label class="fld"><span class="lbl mono">Amount (USD)</span><input type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
+<label class="fld"><span class="lbl mono">Amount</span><input type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
 </div>
+<div class="fld"><span class="lbl mono">Currency</span><div class="pills" id="tab-cur"><button type="button" class="pill on" data-c="USD" aria-pressed="true">USD</button><button type="button" class="pill" data-c="CAD" aria-pressed="false">CAD</button></div></div>
 <label class="fld"><span class="lbl mono">Paid by</span><input type="text" name="paidBy" maxlength="60" list="tab-names" placeholder="Name" required></label>
 <div class="fld"><span class="lbl mono">Split between</span><div class="pills" id="tab-split"><span class="mono cap">Everyone coming</span></div></div>
 <datalist id="tab-names"></datalist>

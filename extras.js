@@ -156,7 +156,10 @@
 
   // The tab: shared costs logged during the trip, settled into who-owes-who.
   var tabNames = [], tabSplit = null;
-  function money(n) { return '$' + (Math.round(n * 100) / 100).toFixed(2); }
+  // USD or CAD per item; each currency settles on its own.
+  var tabCur = 'USD';
+  function money(n, cur) { return (cur === 'CAD' ? 'CA$' : '$') + (Math.round(n * 100) / 100).toFixed(2); }
+  function curOf(it) { return it.currency === 'CAD' ? 'CAD' : 'USD'; }
   function tabTokens() { try { return JSON.parse(localStorage.getItem('oe-tab') || '{}'); } catch (e) { return {}; } }
   function saveToken(id, t) { try { var o = tabTokens(); o[id] = t; localStorage.setItem('oe-tab', JSON.stringify(o)); } catch (e) {} }
   function settle(items) {
@@ -192,16 +195,24 @@
     if (!$('tab')) return;
     api('/api/tab').then(function (j) {
       var items = j.items || [], mine = tabTokens();
-      var plan = settle(items);
-      $('tab-balances').innerHTML = plan.length ? plan.map(function (p) { return '<p><span>' + esc(p.from) + ' → ' + esc(p.to) + '</span><span class="mono cap">' + money(p.amount) + '</span></p>'; }).join('') : '<p class="mono cap">' + (items.length ? 'All square.' : 'Nothing on the tab yet.') + '</p>';
-      var total = items.reduce(function (a, it) { return a + it.amount; }, 0);
-      $('tab-list').innerHTML = items.length ? '<p class="mono cap" style="margin-bottom: 6px">' + items.length + ' items · ' + money(total) + ' total</p>' + items.map(function (it) {
-        return '<div class="tab-row"><span>' + esc(it.what) + '</span><span class="mono cap">' + money(it.amount) + '</span><span class="cap">Paid by ' + esc(it.paidBy) + '</span><span class="cap">Split: ' + esc((it.split && it.split.length ? it.split : ['everyone']).join(', ')) + '</span>' + (mine[it.id] ? '<button type="button" data-del="' + esc(it.id) + '">Remove</button>' : '<span></span>') + '</div>';
+      var plan = [], totals = [];
+      ['USD', 'CAD'].forEach(function (c) {
+        var its = items.filter(function (it) { return curOf(it) === c; }); if (!its.length) return;
+        settle(its).forEach(function (p) { p.cur = c; plan.push(p); });
+        totals.push(money(its.reduce(function (a, it) { return a + it.amount; }, 0), c));
+      });
+      $('tab-balances').innerHTML = plan.length ? plan.map(function (p) { return '<p><span>' + esc(p.from) + ' → ' + esc(p.to) + '</span><span class="mono cap">' + money(p.amount, p.cur) + '</span></p>'; }).join('') : '<p class="mono cap">' + (items.length ? 'All square.' : 'Nothing on the tab yet.') + '</p>';
+      $('tab-list').innerHTML = items.length ? '<p class="mono cap" style="margin-bottom: 6px">' + items.length + ' items · ' + totals.join(' + ') + ' total</p>' + items.map(function (it) {
+        return '<div class="tab-row"><span>' + esc(it.what) + '</span><span class="mono cap">' + money(it.amount, curOf(it)) + '</span><span class="cap">Paid by ' + esc(it.paidBy) + '</span><span class="cap">Split: ' + esc((it.split && it.split.length ? it.split : ['everyone']).join(', ')) + '</span>' + (mine[it.id] ? '<button type="button" data-del="' + esc(it.id) + '">Remove</button>' : '<span></span>') + '</div>';
       }).join('') : '';
     }).catch(function () {});
   }
   function tabSetup() {
     var f = $('tab-form'); if (!f) return;
+    $('tab-cur').addEventListener('click', function (e) {
+      var c = e.target.getAttribute && e.target.getAttribute('data-c'); if (!c) return; tabCur = c;
+      Array.prototype.forEach.call($('tab-cur').children, function (b) { var on = b.getAttribute('data-c') === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    });
     $('tab-split').addEventListener('click', function (e) {
       var n = e.target.getAttribute && e.target.getAttribute('data-n'); if (!n) return;
       tabSplit = tabSplit.indexOf(n) > -1 ? tabSplit.filter(function (x) { return x !== n; }) : tabSplit.concat(n);
@@ -209,7 +220,7 @@
     });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var body = { what: f.what.value, amount: parseFloat(f.amount.value), paidBy: f.paidBy.value, split: tabNames.length ? tabSplit : [] };
+      var body = { what: f.what.value, amount: parseFloat(f.amount.value), currency: tabCur, paidBy: f.paidBy.value, split: tabNames.length ? tabSplit : [] };
       if (tabNames.length && !body.split.length) { $('tab-msg').textContent = 'Pick at least one person.'; return; }
       fetch('/api/tab', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Try again'); return j; }); })
