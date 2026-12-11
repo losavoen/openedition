@@ -239,7 +239,7 @@
         .then(function () { btn.disabled = false; btn.textContent = 'Send request'; });
     });
   }
-  function rsvpData() { api('/api/rsvps').then(function (d) { board(d); songs(d); tabNames = (d.arrivals || []).map(function (a) { return a.name; }).filter(Boolean); ['Chiara', 'Nicole'].forEach(function (n) { if (!tabNames.some(function (x) { return String(x).split(/\s+/)[0].toLowerCase() === n.toLowerCase(); })) tabNames.push(n); }); renderSplit(); }).catch(function () {}); }
+  function rsvpData() { api('/api/rsvps').then(function (d) { board(d); songs(d); tabNames = (d.arrivals || []).map(function (a) { return a.name; }).filter(Boolean); ['Ilelosa', 'Sayo', 'Simi', 'Chiara', 'Nicole'].forEach(function (n) { if (!tabNames.some(function (x) { return String(x).split(/\s+/)[0].toLowerCase() === n.toLowerCase(); })) tabNames.push(n); }); renderSplit(); }).catch(function () {}); }
 
   document.addEventListener('DOMContentLoaded', function () {
     countdown(); liveItinerary(); config(); kit(); house(); dock(); tabSetup(); rsvpData(); loadTab(); songForm(); loadSongReqs();

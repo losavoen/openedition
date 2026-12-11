@@ -427,7 +427,7 @@
     if (S.name) add(S.name);
     (S.guests || []).forEach(function (g) { if (g.status !== 'Not this time') add(g.name); });
     // always on the tab, profile or not
-    ['Chiara', 'Nicole'].forEach(add);
+    ['Ilelosa', 'Sayo', 'Simi', 'Chiara', 'Nicole'].forEach(add);
     (TAB || []).forEach(function (it) { add(it.paidBy); (it.split || []).forEach(add); });
     return out;
   }
