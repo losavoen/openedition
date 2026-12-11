@@ -1,5 +1,6 @@
 // GET    /api/tab -> everything on the shared tab
 // POST   /api/tab -> add { what, amount, currency: 'USD' | 'CAD', paidBy, split: [names] } (empty split = everyone)
+// PUT    /api/tab -> edit your own item { id, token, what, amount, currency, paidBy, split }
 // DELETE /api/tab -> remove your own item { id, token }
 import { put, list, del } from '@vercel/blob';
 import { checkPassword, newId, newToken } from '../lib/guests.js';
@@ -27,17 +28,24 @@ export default async function handler(req, res) {
       return res.status(200).json({ items });
     }
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    if (req.method === 'POST') {
+    if (req.method === 'POST' || req.method === 'PUT') {
+      let old = null;
+      if (req.method === 'PUT') {
+        old = (await readAll()).find((x) => x.id === body.id);
+        if (!old || !body.token || old.token !== body.token) return res.status(403).json({ error: 'You can only edit items you added' });
+      }
       const amount = Math.round(Number(body.amount) * 100) / 100;
       const doc = {
-        id: newId(), token: newToken(),
+        id: old ? old.id : newId(), token: old ? old.token : newToken(),
         what: clip(body.what, 60), paidBy: clip(body.paidBy, 60), amount, currency: body.currency === 'CAD' ? 'CAD' : 'USD',
         split: (Array.isArray(body.split) ? body.split : []).map((n) => clip(n, 60)).filter(Boolean).slice(0, 40),
-        createdAt: new Date().toISOString()
+        createdAt: old ? old.createdAt : new Date().toISOString(),
+        ...(old ? { editedAt: new Date().toISOString() } : {})
       };
       if (!doc.what || !doc.paidBy || !(amount > 0) || amount > 100000) return res.status(400).json({ error: 'Add what it was for, who paid and the amount' });
       await put(`${PREFIX}${doc.id}.json`, JSON.stringify(doc), { access: 'public', addRandomSuffix: true, contentType: 'application/json', cacheControlMaxAge: 0 });
-      return res.status(201).json({ id: doc.id, token: doc.token });
+      if (old) await del(old._url);
+      return res.status(old ? 200 : 201).json({ id: doc.id, token: doc.token });
     }
     if (req.method === 'DELETE') {
       const mine = (await readAll()).find((x) => x.id === body.id);
@@ -45,7 +53,7 @@ export default async function handler(req, res) {
       await del(mine._url);
       return res.status(200).json({ ok: true });
     }
-    res.setHeader('Allow', 'GET, POST, DELETE');
+    res.setHeader('Allow', 'GET, POST, PUT, DELETE');
     return res.status(405).json({ error: 'Method not allowed' });
   } catch (e) {
     console.error(e);

@@ -155,7 +155,7 @@
   }
 
   // The tab: shared costs logged during the trip, settled into who-owes-who.
-  var tabNames = [], tabSplit = null;
+  var tabNames = [], tabSplit = null, tabView = 'people', tabPlan = [], tabItems = [], tabEdit = null;
   // USD or CAD per item; each currency settles on its own.
   var tabCur = 'USD';
   function money(n, cur) { return (cur === 'CAD' ? 'CA$' : '$') + (Math.round(n * 100) / 100).toFixed(2); }
@@ -194,38 +194,55 @@
     if (!tabSplit) tabSplit = [];
     var all = tabSplit.length === tabNames.length;
     box.innerHTML = '<button type="button" class="pill' + (all ? ' on' : '') + '" data-all="1" aria-pressed="' + all + '">Everyone</button>' + tabNames.map(function (n) { var on = tabSplit.indexOf(n) > -1; return '<button type="button" class="pill' + (on ? ' on' : '') + '" data-n="' + esc(n) + '" aria-pressed="' + on + '">' + esc(n) + '</button>'; }).join('');
-    $('tab-names').innerHTML = tabNames.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
+    var f = $('tab-form'), pay = f && f.paidBy.value;
+    $('tab-payer').innerHTML = tabNames.map(function (n) { var on = pay === n; return '<button type="button" class="pill' + (on ? ' on' : '') + '" data-p="' + esc(n) + '" aria-pressed="' + on + '">' + esc(n) + '</button>'; }).join('');
   }
   function loadTab() {
     if (!$('tab')) return;
     api('/api/tab').then(function (j) {
       var items = j.items || [], mine = tabTokens();
+      tabItems = items;
+      var back = function (it) { return /^Paid back/.test(it.what); };
       var plan = [], totals = [];
       ['USD', 'CAD'].forEach(function (c) {
         var its = items.filter(function (it) { return curOf(it) === c; }); if (!its.length) return;
         settle(its).forEach(function (p) { p.cur = c; plan.push(p); });
-        totals.push(money(its.reduce(function (a, it) { return a + it.amount; }, 0), c));
+        var spent = its.filter(function (it) { return !back(it); }).reduce(function (a, it) { return a + it.amount; }, 0);
+        if (spent) totals.push(money(spent, c));
       });
       // each person's net position, per currency
       var net = {};
-      ['USD', 'CAD'].forEach(function (c) {
-        items.filter(function (it) { return curOf(it) === c; }).forEach(function (it) {
-          var ppl = uniq(it.split && it.split.length ? it.split : tabNames); if (!ppl.length) return;
-          var payer = first(it.paidBy), share = it.amount / ppl.length;
-          net[payer] = net[payer] || {}; net[payer][c] = (net[payer][c] || 0) + it.amount;
-          ppl.forEach(function (n) { net[n] = net[n] || {}; net[n][c] = (net[n][c] || 0) - share; });
-        });
+      tabNames.forEach(function (n) { net[n] = {}; });
+      items.forEach(function (it) {
+        var c = curOf(it), ppl = uniq(it.split && it.split.length ? it.split : tabNames); if (!ppl.length) return;
+        var payer = first(it.paidBy), share = it.amount / ppl.length;
+        net[payer] = net[payer] || {}; net[payer][c] = (net[payer][c] || 0) + it.amount;
+        ppl.forEach(function (n) { net[n] = net[n] || {}; net[n][c] = (net[n][c] || 0) - share; });
       });
-      var fmt = function (o, sign) { return ['USD', 'CAD'].filter(function (c) { return sign * (o[c] || 0) > 0.009; }).map(function (c) { return money(sign * o[c], c); }).join(' + '); };
-      var back = Object.keys(net).filter(function (n) { return fmt(net[n], 1); }), owe = Object.keys(net).filter(function (n) { return fmt(net[n], -1); });
-      var row = function (l, r) { return '<p><span>' + l + '</span><span class="mono cap">' + r + '</span></p>'; };
+      var amts = function (o, sign) { return ['USD', 'CAD'].filter(function (c) { return sign * (o[c] || 0) > 0.009; }).map(function (c) { return money(sign * o[c], c); }); };
+      var spentN = items.filter(function (it) { return !back(it); }).length;
+      var COL = ['#D8E2DC', '#E6C6D6', '#DCE2BE', '#F8ECEA', '#E8E3D9'];
+      var people = Object.keys(net).map(function (n, k) {
+        var up = amts(net[n], 1), down = amts(net[n], -1);
+        return { n: n, k: k, up: up, down: down, rank: up.length ? 0 : down.length ? 1 : 2 };
+      }).sort(function (a, b) { return a.rank - b.rank; });
+      var plans = {}; plan.forEach(function (p, k) { p.k = k; (plans[p.from] = plans[p.from] || []).push(p); });
+      tabPlan = plan;
       $('tab-balances').innerHTML = !items.length ? '<p class="mono cap">Nothing on the tab yet.</p>' :
-        row('<b>Total on the tab</b>', totals.join(' + ')) +
-        (back.length ? '<p class="mono cap tab-h">Gets back</p>' + back.map(function (n) { return row(esc(n), fmt(net[n], 1)); }).join('') : '') +
-        (owe.length ? '<p class="mono cap tab-h">Owes</p>' + owe.map(function (n) { return row(esc(n), fmt(net[n], -1)); }).join('') : '') +
-        (plan.length ? '<p class="mono cap tab-h">To settle up</p>' + plan.map(function (p) { return row(esc(p.from) + ' pays ' + esc(p.to), money(p.amount, p.cur)); }).join('') : '<p class="mono cap">All square.</p>');
-      $('tab-list').innerHTML = items.length ? '<p class="mono cap" style="margin-bottom: 6px">' + items.length + ' items · ' + totals.join(' + ') + ' total</p>' + items.map(function (it) {
-        return '<div class="tab-row"><span>' + esc(it.what) + '</span><span class="mono cap">' + money(it.amount, curOf(it)) + '</span><span class="cap">Paid by ' + esc(first(it.paidBy)) + '</span><span class="cap">Split: ' + esc(it.split && it.split.length ? uniq(it.split).join(', ') : 'everyone') + '</span>' + (mine[it.id] ? '<button type="button" data-del="' + esc(it.id) + '">Remove</button>' : '<span></span>') + '</div>';
+        '<div class="tb-sum"><span class="mono cap">Total spent</span><p class="tb-total">' + (totals.length ? totals.map(esc).join('<i> + </i>') : '$0') + '</p><span class="cap">' + spentN + (spentN === 1 ? ' expense' : ' expenses') + ' · split between ' + tabNames.length + '</span></div>' +
+        '<div class="tb-seg" role="tablist"><button type="button" role="tab" data-v="people"' + (tabView === 'people' ? ' class="on" aria-selected="true"' : '') + '>Who owes who</button><button type="button" role="tab" data-v="exp"' + (tabView === 'exp' ? ' class="on" aria-selected="true"' : '') + '>Expenses</button></div>' +
+        '<div class="tb-people"' + (tabView === 'people' ? '' : ' hidden') + '>' + people.map(function (p) {
+          var label = p.up.length ? 'Gets back' : p.down.length ? 'Owes' : 'All square';
+          var amounts = (p.up.length ? p.up : p.down).map(function (a) { return '<b>' + esc(a) + '</b>'; }).join('');
+          var pays = (plans[p.n] || []).map(function (t) { return '<span class="tb-pay">Pays ' + esc(t.to) + ' ' + esc(money(t.amount, t.cur)) + ' <button type="button" data-paid="' + t.k + '">Mark paid</button></span>'; }).join('');
+          return '<div class="tb-p' + (p.up.length ? ' up' : p.down.length ? ' down' : ' sq') + '"><span class="tb-av" style="background:' + COL[p.k % COL.length] + '">' + esc(p.n.charAt(0)) + '</span>' +
+            '<div class="tb-n"><b>' + esc(p.n) + '</b>' + (pays || '') + '</div><div class="tb-a"><span class="mono cap">' + label + '</span>' + amounts + '</div></div>';
+        }).join('') + '</div>';
+      $('tab-list').hidden = tabView !== 'exp';
+      $('tab-list').innerHTML = items.length ? items.slice().reverse().map(function (it) {
+        var ppl = uniq(it.split && it.split.length ? it.split : tabNames), c = curOf(it);
+        var sub = back(it) ? first(it.paidBy) + ' paid ' + ppl[0] + ' back' : first(it.paidBy) + ' paid · ' + (it.split && it.split.length ? ppl.join(', ') : 'everyone') + ' · ' + money(it.amount / ppl.length, c) + ' each';
+        return '<div class="tb-e"><div><b>' + esc(back(it) ? 'Settled up' : it.what) + '</b><span class="cap">' + esc(sub) + '</span></div><div class="tb-ea"><b>' + esc(money(it.amount, c)) + '</b>' + (mine[it.id] ? '<span class="tb-acts">' + (back(it) ? '' : '<button type="button" data-edit="' + esc(it.id) + '">Edit</button>') + '<button type="button" data-del="' + esc(it.id) + '">Remove</button></span>' : '') + '</div></div>';
       }).join('') : '';
     }).catch(function () {});
   }
@@ -234,6 +251,9 @@
     $('tab-cur').addEventListener('click', function (e) {
       var c = e.target.getAttribute && e.target.getAttribute('data-c'); if (!c) return; tabCur = c;
       Array.prototype.forEach.call($('tab-cur').children, function (b) { var on = b.getAttribute('data-c') === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    });
+    $('tab-payer').addEventListener('click', function (e) {
+      var n = e.target.getAttribute && e.target.getAttribute('data-p'); if (!n) return; f.paidBy.value = n; renderSplit();
     });
     $('tab-split').addEventListener('click', function (e) {
       if (e.target.getAttribute && e.target.getAttribute('data-all')) { tabSplit = tabSplit.length === tabNames.length ? [] : tabNames.slice(); renderSplit(); return; }
@@ -244,13 +264,42 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var body = { what: f.what.value, amount: parseFloat(f.amount.value), currency: tabCur, paidBy: first(f.paidBy.value), split: tabSplit.length === tabNames.length ? [] : tabSplit.slice() };
-      if (!tabSplit.length) { $('tab-msg').textContent = 'Pick at least one person.'; return; }
-      fetch('/api/tab', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      if (!body.paidBy) { $('tab-msg').textContent = 'Pick who paid.'; return; }
+      if (!tabSplit.length) { $('tab-msg').textContent = 'Pick who it’s split between.'; return; }
+      var editing = tabEdit;
+      if (editing) { body.id = editing; body.token = tabTokens()[editing]; }
+      fetch('/api/tab', { method: editing ? 'PUT' : 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Try again'); return j; }); })
-        .then(function (j) { saveToken(j.id, j.token); f.what.value = ''; f.amount.value = ''; $('tab-msg').textContent = 'Added.'; tabSplit = []; renderSplit(); loadTab(); })
+        .then(function (j) { saveToken(j.id, j.token); resetForm(); $('tab-msg').textContent = editing ? 'Saved.' : 'Added.'; loadTab(); })
         .catch(function (err) { $('tab-msg').textContent = err.message; });
     });
+    $('tab-balances').addEventListener('click', function (e) {
+      var v = e.target.getAttribute && e.target.getAttribute('data-v');
+      if (v) { tabView = v; loadTab(); return; }
+      var k = e.target.getAttribute && e.target.getAttribute('data-paid'); if (k == null) return;
+      var t = tabPlan[+k]; if (!t) return;
+      e.target.disabled = true; e.target.textContent = 'Saving…';
+      fetch('/api/tab', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ what: 'Paid back', amount: Math.round(t.amount * 100) / 100, currency: t.cur, paidBy: t.from, split: [t.to] }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Try again'); return j; }); })
+        .then(function (j) { saveToken(j.id, j.token); loadTab(); })
+        .catch(function (err) { e.target.disabled = false; e.target.textContent = err.message; });
+    });
+    function setCur(c) { tabCur = c; Array.prototype.forEach.call($('tab-cur').children, function (b) { var on = b.getAttribute('data-c') === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+    function resetForm() {
+      tabEdit = null; f.what.value = ''; f.amount.value = ''; f.paidBy.value = ''; tabSplit = []; setCur('USD'); renderSplit();
+      f.querySelector('button[type=submit]').textContent = 'Add it'; var c = $('tab-cancel'); if (c) c.remove();
+      f.querySelector('.lbl.ip').textContent = 'Add to the tab';
+    }
     $('tab-list').addEventListener('click', function (e) {
+      var eid = e.target.getAttribute && e.target.getAttribute('data-edit');
+      if (eid) {
+        var it = tabItems.filter(function (x) { return x.id === eid; })[0]; if (!it) return;
+        tabEdit = eid; f.what.value = it.what; f.amount.value = it.amount; f.paidBy.value = first(it.paidBy); setCur(curOf(it));
+        tabSplit = it.split && it.split.length ? uniq(it.split) : tabNames.slice(); renderSplit();
+        f.querySelector('.lbl.ip').textContent = 'Edit expense'; f.querySelector('button[type=submit]').textContent = 'Save changes';
+        if (!$('tab-cancel')) { var c = document.createElement('button'); c.type = 'button'; c.id = 'tab-cancel'; c.className = 'tb-cancel'; c.textContent = 'Cancel'; c.onclick = function () { resetForm(); $('tab-msg').textContent = ''; }; f.querySelector('button[type=submit]').before(c); }
+        $('tab-msg').textContent = ''; f.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+      }
       var id = e.target.getAttribute && e.target.getAttribute('data-del'); if (!id) return;
       fetch('/api/tab', { method: 'DELETE', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: id, token: tabTokens()[id] }) }).then(loadTab);
     });

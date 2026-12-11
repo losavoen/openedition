@@ -378,6 +378,15 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#9E4C76}
 .tab{margin-top:64px;padding-top:20px;border-top:1px solid #1C1C1A}
 .tab-bal{display:flex;flex-direction:column;gap:6px}
 .tab-bal p{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(28,28,26,0.14);padding:8px 0;max-width:460px}.tab-bal p.tab-h{display:block;border:0;padding:18px 0 0;opacity:.6}
+.tb-sum{display:flex;flex-direction:column;gap:6px;padding:20px;border-radius:18px;background:#1C1C1A;color:#F4F1EA;max-width:460px}.tb-sum .cap,.tb-sum .mono{color:rgba(244,241,234,.65)}
+.tab-bal .tb-total{display:block;border:0;padding:0;max-width:none}.tb-total{margin:0;font-size:clamp(30px,3.4vw,44px);letter-spacing:-.04em;line-height:1}.tb-total i{font-style:normal;opacity:.5}
+.tb-seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(28,28,26,.07);max-width:460px;margin-top:14px}.tb-seg button{flex:1;border:0;border-radius:999px;padding:9px 12px;font:inherit;font-size:14px;background:transparent;color:#55524F;cursor:pointer}.tb-seg button.on{background:#fff;color:#1C1C1A;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.tb-people{display:flex;flex-direction:column;max-width:460px}.tb-p{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 0;border-bottom:1px solid rgba(28,28,26,.12)}
+.tb-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:#1C1C1A}
+.tb-n{display:flex;flex-direction:column;gap:4px;padding-top:2px}.tb-n b,.tb-a b{font-weight:400;font-size:16px}
+.tb-pay{font-size:13px;color:#55524F}.tb-pay button,.tb-ea button{border:0;background:none;font:inherit;font-size:13px;color:#1C1C1A;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0 0 0 6px}
+.tb-a{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:2px}.tb-p.down .tb-a b{color:#9E4C76}.tb-p.up .tb-a b{color:#3E6E5A}.tb-p.sq .tb-a{opacity:.5}
+.tab-list{max-width:460px}.tb-e{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(28,28,26,.12)}.tb-e>div:first-child{display:flex;flex-direction:column;gap:3px}.tb-e b{font-weight:400;font-size:16px}.tb-acts{display:flex;gap:10px}.tb-acts button{padding:0}.tb-cancel{border:0;background:none;font:inherit;font-size:14px;color:#55524F;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-left:auto}.tb-ea{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}
 .tab-list{margin-top:28px}
 .tab-row{display:grid;grid-template-columns:minmax(0,1.4fr) 100px minmax(0,1fr) minmax(0,1.4fr) auto;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(28,28,26,0.14)}
 .tab-row button{background:none;border:0;font:inherit;font-size:11px;text-decoration:underline;cursor:pointer;color:#55524F}
@@ -1123,6 +1132,7 @@ img[data-fill]:not([src]){visibility:hidden}
 <p class="mono lbl ip">The tab</p>
 <p class="lead" style="margin: 0">When someone pays for the group, add it here. It works out who owes who, so nobody has to do the maths later.</p>
 <div id="tab-balances" class="tab-bal"><p class="mono cap">Nothing on the tab yet.</p></div>
+<div id="tab-list" class="tab-list" hidden></div>
 </div>
 <form id="tab-form" class="gform" autocomplete="off">
 <p class="mono lbl ip">Add to the tab</p>
@@ -1131,13 +1141,12 @@ img[data-fill]:not([src]){visibility:hidden}
 <label class="fld"><span class="lbl mono">Amount</span><input type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
 </div>
 <div class="fld"><span class="lbl mono">Currency</span><div class="pills" id="tab-cur"><button type="button" class="pill on" data-c="USD" aria-pressed="true">USD</button><button type="button" class="pill" data-c="CAD" aria-pressed="false">CAD</button></div></div>
-<label class="fld"><span class="lbl mono">Paid by</span><input type="text" name="paidBy" maxlength="60" list="tab-names" placeholder="Name" required></label>
+<div class="fld"><span class="lbl mono">Who paid</span><div class="pills" id="tab-payer"></div><input type="hidden" name="paidBy"></div>
 <div class="fld"><span class="lbl mono">Split between</span><div class="pills" id="tab-split"><span class="mono cap">Everyone coming</span></div></div>
 <datalist id="tab-names"></datalist>
 <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px"><p class="mono cap" id="tab-msg" role="status"></p><button type="submit" class="btn">Add it</button></div>
 </form>
 </div>
-<div id="tab-list" class="tab-list"></div>
 </div>
 </div>
 </section>
