@@ -160,15 +160,19 @@
   var tabCur = 'USD';
   function money(n, cur) { return (cur === 'CAD' ? 'CA$' : '$') + (Math.round(n * 100) / 100).toFixed(2); }
   function curOf(it) { return it.currency === 'CAD' ? 'CAD' : 'USD'; }
+  // Everyone is counted by first name, once, so "Sayo" and "Sayo Osonaike" are the same person.
+  var GROUP = ['Ilelosa', 'Sayo', 'Simi', 'Chiara', 'Nicole'];
+  function first(n) { n = String(n || '').trim().split(/\s+/)[0]; return n ? n.charAt(0).toUpperCase() + n.slice(1) : ''; }
+  function uniq(a) { var seen = {}, out = []; a.forEach(function (n) { n = first(n); if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; out.push(n); } }); return out; }
   function tabTokens() { try { return JSON.parse(localStorage.getItem('oe-tab') || '{}'); } catch (e) { return {}; } }
   function saveToken(id, t) { try { var o = tabTokens(); o[id] = t; localStorage.setItem('oe-tab', JSON.stringify(o)); } catch (e) {} }
   function settle(items) {
     var bal = {};
     items.forEach(function (it) {
-      var people = it.split && it.split.length ? it.split : tabNames;
+      var people = uniq(it.split && it.split.length ? it.split : tabNames);
       if (!people.length) return;
-      var share = it.amount / people.length;
-      bal[it.paidBy] = (bal[it.paidBy] || 0) + it.amount;
+      var share = it.amount / people.length, payer = first(it.paidBy);
+      bal[payer] = (bal[payer] || 0) + it.amount;
       people.forEach(function (p) { bal[p] = (bal[p] || 0) - share; });
     });
     // greedy: biggest debtor pays biggest creditor
@@ -187,8 +191,9 @@
   function renderSplit() {
     var box = $('tab-split'); if (!box) return;
     if (!tabNames.length) { box.innerHTML = '<span class="mono cap">Everyone coming</span>'; return; }
-    if (!tabSplit) tabSplit = tabNames.slice();
-    box.innerHTML = tabNames.map(function (n) { var on = tabSplit.indexOf(n) > -1; return '<button type="button" class="pill' + (on ? ' on' : '') + '" data-n="' + esc(n) + '" aria-pressed="' + on + '">' + esc(n) + '</button>'; }).join('');
+    if (!tabSplit) tabSplit = [];
+    var all = tabSplit.length === tabNames.length;
+    box.innerHTML = '<button type="button" class="pill' + (all ? ' on' : '') + '" data-all="1" aria-pressed="' + all + '">Everyone</button>' + tabNames.map(function (n) { var on = tabSplit.indexOf(n) > -1; return '<button type="button" class="pill' + (on ? ' on' : '') + '" data-n="' + esc(n) + '" aria-pressed="' + on + '">' + esc(n) + '</button>'; }).join('');
     $('tab-names').innerHTML = tabNames.map(function (n) { return '<option value="' + esc(n) + '">'; }).join('');
   }
   function loadTab() {
@@ -203,7 +208,7 @@
       });
       $('tab-balances').innerHTML = plan.length ? plan.map(function (p) { return '<p><span>' + esc(p.from) + ' → ' + esc(p.to) + '</span><span class="mono cap">' + money(p.amount, p.cur) + '</span></p>'; }).join('') : '<p class="mono cap">' + (items.length ? 'All square.' : 'Nothing on the tab yet.') + '</p>';
       $('tab-list').innerHTML = items.length ? '<p class="mono cap" style="margin-bottom: 6px">' + items.length + ' items · ' + totals.join(' + ') + ' total</p>' + items.map(function (it) {
-        return '<div class="tab-row"><span>' + esc(it.what) + '</span><span class="mono cap">' + money(it.amount, curOf(it)) + '</span><span class="cap">Paid by ' + esc(it.paidBy) + '</span><span class="cap">Split: ' + esc((it.split && it.split.length ? it.split : ['everyone']).join(', ')) + '</span>' + (mine[it.id] ? '<button type="button" data-del="' + esc(it.id) + '">Remove</button>' : '<span></span>') + '</div>';
+        return '<div class="tab-row"><span>' + esc(it.what) + '</span><span class="mono cap">' + money(it.amount, curOf(it)) + '</span><span class="cap">Paid by ' + esc(first(it.paidBy)) + '</span><span class="cap">Split: ' + esc(it.split && it.split.length ? uniq(it.split).join(', ') : 'everyone') + '</span>' + (mine[it.id] ? '<button type="button" data-del="' + esc(it.id) + '">Remove</button>' : '<span></span>') + '</div>';
       }).join('') : '';
     }).catch(function () {});
   }
@@ -214,17 +219,18 @@
       Array.prototype.forEach.call($('tab-cur').children, function (b) { var on = b.getAttribute('data-c') === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     });
     $('tab-split').addEventListener('click', function (e) {
+      if (e.target.getAttribute && e.target.getAttribute('data-all')) { tabSplit = tabSplit.length === tabNames.length ? [] : tabNames.slice(); renderSplit(); return; }
       var n = e.target.getAttribute && e.target.getAttribute('data-n'); if (!n) return;
       tabSplit = tabSplit.indexOf(n) > -1 ? tabSplit.filter(function (x) { return x !== n; }) : tabSplit.concat(n);
       renderSplit();
     });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var body = { what: f.what.value, amount: parseFloat(f.amount.value), currency: tabCur, paidBy: f.paidBy.value, split: tabNames.length ? tabSplit : [] };
-      if (tabNames.length && !body.split.length) { $('tab-msg').textContent = 'Pick at least one person.'; return; }
+      var body = { what: f.what.value, amount: parseFloat(f.amount.value), currency: tabCur, paidBy: first(f.paidBy.value), split: tabSplit.length === tabNames.length ? [] : tabSplit.slice() };
+      if (!tabSplit.length) { $('tab-msg').textContent = 'Pick at least one person.'; return; }
       fetch('/api/tab', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || 'Try again'); return j; }); })
-        .then(function (j) { saveToken(j.id, j.token); f.what.value = ''; f.amount.value = ''; $('tab-msg').textContent = 'Added.'; loadTab(); })
+        .then(function (j) { saveToken(j.id, j.token); f.what.value = ''; f.amount.value = ''; $('tab-msg').textContent = 'Added.'; tabSplit = []; renderSplit(); loadTab(); })
         .catch(function (err) { $('tab-msg').textContent = err.message; });
     });
     $('tab-list').addEventListener('click', function (e) {
@@ -250,7 +256,7 @@
         .then(function () { btn.disabled = false; btn.textContent = 'Send request'; });
     });
   }
-  function rsvpData() { api('/api/rsvps').then(function (d) { board(d); songs(d); tabNames = (d.arrivals || []).map(function (a) { return a.name; }).filter(Boolean); ['Ilelosa', 'Sayo', 'Simi', 'Chiara', 'Nicole'].forEach(function (n) { if (!tabNames.some(function (x) { return String(x).split(/\s+/)[0].toLowerCase() === n.toLowerCase(); })) tabNames.push(n); }); renderSplit(); }).catch(function () {}); }
+  function rsvpData() { api('/api/rsvps').then(function (d) { board(d); songs(d); tabNames = GROUP.slice(); renderSplit(); }).catch(function () {}); }
 
   document.addEventListener('DOMContentLoaded', function () {
     countdown(); liveItinerary(); config(); kit(); house(); dock(); tabSetup(); rsvpData(); loadTab(); songForm(); loadSongReqs();

@@ -437,7 +437,8 @@
   function balances(items, everyone) {
     var b = {}; everyone.forEach(function (n) { b[n] = 0; });
     items.forEach(function (it) {
-      var to = (it.split && it.split.length ? it.split : everyone).map(function (n) { return String(n).split(/\s+/)[0]; });
+      var seen = {}, to = (it.split && it.split.length ? it.split : everyone).map(function (n) { return String(n).trim().split(/\s+/)[0]; }).filter(function (n) { var k = n.toLowerCase(); if (!n || seen[k]) return false; seen[k] = 1; return true; });
+      if (!to.length) return;
       var payer = String(it.paidBy).split(/\s+/)[0], share = it.amount / to.length;
       b[payer] = (b[payer] || 0) + it.amount; to.forEach(function (n) { b[n] = (b[n] || 0) - share; });
     });
@@ -502,18 +503,22 @@
       '<div class="sp-f"><span class="eyebrow">Currency</span><div class="sp-chips" id="sp-cur"><button type="button" class="on" data-c="USD">USD</button><button type="button" data-c="CAD">CAD</button></div></div>' +
       '<label class="sp-f"><span class="eyebrow">Amount</span><span class="sp-amt"><i id="sp-sym" style="font-style:normal">$</i><input name="amount" inputmode="decimal" placeholder="0.00" required></span></label>' +
       '<div class="sp-f"><span class="eyebrow">Who paid</span><div class="sp-chips" id="sp-payer">' + everyone.map(function (n) { return '<button type="button" data-n="' + esc(n) + '"' + (n === me ? ' class="on"' : '') + '>' + esc(n) + '</button>'; }).join('') + '</div></div>' +
-      '<div class="sp-f"><span class="eyebrow">Split between</span><div class="sp-chips multi" id="sp-who">' + everyone.map(function (n) { return '<button type="button" class="on" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div><p class="small" id="sp-each"></p></div>' +
+      '<div class="sp-f"><span class="eyebrow">Split between</span><div class="sp-chips multi" id="sp-who"><button type="button" class="all" data-all="1">Everyone</button>' + everyone.map(function (n) { return '<button type="button" data-n="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div><p class="small" id="sp-each"></p></div>' +
       '<button class="btn" type="submit">Add to the tab</button></form>');
     var f = $('#sp-f');
     var cur = function () { var c = $('#sp-cur button.on'); return c ? c.getAttribute('data-c') : 'USD'; };
-    var each = function () { var a = parseFloat(String(f.amount.value).replace(/[^0-9.]/g, '')) || 0, n = $$('#sp-who button.on').length; $('#sp-each').textContent = a && n ? money(a / n, cur()) + ' each, ' + n + (n === 1 ? ' person' : ' people') : ''; };
+    var each = function () { var a = parseFloat(String(f.amount.value).replace(/[^0-9.]/g, '')) || 0, n = $$('#sp-who button.on[data-n]').length; $('#sp-each').textContent = a && n ? money(a / n, cur()) + ' each, ' + n + (n === 1 ? ' person' : ' people') : ''; };
     $$('#sp-payer button').forEach(function (bt) { bt.onclick = function () { $$('#sp-payer button').forEach(function (x) { x.classList.toggle('on', x === bt); }); }; });
     $$('#sp-cur button').forEach(function (bt) { bt.onclick = function () { $$('#sp-cur button').forEach(function (x) { x.classList.toggle('on', x === bt); }); $('#sp-sym').textContent = cur() === 'CAD' ? 'CA$' : '$'; each(); }; });
-    $$('#sp-who button').forEach(function (bt) { bt.onclick = function () { bt.classList.toggle('on'); each(); }; });
+    var syncAll = function () { var b = $$('#sp-who button[data-n]'); $('#sp-who [data-all]').classList.toggle('on', b.every(function (x) { return x.classList.contains('on'); })); };
+    $$('#sp-who button').forEach(function (bt) { bt.onclick = function () {
+      if (bt.hasAttribute('data-all')) { var on = !bt.classList.contains('on'); $$('#sp-who button').forEach(function (x) { x.classList.toggle('on', on); }); }
+      else { bt.classList.toggle('on'); syncAll(); }
+      each(); }; });
     f.amount.addEventListener('input', each);
     f.onsubmit = function (e) {
       e.preventDefault();
-      var payer = $('#sp-payer button.on'), who = $$('#sp-who button.on').map(function (x) { return x.getAttribute('data-n'); }), a = parseFloat(String(f.amount.value).replace(/[^0-9.]/g, ''));
+      var payer = $('#sp-payer button.on'), who = $$('#sp-who button.on[data-n]').map(function (x) { return x.getAttribute('data-n'); }), a = parseFloat(String(f.amount.value).replace(/[^0-9.]/g, ''));
       if (!payer) return toast('Pick who paid'); if (!who.length) return toast('Pick who it’s split between'); if (!(a > 0)) return toast('Add the amount');
       postTab({ what: f.what.value.trim(), amount: a, currency: cur(), paidBy: payer.getAttribute('data-n'), split: who.length === everyone.length ? [] : who }, 'Added ' + money(a, cur()));
     };
