@@ -206,7 +206,24 @@
         settle(its).forEach(function (p) { p.cur = c; plan.push(p); });
         totals.push(money(its.reduce(function (a, it) { return a + it.amount; }, 0), c));
       });
-      $('tab-balances').innerHTML = plan.length ? plan.map(function (p) { return '<p><span>' + esc(p.from) + ' → ' + esc(p.to) + '</span><span class="mono cap">' + money(p.amount, p.cur) + '</span></p>'; }).join('') : '<p class="mono cap">' + (items.length ? 'All square.' : 'Nothing on the tab yet.') + '</p>';
+      // each person's net position, per currency
+      var net = {};
+      ['USD', 'CAD'].forEach(function (c) {
+        items.filter(function (it) { return curOf(it) === c; }).forEach(function (it) {
+          var ppl = uniq(it.split && it.split.length ? it.split : tabNames); if (!ppl.length) return;
+          var payer = first(it.paidBy), share = it.amount / ppl.length;
+          net[payer] = net[payer] || {}; net[payer][c] = (net[payer][c] || 0) + it.amount;
+          ppl.forEach(function (n) { net[n] = net[n] || {}; net[n][c] = (net[n][c] || 0) - share; });
+        });
+      });
+      var fmt = function (o, sign) { return ['USD', 'CAD'].filter(function (c) { return sign * (o[c] || 0) > 0.009; }).map(function (c) { return money(sign * o[c], c); }).join(' + '); };
+      var back = Object.keys(net).filter(function (n) { return fmt(net[n], 1); }), owe = Object.keys(net).filter(function (n) { return fmt(net[n], -1); });
+      var row = function (l, r) { return '<p><span>' + l + '</span><span class="mono cap">' + r + '</span></p>'; };
+      $('tab-balances').innerHTML = !items.length ? '<p class="mono cap">Nothing on the tab yet.</p>' :
+        row('<b>Total on the tab</b>', totals.join(' + ')) +
+        (back.length ? '<p class="mono cap tab-h">Gets back</p>' + back.map(function (n) { return row(esc(n), fmt(net[n], 1)); }).join('') : '') +
+        (owe.length ? '<p class="mono cap tab-h">Owes</p>' + owe.map(function (n) { return row(esc(n), fmt(net[n], -1)); }).join('') : '') +
+        (plan.length ? '<p class="mono cap tab-h">To settle up</p>' + plan.map(function (p) { return row(esc(p.from) + ' pays ' + esc(p.to), money(p.amount, p.cur)); }).join('') : '<p class="mono cap">All square.</p>');
       $('tab-list').innerHTML = items.length ? '<p class="mono cap" style="margin-bottom: 6px">' + items.length + ' items · ' + totals.join(' + ') + ' total</p>' + items.map(function (it) {
         return '<div class="tab-row"><span>' + esc(it.what) + '</span><span class="mono cap">' + money(it.amount, curOf(it)) + '</span><span class="cap">Paid by ' + esc(first(it.paidBy)) + '</span><span class="cap">Split: ' + esc(it.split && it.split.length ? uniq(it.split).join(', ') : 'everyone') + '</span>' + (mine[it.id] ? '<button type="button" data-del="' + esc(it.id) + '">Remove</button>' : '<span></span>') + '</div>';
       }).join('') : '';
