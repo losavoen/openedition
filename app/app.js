@@ -452,12 +452,20 @@
     return out;
   }
   function loadTab() {
+    // Preview shows no money at all; the demo tab is only for screen recordings (?shot).
+    if (SAMPLE && !Q.has('shot')) { TAB = []; return Promise.resolve(); }
     if (SAMPLE) { if (!TAB) TAB = [{ id: 'd1', what: 'Groceries for the house', amount: 186.4, paidBy: 'Ilelosa', split: [], createdAt: '2026-12-04T15:00:00Z' }, { id: 'd2', what: 'Uber to Faena', amount: 38.2, paidBy: 'S.', split: ['S.', 'Ilelosa', 'N.'], createdAt: '2026-12-04T21:40:00Z' }, { id: 'd3', what: 'Mangrove', amount: 412, paidBy: 'N.', split: [], createdAt: '2026-12-05T04:10:00Z' }]; return Promise.resolve(); }
     return api('/api/tab').then(function (j) { TAB = j.items || []; }).catch(function () { TAB = TAB || []; });
   }
   function renderSplit() {
     var el = $('#main'); setDay(S.days[phase().i]);
     if (!TAB) { el.innerHTML = '<div class="page"><div class="stack"><p class="eyebrow">The tab</p><h1 class="h1">Split</h1></div><p class="small">Loading…</p></div>'; loadTab().then(function () { if (tab === 'split') renderSplit(); }); return; }
+    if (SAMPLE && !Q.has('shot')) {
+      el.innerHTML = '<div class="page"><div class="stack"><p class="eyebrow">The tab</p><h1 class="h1">Split</h1></div>' +
+        '<section class="sp-me"><p class="eyebrow">Preview</p><p class="sp-big">Sign in to see the real tab</p><p class="sp-sub">You’re in preview mode, so nothing here is real. Sign in with the group password to see and add to our expenses.</p>' +
+        '<a class="btn" href="/login?next=' + encodeURIComponent('/app/') + '">Sign in</a></section></div>';
+      return;
+    }
     var everyone = people(), me = myFirst(), mine = store.get('tab', {}), C = curs();
     var B = {}, plan = [], totals = [];
     C.forEach(function (c) {
