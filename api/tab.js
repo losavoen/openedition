@@ -24,7 +24,7 @@ export default async function handler(req, res) {
   if (!checkPassword(req)) return res.status(401).json({ error: 'Wrong password' });
   try {
     if (req.method === 'GET') {
-      const items = (await readAll()).map(({ id, what, amount, currency, paidBy, split, createdAt }) => ({ id, what, amount, currency: currency === 'CAD' ? 'CAD' : 'USD', paidBy, split, createdAt }));
+      const items = (await readAll()).map(({ id, what, amount, currency, category, paidBy, split, createdAt }) => ({ id, what, amount, currency: currency === 'CAD' ? 'CAD' : 'USD', category: category || '', paidBy, split, createdAt }));
       return res.status(200).json({ items });
     }
     const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -37,7 +37,7 @@ export default async function handler(req, res) {
       const amount = Math.round(Number(body.amount) * 100) / 100;
       const doc = {
         id: old ? old.id : newId(), token: old ? old.token : newToken(),
-        what: clip(body.what, 60), paidBy: clip(body.paidBy, 60), amount, currency: body.currency === 'CAD' ? 'CAD' : 'USD',
+        what: clip(body.what, 60), paidBy: clip(body.paidBy, 60), amount, currency: body.currency === 'CAD' ? 'CAD' : 'USD', category: clip(body.category, 30),
         split: (Array.isArray(body.split) ? body.split : []).map((n) => clip(n, 60)).filter(Boolean).slice(0, 40),
         createdAt: old ? old.createdAt : new Date().toISOString(),
         ...(old ? { editedAt: new Date().toISOString() } : {})

@@ -160,13 +160,45 @@
   var tabCur = 'USD';
   function money(n, cur) { return (cur === 'CAD' ? 'CA$' : '$') + (Math.round(n * 100) / 100).toFixed(2); }
   function curOf(it) { return it.currency === 'CAD' ? 'CAD' : 'USD'; }
+  // Expense categories. A new expense gets one guessed from its name; you can change it on the form.
+  var CATS = ['Stay', 'Food', 'Drinks & nights out', 'Art & activities', 'Getting around', 'Groceries & house', 'Shopping', 'Flights', 'Other'];
+  var CAT_WORDS = [
+    ['Flights', /flight|airline|baggage|luggage|airport/],
+    ['Getting around', /uber|lyft|taxi|cab|ride|parking|gas|car|scooter|train|bus/],
+    ['Drinks & nights out', /tequila|drink|bar\b|club|bottle|wine|champagne|soulection|everyday people|cover|liquor|shots?\b/],
+    ['Art & activities', /basel|art|museum|pamm|p[eé]rez|prizm|ticket|fair|wynwood|faena|gallery|exhibit|tour|beach|chair/],
+    ['Groceries & house', /grocer|supplies|target|walmart|publix|whole foods|water|ice|snack/],
+    ['Stay', /airbnb|house|stay|hotel|rent|deposit|cleaning fee/],
+    ['Food', /brunch|dinner|lunch|breakfast|restaurant|matcha|coffee|caf[eé]|miam|chimba|mangrove|libertino|casa neos|food|pizza|tacos|bakery|dessert/],
+    ['Shopping', /shop|merch|store|boutique|souvenir/]
+  ];
+  function guessCat(what) { var w = String(what || '').toLowerCase(); for (var i = 0; i < CAT_WORDS.length; i++) if (CAT_WORDS[i][1].test(w)) return CAT_WORDS[i][0]; return 'Other'; }
+  function catOf(it) { return CATS.indexOf(it.category) > -1 ? it.category : guessCat(it.what); }
   // Everyone is counted by first name, once, so "Sayo" and "Sayo Osonaike" are the same person.
   var GROUP = ['Ilelosa', 'Sayo', 'Simi', 'Chiara', 'Nicole'];
   function first(n) { n = String(n || '').trim().split(/\s+/)[0]; return n ? n.charAt(0).toUpperCase() + n.slice(1) : ''; }
   function uniq(a) { var seen = {}, out = []; a.forEach(function (n) { n = first(n); if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; out.push(n); } }); return out; }
   function tabTokens() { try { return JSON.parse(localStorage.getItem('oe-tab') || '{}'); } catch (e) { return {}; } }
   function saveToken(id, t) { try { var o = tabTokens(); o[id] = t; localStorage.setItem('oe-tab', JSON.stringify(o)); } catch (e) {} }
+  var tabSimple = (function () { try { return localStorage.getItem('oe-simplify') !== '0'; } catch (e) { return true; } })(), tabCat = 'Other', tabCatTouched = false;
+  // Without simplifying: everyone pays each person they owe directly (two-way debts netted).
+  function pairwise(items) {
+    var d = {};
+    items.forEach(function (it) {
+      var people = uniq(it.split && it.split.length ? it.split : tabNames); if (!people.length) return;
+      var payer = first(it.paidBy), share = it.amount / people.length;
+      people.forEach(function (n) { if (n === payer) return; d[n + '>' + payer] = (d[n + '>' + payer] || 0) + share; });
+    });
+    var out = [], done = {};
+    Object.keys(d).forEach(function (k) {
+      if (done[k]) return; var ab = k.split('>'), back = ab[1] + '>' + ab[0], v = d[k] - (d[back] || 0); done[k] = done[back] = 1;
+      if (v > 0.009) out.push({ from: ab[0], to: ab[1], amount: Math.round(v * 100) / 100 });
+      else if (v < -0.009) out.push({ from: ab[1], to: ab[0], amount: Math.round(-v * 100) / 100 });
+    });
+    return out;
+  }
   function settle(items) {
+    if (!tabSimple) return pairwise(items);
     var bal = {};
     items.forEach(function (it) {
       var people = uniq(it.split && it.split.length ? it.split : tabNames);
@@ -197,6 +229,25 @@
     var f = $('tab-form'), pay = f && f.paidBy.value;
     $('tab-payer').innerHTML = tabNames.map(function (n) { var on = pay === n; return '<button type="button" class="pill' + (on ? ' on' : '') + '" data-p="' + esc(n) + '" aria-pressed="' + on + '">' + esc(n) + '</button>'; }).join('');
   }
+  // What we spent on, by category: for the recap video.
+  var tabTxt = '';
+  function breakdown(items) {
+    var its = items.filter(function (it) { return !/^Paid back/.test(it.what); });
+    if (!its.length) return '<p class="mono cap">Nothing yet.</p>';
+    var C = ['USD', 'CAD'], by = {}, tot = {};
+    its.forEach(function (it) { var k = catOf(it), c = curOf(it); (by[k] = by[k] || { items: [], sum: {} }).items.push(it); by[k].sum[c] = (by[k].sum[c] || 0) + it.amount; tot[c] = (tot[c] || 0) + it.amount; });
+    var fmt = function (o) { return C.filter(function (c) { return o[c]; }).map(function (c) { return money(o[c], c); }).join(' + '); };
+    var n = tabNames.length, per = {}; C.forEach(function (c) { if (tot[c]) per[c] = tot[c] / n; });
+    var main = C.filter(function (c) { return tot[c]; })[0];
+    var keys = CATS.filter(function (k) { return by[k]; }).sort(function (a, b) { return (by[b].sum[main] || 0) - (by[a].sum[main] || 0); });
+    tabTxt = 'Open Edition · Miami Art Week\nTotal: ' + fmt(tot) + ' · ' + fmt(per) + ' each (' + n + ' of us)\n\n' + keys.map(function (k) { return k + ': ' + fmt(by[k].sum) + '\n' + by[k].items.map(function (it) { return '  ' + it.what + ' · ' + money(it.amount, curOf(it)); }).join('\n'); }).join('\n\n');
+    return '<div class="tb-bd"><div class="tb-bdh"><span class="mono cap">Per person, ' + n + ' of us</span><b>' + esc(fmt(per)) + '</b></div>' + keys.map(function (k) {
+      var pct = main && tot[main] ? Math.round((by[k].sum[main] || 0) / tot[main] * 100) : 0;
+      return '<div class="tb-cat"><div class="tb-cath"><b>' + esc(k) + '</b><span>' + esc(fmt(by[k].sum)) + '</span></div><i class="tb-bar"><i style="width:' + Math.max(2, pct) + '%"></i></i>' +
+        by[k].items.map(function (it) { return '<div class="tb-ci"><span>' + esc(it.what) + '</span><span>' + esc(money(it.amount, curOf(it))) + '</span></div>'; }).join('') + '</div>';
+    }).join('') + '<button type="button" class="tb-copy" id="tab-copy">Copy the list</button></div>';
+  }
+  function setCatPills(c) { tabCat = c; var b = $('tab-cat'); if (b) Array.prototype.forEach.call(b.children, function (x) { var on = x.getAttribute('data-c') === c; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); }
   function loadTab() {
     if (!$('tab')) return;
     api('/api/tab').then(function (j) {
@@ -230,13 +281,15 @@
       tabPlan = plan;
       $('tab-balances').innerHTML = !items.length ? '<p class="mono cap">Nothing on the tab yet.</p>' :
         '<div class="tb-sum"><span class="mono cap">Total spent</span><p class="tb-total">' + (totals.length ? totals.map(esc).join('<i> + </i>') : '$0') + '</p><span class="cap">' + spentN + (spentN === 1 ? ' expense' : ' expenses') + ' · split between ' + tabNames.length + '</span></div>' +
-        '<div class="tb-seg" role="tablist"><button type="button" role="tab" data-v="people"' + (tabView === 'people' ? ' class="on" aria-selected="true"' : '') + '>Who owes who</button><button type="button" role="tab" data-v="exp"' + (tabView === 'exp' ? ' class="on" aria-selected="true"' : '') + '>Expenses</button></div>' +
-        '<div class="tb-people"' + (tabView === 'people' ? '' : ' hidden') + '>' + people.map(function (p) {
-          var label = p.up.length ? 'Gets back' : p.down.length ? 'Owes' : 'All square';
-          var amounts = (p.up.length ? p.up : p.down).map(function (a) { return '<b>' + esc(a) + '</b>'; }).join('');
+        '<div class="tb-seg" role="tablist"><button type="button" role="tab" data-v="people"' + (tabView === 'people' ? ' class="on" aria-selected="true"' : '') + '>Balances</button><button type="button" role="tab" data-v="exp"' + (tabView === 'exp' ? ' class="on" aria-selected="true"' : '') + '>Expenses</button><button type="button" role="tab" data-v="cat"' + (tabView === 'cat' ? ' class="on" aria-selected="true"' : '') + '>Breakdown</button></div>' +
+        (tabView === 'cat' ? breakdown(items) : '') +
+        '<div class="tb-people"' + (tabView === 'people' ? '' : ' hidden') + '>' +
+        '<label class="tb-sw"><span><b>Simplify debts</b><i>' + (tabSimple ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="tab-simple"' + (tabSimple ? ' checked' : '') + '><em></em></label>' + people.map(function (p) {
+          var g = p.up.map(function (a) { return '<b class="g">' + esc(a) + '</b>'; }).join(''), o = p.down.map(function (a) { return '<b class="o">' + esc(a) + '</b>'; }).join('');
+          var amounts = (g ? '<span class="mono cap">Gets back</span>' + g : '') + (o ? '<span class="mono cap">Owes</span>' + o : '') + (!g && !o ? '<span class="mono cap">All square</span>' : '');
           var pays = (plans[p.n] || []).map(function (t) { return '<span class="tb-pay">Pays ' + esc(t.to) + ' ' + esc(money(t.amount, t.cur)) + ' <button type="button" data-paid="' + t.k + '">Mark paid</button></span>'; }).join('');
           return '<div class="tb-p' + (p.up.length ? ' up' : p.down.length ? ' down' : ' sq') + '"><span class="tb-av" style="background:' + COL[p.k % COL.length] + '">' + esc(p.n.charAt(0)) + '</span>' +
-            '<div class="tb-n"><b>' + esc(p.n) + '</b>' + (pays || '') + '</div><div class="tb-a"><span class="mono cap">' + label + '</span>' + amounts + '</div></div>';
+            '<div class="tb-n"><b>' + esc(p.n) + '</b>' + (pays || '') + '</div><div class="tb-a">' + amounts + '</div></div>';
         }).join('') + '</div>';
       $('tab-list').hidden = tabView !== 'exp';
       $('tab-list').innerHTML = items.length ? items.slice().reverse().map(function (it) {
@@ -263,7 +316,7 @@
     });
     f.addEventListener('submit', function (e) {
       e.preventDefault();
-      var body = { what: f.what.value, amount: parseFloat(f.amount.value), currency: tabCur, paidBy: first(f.paidBy.value), split: tabSplit.length === tabNames.length ? [] : tabSplit.slice() };
+      var body = { what: f.what.value, category: tabCat, amount: parseFloat(f.amount.value), currency: tabCur, paidBy: first(f.paidBy.value), split: tabSplit.length === tabNames.length ? [] : tabSplit.slice() };
       if (!body.paidBy) { $('tab-msg').textContent = 'Pick who paid.'; return; }
       if (!tabSplit.length) { $('tab-msg').textContent = 'Pick who it’s split between.'; return; }
       var editing = tabEdit;
@@ -273,7 +326,12 @@
         .then(function (j) { saveToken(j.id, j.token); resetForm(); $('tab-msg').textContent = editing ? 'Saved.' : 'Added.'; loadTab(); })
         .catch(function (err) { $('tab-msg').textContent = err.message; });
     });
+    $('tab-cat').innerHTML = CATS.map(function (c) { return '<button type="button" class="pill" data-c="' + esc(c) + '" aria-pressed="false">' + esc(c) + '</button>'; }).join(''); setCatPills('Other');
+    $('tab-cat').addEventListener('click', function (e) { var c = e.target.getAttribute && e.target.getAttribute('data-c'); if (!c) return; tabCatTouched = true; setCatPills(c); });
+    f.what.addEventListener('input', function () { if (!tabCatTouched) setCatPills(guessCat(f.what.value)); });
+    $('tab-balances').addEventListener('change', function (e) { if (e.target.id !== 'tab-simple') return; tabSimple = e.target.checked; try { localStorage.setItem('oe-simplify', tabSimple ? '1' : '0'); } catch (x) {} loadTab(); });
     $('tab-balances').addEventListener('click', function (e) {
+      if (e.target.id === 'tab-copy') { (navigator.clipboard ? navigator.clipboard.writeText(tabTxt) : Promise.reject()).then(function () { e.target.textContent = 'Copied'; }).catch(function () { e.target.textContent = 'Couldn’t copy'; }); return; }
       var v = e.target.getAttribute && e.target.getAttribute('data-v');
       if (v) { tabView = v; loadTab(); return; }
       var k = e.target.getAttribute && e.target.getAttribute('data-paid'); if (k == null) return;
@@ -286,7 +344,7 @@
     });
     function setCur(c) { tabCur = c; Array.prototype.forEach.call($('tab-cur').children, function (b) { var on = b.getAttribute('data-c') === c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
     function resetForm() {
-      tabEdit = null; f.what.value = ''; f.amount.value = ''; f.paidBy.value = ''; tabSplit = []; setCur('USD'); renderSplit();
+      tabEdit = null; f.what.value = ''; f.amount.value = ''; f.paidBy.value = ''; tabSplit = []; setCur('USD'); tabCatTouched = false; setCatPills('Other'); renderSplit();
       f.querySelector('button[type=submit]').textContent = 'Add it'; var c = $('tab-cancel'); if (c) c.remove();
       f.querySelector('.lbl.ip').textContent = 'Add to the tab';
     }
@@ -294,7 +352,7 @@
       var eid = e.target.getAttribute && e.target.getAttribute('data-edit');
       if (eid) {
         var it = tabItems.filter(function (x) { return x.id === eid; })[0]; if (!it) return;
-        tabEdit = eid; f.what.value = it.what; f.amount.value = it.amount; f.paidBy.value = first(it.paidBy); setCur(curOf(it));
+        tabEdit = eid; f.what.value = it.what; f.amount.value = it.amount; f.paidBy.value = first(it.paidBy); setCur(curOf(it)); tabCatTouched = true; setCatPills(catOf(it));
         tabSplit = it.split && it.split.length ? uniq(it.split) : tabNames.slice(); renderSplit();
         f.querySelector('.lbl.ip').textContent = 'Edit expense'; f.querySelector('button[type=submit]').textContent = 'Save changes';
         if (!$('tab-cancel')) { var c = document.createElement('button'); c.type = 'button'; c.id = 'tab-cancel'; c.className = 'tb-cancel'; c.textContent = 'Cancel'; c.onclick = function () { resetForm(); $('tab-msg').textContent = ''; }; f.querySelector('button[type=submit]').before(c); }

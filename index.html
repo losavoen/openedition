@@ -386,8 +386,15 @@ a{color:#1C1C1A;text-decoration:none}a:hover{color:#9E4C76}
 .tb-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:#1C1C1A}
 .tb-n{display:flex;flex-direction:column;gap:4px;padding-top:2px}.tb-n b,.tb-a b{font-weight:400;font-size:16px}
 .tb-pay{font-size:13px;color:#55524F}.tb-pay button,.tb-ea button{border:0;background:none;font:inherit;font-size:13px;color:#1C1C1A;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0 0 0 6px}
-.tb-a{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:2px}.tb-p.down .tb-a b{color:#9E4C76}.tb-p.up .tb-a b{color:#3E6E5A}.tb-p.sq .tb-a{opacity:.5}
-.tab-list{max-width:460px}.tb-e{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(28,28,26,.12)}.tb-e>div:first-child{display:flex;flex-direction:column;gap:3px}.tb-e b{font-weight:400;font-size:16px}.tb-acts{display:flex;gap:10px}.tb-acts button{padding:0}.tb-cancel{border:0;background:none;font:inherit;font-size:14px;color:#55524F;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-left:auto}.tb-ea{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}
+.tb-a{display:flex;flex-direction:column;align-items:flex-end;gap:2px;padding-top:2px}.tb-a b.o{color:#9E4C76}.tb-a b.g{color:#3E6E5A}.tb-a b+span{margin-top:6px}.tb-p.sq .tb-a{opacity:.5}
+.tab-list{max-width:460px}.tb-e{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid rgba(28,28,26,.12)}.tb-e>div:first-child{display:flex;flex-direction:column;gap:3px}.tb-e b{font-weight:400;font-size:16px}.tb-bd{display:flex;flex-direction:column;gap:18px;max-width:460px;margin-top:6px}.tb-bdh{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px;border-radius:14px;background:#D8E2DC}.tb-bdh b{font-weight:400;font-size:20px}
+.tb-cat{display:flex;flex-direction:column;gap:6px}.tb-cath{display:flex;justify-content:space-between;gap:12px}.tb-cath b{font-weight:400;font-size:17px}
+.tb-bar{display:block;height:6px;border-radius:99px;background:rgba(28,28,26,.08);overflow:hidden}.tb-bar i{display:block;height:100%;background:#E6C6D6;border-radius:99px}
+.tb-ci{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:#55524F}
+.tb-copy{align-self:flex-start;border:1px solid rgba(28,28,26,.25);border-radius:999px;background:none;font:inherit;font-size:14px;padding:9px 16px;cursor:pointer}
+.tb-sw{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid rgba(28,28,26,.12);cursor:pointer}.tb-sw span{display:flex;flex-direction:column;gap:2px}.tb-sw b{font-weight:400;font-size:16px}.tb-sw i{font-style:normal;font-size:13px;color:#55524F}
+.tb-sw input{position:absolute;opacity:0;pointer-events:none}.tb-sw em{flex:none;width:44px;height:26px;border-radius:99px;background:rgba(28,28,26,.18);position:relative;transition:background .2s}.tb-sw em::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s}.tb-sw input:checked+em{background:#1C1C1A}.tb-sw input:checked+em::after{transform:translateX(18px)}
+.tb-acts{display:flex;gap:10px}.tb-acts button{padding:0}.tb-cancel{border:0;background:none;font:inherit;font-size:14px;color:#55524F;text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-left:auto}.tb-ea{display:flex;flex-direction:column;align-items:flex-end;gap:4px;white-space:nowrap}
 .tab-list{margin-top:28px}
 .tab-row{display:grid;grid-template-columns:minmax(0,1.4fr) 100px minmax(0,1fr) minmax(0,1.4fr) auto;gap:14px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(28,28,26,0.14)}
 .tab-row button{background:none;border:0;font:inherit;font-size:11px;text-decoration:underline;cursor:pointer;color:#55524F}
@@ -1150,6 +1157,7 @@ img[data-fill]:not([src]){visibility:hidden}
 <label class="fld"><span class="lbl mono">What for</span><input type="text" name="what" maxlength="60" placeholder="Dinner, Uber, groceries" required></label>
 <label class="fld"><span class="lbl mono">Amount</span><input type="number" name="amount" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
 </div>
+<div class="fld"><span class="lbl mono">Category</span><div class="pills" id="tab-cat"></div></div>
 <div class="fld"><span class="lbl mono">Currency</span><div class="pills" id="tab-cur"><button type="button" class="pill on" data-c="USD" aria-pressed="true">USD</button><button type="button" class="pill" data-c="CAD" aria-pressed="false">CAD</button></div></div>
 <div class="fld"><span class="lbl mono">Who paid</span><div class="pills" id="tab-payer"></div><input type="hidden" name="paidBy"></div>
 <div class="fld"><span class="lbl mono">Split between</span><div class="pills" id="tab-split"><span class="mono cap">Everyone coming</span></div></div>
