@@ -519,7 +519,7 @@
       '<div class="stack"><p class="eyebrow">The tab</p><h1 class="h1">Split</h1></div>' +
       '<section class="sp-me"><p class="eyebrow">Total spent</p><p class="sp-big">' + totals.map(esc).join('<i class="sp-plus"> + </i>') + '</p>' +
         '<p class="sp-sub">' + spent + (spent === 1 ? ' expense' : ' expenses') + ' · split between ' + everyone.length + (me ? ' · ' + esc(myLine) : '') + '</p>' +
-        '<button class="btn" id="sp-add">Add an expense</button></section>' +
+        '<div class="sp-btns"><button class="btn" id="sp-add">Add an expense</button>' + (spent ? '<button class="btn ghost light" id="sp-dl">Download summary</button>' : '') + '</div></section>' +
       '<div class="sp-seg" role="tablist"><button role="tab" data-v="people"' + (SPV === 'people' ? ' class="on"' : '') + '>Balances</button><button role="tab" data-v="exp"' + (SPV === 'exp' ? ' class="on"' : '') + '>Expenses</button><button role="tab" data-v="cat"' + (SPV === 'cat' ? ' class="on"' : '') + '>Breakdown</button></div>' +
       (SPV === 'cat' ? breakdown(everyone) : SPV === 'people' ?
         '<label class="sp-sw"><span><b>Simplify debts</b><i>' + (SIMPLE ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="sp-simple"' + (SIMPLE ? ' checked' : '') + '><em></em></label>' +
@@ -538,6 +538,19 @@
     $$('.sp-edit', el).forEach(function (bt) { bt.onclick = function () { var it = TAB.filter(function (x) { return x.id === bt.getAttribute('data-id'); })[0]; if (it) addExpense(it); }; });
     if ($('#sp-copy')) $('#sp-copy').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(TXT) : Promise.reject()).then(function () { toast('Copied'); }).catch(function () { toast('Couldn’t copy'); }); };
     if ($('#sp-simple')) $('#sp-simple').onchange = function () { SIMPLE = this.checked; store.set('simplify', SIMPLE); renderSplit(); };
+    if ($('#sp-dl')) $('#sp-dl').onclick = function () {
+      if (!window.OETabSummary) return; var bt = this; bt.textContent = 'Making it…';
+      var its = TAB.filter(function (x) { return !/^Paid back/.test(x.what); }), by = {}, tot = {};
+      its.forEach(function (it) { var k = catOf(it), c = curOf(it); by[k] = by[k] || {}; by[k][c] = (by[k][c] || 0) + it.amount; tot[c] = (tot[c] || 0) + it.amount; });
+      var CC = C.filter(function (c) { return tot[c]; }), main = CC[0], fmt = function (o) { return CC.filter(function (c) { return o[c]; }).map(function (c) { return money(o[c], c); }).join(' + '); };
+      window.OETabSummary.share({
+        n: everyone.length,
+        totals: CC.map(function (c) { return money(tot[c], c); }),
+        per: CC.map(function (c) { return money(tot[c] / everyone.length, c); }),
+        plan: plan.map(function (t) { return { from: t.from, to: t.to, amount: money(t.amount, t.cur) }; }),
+        cats: CATS.filter(function (k) { return by[k]; }).sort(function (a, b) { return (by[b][main] || 0) - (by[a][main] || 0); }).map(function (k) { return { name: k, amount: fmt(by[k]), pct: Math.round(Math.max.apply(null, CC.map(function (c) { return (by[k][c] || 0) / tot[c]; })) * 100) }; })
+      }).then(function () { bt.textContent = 'Download summary'; }).catch(function () { bt.textContent = 'Try again'; });
+    };
     $$('.sp-seg button', el).forEach(function (bt) { bt.onclick = function () { SPV = bt.getAttribute('data-v'); renderSplit(); }; });
     $('#sp-add').onclick = addExpense;
     $$('.sp-paid', el).forEach(function (bt) { bt.onclick = function () { var t = plan[+bt.getAttribute('data-k')]; postTab({ what: 'Paid back', amount: t.amount, currency: t.cur, paidBy: t.from, split: [t.to] }, t.from + ' paid ' + t.to + ' ' + money(t.amount, t.cur)); }; });

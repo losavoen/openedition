@@ -231,6 +231,20 @@
   }
   // What we spent on, by category: for the recap video.
   var tabTxt = '';
+  // Totals, per person and category sums for the shareable summary image.
+  function summaryData(items, plan) {
+    var its = items.filter(function (it) { return !/^Paid back/.test(it.what); }), C = ['USD', 'CAD'], by = {}, tot = {};
+    its.forEach(function (it) { var k = catOf(it), c = curOf(it); by[k] = by[k] || {}; by[k][c] = (by[k][c] || 0) + it.amount; tot[c] = (tot[c] || 0) + it.amount; });
+    var fmt = function (o) { return C.filter(function (c) { return o[c]; }).map(function (c) { return money(o[c], c); }).join(' + '); };
+    var n = tabNames.length, main = C.filter(function (c) { return tot[c]; })[0];
+    return {
+      n: n,
+      totals: C.filter(function (c) { return tot[c]; }).map(function (c) { return money(tot[c], c); }),
+      per: C.filter(function (c) { return tot[c]; }).map(function (c) { return money(tot[c] / n, c); }),
+      plan: plan.map(function (p) { return { from: p.from, to: p.to, amount: money(p.amount, p.cur) }; }),
+      cats: CATS.filter(function (k) { return by[k]; }).sort(function (a, b) { return (by[b][main] || 0) - (by[a][main] || 0); }).map(function (k) { return { name: k, amount: fmt(by[k]), pct: Math.round(Math.max.apply(null, C.map(function (c) { return tot[c] ? (by[k][c] || 0) / tot[c] : 0; })) * 100) }; })
+    };
+  }
   function breakdown(items) {
     var its = items.filter(function (it) { return !/^Paid back/.test(it.what); });
     if (!its.length) return '<p class="mono cap">Nothing yet.</p>';
@@ -280,7 +294,7 @@
       var plans = {}; plan.forEach(function (p, k) { p.k = k; (plans[p.from] = plans[p.from] || []).push(p); });
       tabPlan = plan;
       $('tab-balances').innerHTML = !items.length ? '<p class="mono cap">Nothing on the tab yet.</p>' :
-        '<div class="tb-sum"><span class="mono cap">Total spent</span><p class="tb-total">' + (totals.length ? totals.map(esc).join('<i> + </i>') : '$0') + '</p><span class="cap">' + spentN + (spentN === 1 ? ' expense' : ' expenses') + ' · split between ' + tabNames.length + '</span></div>' +
+        '<div class="tb-sum"><span class="mono cap">Total spent</span><p class="tb-total">' + (totals.length ? totals.map(esc).join('<i> + </i>') : '$0') + '</p><span class="cap">' + spentN + (spentN === 1 ? ' expense' : ' expenses') + ' · split between ' + tabNames.length + '</span><button type="button" class="tb-dl" id="tab-dl">Download summary</button></div>' +
         '<div class="tb-seg" role="tablist"><button type="button" role="tab" data-v="people"' + (tabView === 'people' ? ' class="on" aria-selected="true"' : '') + '>Balances</button><button type="button" role="tab" data-v="exp"' + (tabView === 'exp' ? ' class="on" aria-selected="true"' : '') + '>Expenses</button><button type="button" role="tab" data-v="cat"' + (tabView === 'cat' ? ' class="on" aria-selected="true"' : '') + '>Breakdown</button></div>' +
         (tabView === 'cat' ? breakdown(items) : '') +
         '<div class="tb-people"' + (tabView === 'people' ? '' : ' hidden') + '>' +
@@ -331,6 +345,10 @@
     f.what.addEventListener('input', function () { if (!tabCatTouched) setCatPills(guessCat(f.what.value)); });
     $('tab-balances').addEventListener('change', function (e) { if (e.target.id !== 'tab-simple') return; tabSimple = e.target.checked; try { localStorage.setItem('oe-simplify', tabSimple ? '1' : '0'); } catch (x) {} loadTab(); });
     $('tab-balances').addEventListener('click', function (e) {
+      if (e.target.id === 'tab-dl') {
+        if (!window.OETabSummary) return; var bt = e.target; bt.textContent = 'Making it…';
+        window.OETabSummary.share(summaryData(tabItems, tabPlan)).then(function () { bt.textContent = 'Download summary'; }).catch(function () { bt.textContent = 'Try again'; }); return;
+      }
       if (e.target.id === 'tab-copy') { (navigator.clipboard ? navigator.clipboard.writeText(tabTxt) : Promise.reject()).then(function () { e.target.textContent = 'Copied'; }).catch(function () { e.target.textContent = 'Couldn’t copy'; }); return; }
       var v = e.target.getAttribute && e.target.getAttribute('data-v');
       if (v) { tabView = v; loadTab(); return; }
