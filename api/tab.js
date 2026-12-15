@@ -1,7 +1,8 @@
 // GET    /api/tab -> everything on the shared tab
 // POST   /api/tab -> add { what, amount, currency: 'USD' | 'CAD', paidBy, split: [names] } (empty split = everyone)
-// PUT    /api/tab -> edit your own item { id, token, what, amount, currency, paidBy, split }
-// DELETE /api/tab -> remove your own item { id, token }
+// PUT    /api/tab -> edit an item { id, what, amount, currency, category, paidBy, split }
+// DELETE /api/tab -> remove an item { id }
+// Anyone signed in (the middleware checks the group password) can edit or remove any item, so mistakes can be fixed from any phone.
 import { put, list, del } from '@vercel/blob';
 import { checkPassword, newId, newToken } from '../lib/guests.js';
 
@@ -32,7 +33,7 @@ export default async function handler(req, res) {
       let old = null;
       if (req.method === 'PUT') {
         old = (await readAll()).find((x) => x.id === body.id);
-        if (!old || !body.token || old.token !== body.token) return res.status(403).json({ error: 'You can only edit items you added' });
+        if (!old) return res.status(404).json({ error: 'That expense is gone' });
       }
       const amount = Math.round(Number(body.amount) * 100) / 100;
       const doc = {
@@ -49,7 +50,7 @@ export default async function handler(req, res) {
     }
     if (req.method === 'DELETE') {
       const mine = (await readAll()).find((x) => x.id === body.id);
-      if (!mine || !body.token || mine.token !== body.token) return res.status(403).json({ error: 'You can only remove items you added' });
+      if (!mine) return res.status(404).json({ error: 'That expense is gone' });
       await del(mine._url);
       return res.status(200).json({ ok: true });
     }

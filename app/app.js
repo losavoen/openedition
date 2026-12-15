@@ -532,7 +532,7 @@
       : (TAB.length ? '<div class="sp-list">' + TAB.slice().reverse().map(function (it) {
           var seen = {}, to = (it.split && it.split.length ? it.split : everyone).map(function (n) { return String(n).trim().split(/\s+/)[0]; }).filter(function (n) { var k = n.toLowerCase(); if (!n || seen[k]) return false; seen[k] = 1; return true; }), back = /^Paid back/.test(it.what), payer = String(it.paidBy).trim().split(/\s+/)[0];
           return '<div class="sp-row"><div><b>' + esc(back ? 'Settled up' : it.what) + '</b><span>' + (back ? esc(payer) + ' paid ' + esc(to[0]) + ' back' : esc(payer) + ' paid · ' + (it.split && it.split.length ? esc(to.join(', ')) : 'everyone') + ' · ' + money(it.amount / to.length, curOf(it)) + ' each') + '</span></div>' +
-            '<div class="sp-end"><span>' + money(it.amount, curOf(it)) + '</span>' + (mine[it.id] ? '<span class="sp-acts">' + (back ? '' : '<button class="sp-edit" data-id="' + esc(it.id) + '">Edit</button>') + '<button class="sp-del" data-id="' + esc(it.id) + '">Remove</button></span>' : '') + '</div></div>';
+            '<div class="sp-end"><span>' + money(it.amount, curOf(it)) + '</span>' + ('<span class="sp-acts">' + (back ? '' : '<button class="sp-edit" data-id="' + esc(it.id) + '">Edit</button>') + '<button class="sp-del" data-id="' + esc(it.id) + '">Remove</button></span>') + '</div></div>';
         }).join('') + '</div>' : '<p class="small">Nothing yet. Add the first one: groceries, an Uber, a dinner.</p>')) +
       '</div>';
     $$('.sp-edit', el).forEach(function (bt) { bt.onclick = function () { var it = TAB.filter(function (x) { return x.id === bt.getAttribute('data-id'); })[0]; if (it) addExpense(it); }; });

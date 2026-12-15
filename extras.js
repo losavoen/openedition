@@ -311,7 +311,7 @@
       $('tab-list').innerHTML = items.length ? items.slice().reverse().map(function (it) {
         var ppl = uniq(it.split && it.split.length ? it.split : tabNames), c = curOf(it);
         var sub = back(it) ? first(it.paidBy) + ' paid ' + ppl[0] + ' back' : first(it.paidBy) + ' paid · ' + (it.split && it.split.length ? ppl.join(', ') : 'everyone') + ' · ' + money(it.amount / ppl.length, c) + ' each';
-        return '<div class="tb-e"><div><b>' + esc(back(it) ? 'Settled up' : it.what) + '</b><span class="cap">' + esc(sub) + '</span></div><div class="tb-ea"><b>' + esc(money(it.amount, c)) + '</b>' + (mine[it.id] ? '<span class="tb-acts">' + (back(it) ? '' : '<button type="button" data-edit="' + esc(it.id) + '">Edit</button>') + '<button type="button" data-del="' + esc(it.id) + '">Remove</button></span>' : '') + '</div></div>';
+        return '<div class="tb-e"><div><b>' + esc(back(it) ? 'Settled up' : it.what) + '</b><span class="cap">' + esc(sub) + '</span></div><div class="tb-ea"><b>' + esc(money(it.amount, c)) + '</b>' + ('<span class="tb-acts">' + (back(it) ? '' : '<button type="button" data-edit="' + esc(it.id) + '">Edit</button>') + '<button type="button" data-del="' + esc(it.id) + '">Remove</button></span>') + '</div></div>';
       }).join('') : '';
     }).catch(function () {});
   }
