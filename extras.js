@@ -155,7 +155,7 @@
   }
 
   // The tab: shared costs logged during the trip, settled into who-owes-who.
-  var tabNames = [], tabSplit = null, tabView = 'people', tabPlan = [], tabItems = [], tabEdit = null;
+  var tabNames = [], tabSplit = null, tabView = 'people', tabPlan = [], tabItems = [], tabEdit = null, tabPeople = [];
   // USD or CAD per item; each currency settles on its own.
   var tabCur = 'USD';
   function money(n, cur) { return (cur === 'CAD' ? 'CA$' : '$') + (Math.round(n * 100) / 100).toFixed(2); }
@@ -242,6 +242,7 @@
       totals: C.filter(function (c) { return tot[c]; }).map(function (c) { return money(tot[c], c); }),
       per: C.filter(function (c) { return tot[c]; }).map(function (c) { return money(tot[c] / n, c); }),
       plan: plan.map(function (p) { return { from: p.from, to: p.to, amount: money(p.amount, p.cur) }; }),
+      people: tabPeople,
       cats: CATS.filter(function (k) { return by[k]; }).sort(function (a, b) { return (by[b][main] || 0) - (by[a][main] || 0); }).map(function (k) { return { name: k, amount: fmt(by[k]), pct: Math.round(Math.max.apply(null, C.map(function (c) { return tot[c] ? (by[k][c] || 0) / tot[c] : 0; })) * 100) }; })
     };
   }
@@ -291,6 +292,7 @@
         var up = amts(net[n], 1), down = amts(net[n], -1);
         return { n: n, k: k, up: up, down: down, rank: up.length ? 0 : down.length ? 1 : 2 };
       }).sort(function (a, b) { return a.rank - b.rank; });
+      tabPeople = people.map(function (p) { return { name: p.n, up: p.up, down: p.down }; });
       var plans = {}; plan.forEach(function (p, k) { p.k = k; (plans[p.from] = plans[p.from] || []).push(p); });
       tabPlan = plan;
       $('tab-balances').innerHTML = !items.length ? '<p class="mono cap">Nothing on the tab yet.</p>' :

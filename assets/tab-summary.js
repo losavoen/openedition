@@ -1,12 +1,13 @@
 // The final tab as one image for the group chat. Shared by the site and the app.
-// OETabSummary.share({ totals, per, n, plan: [{ from, to, amount }], cats: [{ name, amount, pct }] })
+// OETabSummary.share({ totals, per, n, plan: [{ from, to, amount }], people: [{ name, up: [..], down: [..] }], cats: [{ name, amount, pct }] })
 (function () {
   var W = 1080, PAD = 84, INK = '#1C1C1A', MUTED = '#6E6A64', CREAM = '#F4F1EA', ROSE = '#E6C6D6', LINE = 'rgba(28,28,26,0.14)';
   var SANS = "'Aspekta', 'Helvetica Neue', Arial, sans-serif";
 
   function draw(d) {
-    var rows = d.plan.length, cats = d.cats.length;
-    var H = Math.max(1350, 760 + Math.max(rows, 1) * 74 + cats * 70 + 160);
+    var cats = d.cats.length, ppl = d.people || [];
+    var lines = ppl.reduce(function (n, p) { return n + 1 + d.plan.filter(function (t) { return t.from === p.name || t.to === p.name; }).length; }, 0);
+    var H = Math.max(1350, 760 + lines * 56 + ppl.length * 40 + cats * 70 + 200);
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d');
     x.fillStyle = CREAM; x.fillRect(0, 0, W, H);
@@ -24,15 +25,22 @@
     x.fillStyle = 'rgba(244,241,234,0.65)'; x.font = '400 28px ' + SANS; x.fillText(d.per.join(' + ') + ' each · split between ' + d.n, PAD + 40, y + 205);
     y += cardH + 80;
 
-    // who pays who
-    x.fillStyle = INK; x.font = '400 40px ' + SANS; x.fillText('Settle up', PAD, y); y += 24;
-    if (!rows) { y += 50; x.fillStyle = MUTED; x.font = '400 30px ' + SANS; x.fillText('All square.', PAD, y); y += 30; }
-    d.plan.forEach(function (p) {
-      y += 74; rule(x, y - 52);
-      x.fillStyle = INK; x.font = '400 32px ' + SANS; x.fillText(p.from + '  →  ' + p.to, PAD, y);
-      x.textAlign = 'right'; x.fillText(p.amount, W - PAD, y); x.textAlign = 'left';
+    // each person: what they get back or owe, and from / to whom
+    x.fillStyle = INK; x.font = '400 40px ' + SANS; x.fillText('Who gets what', PAD, y); y += 30;
+    ppl.forEach(function (p) {
+      y += 40; rule(x, y - 6); y += 58;
+      x.fillStyle = INK; x.font = '400 36px ' + SANS; x.fillText(p.name, PAD, y);
+      var st = p.up.length ? 'Gets back ' + p.up.join(' + ') : p.down.length ? 'Owes ' + p.down.join(' + ') : 'All square';
+      x.textAlign = 'right'; x.fillStyle = p.up.length ? '#3E6E5A' : p.down.length ? '#9E4C76' : MUTED; x.font = '400 34px ' + SANS; x.fillText(st, W - PAD, y); x.textAlign = 'left';
+      if (p.up.length && p.down.length) { y += 46; x.textAlign = 'right'; x.fillStyle = '#9E4C76'; x.fillText('Owes ' + p.down.join(' + '), W - PAD, y); x.textAlign = 'left'; }
+      d.plan.forEach(function (t) {
+        if (t.to !== p.name && t.from !== p.name) return;
+        y += 50; x.fillStyle = MUTED; x.font = '400 28px ' + SANS;
+        x.fillText(t.to === p.name ? 'From ' + t.from : 'Pays ' + t.to, PAD + 28, y);
+        x.textAlign = 'right'; x.fillText(t.amount, W - PAD, y); x.textAlign = 'left';
+      });
     });
-    rule(x, y + 22); y += 110;
+    rule(x, y + 30); y += 120;
 
     // where it went
     if (cats) {

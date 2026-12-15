@@ -548,6 +548,7 @@
         totals: CC.map(function (c) { return money(tot[c], c); }),
         per: CC.map(function (c) { return money(tot[c] / everyone.length, c); }),
         plan: plan.map(function (t) { return { from: t.from, to: t.to, amount: money(t.amount, t.cur) }; }),
+        people: rows.map(function (p) { return { name: p.n, up: p.up, down: p.dn }; }),
         cats: CATS.filter(function (k) { return by[k]; }).sort(function (a, b) { return (by[b][main] || 0) - (by[a][main] || 0); }).map(function (k) { return { name: k, amount: fmt(by[k]), pct: Math.round(Math.max.apply(null, CC.map(function (c) { return (by[k][c] || 0) / tot[c]; })) * 100) }; })
       }).then(function () { bt.textContent = 'Download summary'; }).catch(function () { bt.textContent = 'Try again'; });
     };
