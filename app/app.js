@@ -471,6 +471,13 @@
     var pays = {}; plan.forEach(function (t, k) { t.k = k; (pays[t.from] = pays[t.from] || []).push(t); });
     var rows = everyone.map(function (n, k) { var up = amts(n, 1), dn = amts(n, -1); return { n: n, k: k, up: up, dn: dn, r: up.length ? 0 : dn.length ? 1 : 2 }; }).sort(function (a, b) { return a.r - b.r; });
     var spent = R.count;
+    // The main thing everyone needs: who sends how much to whom.
+    var order = GROUP.concat(everyone.filter(function (n) { return GROUP.indexOf(n) < 0; }));
+    var senders = order.filter(function (n) { return pays[n]; }), idle = order.filter(function (n) { return !pays[n]; });
+    var sendsHtml = '<section class="sp-send"><p class="eyebrow">Who sends what</p>' + (plan.length ?
+      senders.map(function (n) { return '<div class="sp-sr"><b class="sp-sn">' + esc(n) + (n === me ? ' (you)' : '') + ' sends</b>' + pays[n].map(function (t) { return '<div class="sp-sl"><span>' + esc(t.to) + '</span><b>' + money(t.amount, t.cur) + '</b><button class="sp-paid" data-k="' + t.k + '">Mark paid</button></div>'; }).join('') + '</div>'; }).join('') +
+      (idle.length ? '<p class="sp-none">Nothing to send: ' + esc(idle.join(', ')) + '.</p>' : '')
+      : '<p class="sp-none">Everyone’s square. Nothing to send.</p>') + '<p class="sp-none">Pay however you like, then tap Mark paid.</p></section>';
     el.innerHTML = '<div class="page">' +
       '<div class="stack"><p class="eyebrow">The tab</p><h1 class="h1">Split</h1></div>' +
       '<section class="sp-me"><p class="eyebrow">Total spent</p><p class="sp-big">' + totals.map(esc).join('<i class="sp-plus"> + </i>') + '</p>' +
@@ -478,17 +485,17 @@
         '<div class="sp-btns"><button class="btn" id="sp-add">Add an expense</button>' + (spent ? '<button class="btn ghost light" id="sp-dl">Download summary</button><a class="btn ghost light" href="/report?cad=' + (CAD ? 1 : 0) + '&simple=' + (SIMPLE ? 1 : 0) + (GROUP.indexOf(me) > -1 ? '&for=' + encodeURIComponent(me) : '') + '">' + (GROUP.indexOf(me) > -1 ? 'My report' : 'Full report') + '</a>' : '') + '</div></section>' +
       '<div class="sp-seg" role="tablist"><button role="tab" data-v="people"' + (SPV === 'people' ? ' class="on"' : '') + '>Balances</button><button role="tab" data-v="exp"' + (SPV === 'exp' ? ' class="on"' : '') + '>Expenses</button><button role="tab" data-v="cat"' + (SPV === 'cat' ? ' class="on"' : '') + '>Breakdown</button></div>' +
       (SPV === 'cat' ? breakdown(M.compute(TAB, { group: GROUP })) : SPV === 'people' ?
-        '<label class="sp-sw"><span><b>Simplify debts</b><i>' + (SIMPLE ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="sp-simple"' + (SIMPLE ? ' checked' : '') + '><em></em></label>' +
+        sendsHtml + '<label class="sp-sw"><span><b>Simplify debts</b><i>' + (SIMPLE ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="sp-simple"' + (SIMPLE ? ' checked' : '') + '><em></em></label>' +
         (hasUsd() ? '<label class="sp-sw"><span><b>Settle everything in CAD</b><i>' + (CAD ? 'USD converted at US$1 = CA$' + M.RATE + ', so it’s one payment.' : 'USD and CAD settle separately.') + '</i></span><input type="checkbox" id="sp-cad"' + (CAD ? ' checked' : '') + '><em></em></label>' : '') +
-        '<p class="sp-note">The amount on the right is each person’s total for the trip: what they paid minus their share. Simplify debts only changes who sends money to whom, not these totals.</p>' +
+        '<details class="sp-more"><summary>Show the math for each person</summary><p class="sp-note">The amount on the right is each person’s total for the trip: what they paid minus their share. Simplify debts only changes who sends money to whom, not these totals.</p>' +
         '<div class="sp-list">' + rows.map(function (p) {
           var lab = p.up.length ? 'Gets back' : p.dn.length ? 'Owes' : 'All square';
           return '<div class="sp-p ' + (p.up.length ? 'up' : p.dn.length ? 'dn' : 'sq') + '"><span class="sp-av" style="background:' + COL[p.k % COL.length] + '">' + esc(p.n.charAt(0)) + '</span>' +
-            '<div class="sp-pn"><b>' + esc(p.n) + (p.n === me ? ' <i>(you)</i>' : '') + '</b><span class="sp-ps">Paid ' + fmtO(R.paid[p.n]) + ' · Their share ' + fmtO(R.share[p.n]) + '</span>' + (pays[p.n] || []).map(function (t) { return '<span>Pays ' + esc(t.to) + ' ' + money(t.amount, t.cur) + ' <button class="sp-paid" data-k="' + t.k + '">Mark paid</button></span>'; }).join('') +
+            '<div class="sp-pn"><b>' + esc(p.n) + (p.n === me ? ' <i>(you)</i>' : '') + '</b><span class="sp-ps">Paid ' + fmtO(R.paid[p.n]) + ' · Their share ' + fmtO(R.share[p.n]) + '</span>' + (pays[p.n] || []).map(function (t) { return '<span>Pays ' + esc(t.to) + ' ' + money(t.amount, t.cur) + '</span>'; }).join('') +
             M.getsFor(plan, p.n).map(function (t) { return '<span class="sp-get">Gets ' + money(t.amount, t.cur) + ' from ' + esc(t.from) + '</span>'; }).join('') +
             M.sumLine(plan, p.n, money).map(function (l) { return '<span class="sp-net">' + esc(l) + '</span>'; }).join('') + '</div>' +
             '<div class="sp-pa">' + (p.up.length ? '<span>Gets back in total</span>' + p.up.map(function (a) { return '<b class="g">' + a + '</b>'; }).join('') : '') + (p.dn.length ? '<span>Owes in total</span>' + p.dn.map(function (a) { return '<b class="o">' + a + '</b>'; }).join('') : '') + (!p.up.length && !p.dn.length ? '<span>' + lab + '</span>' : '') + '</div></div>';
-        }).join('') + '</div><p class="small">Pay however you like, then tap Mark paid.</p>'
+        }).join('') + '</div></details>'
       : (TAB.length ? '<div class="sp-list">' + TAB.slice().reverse().map(function (it) {
           var to = M.splitOf(it, GROUP), back = M.isRepay(it), payer = M.canon(it.paidBy, GROUP);
           return '<div class="sp-row"><div><b>' + esc(back ? 'Settled up' : it.what) + '</b><span>' + (back ? esc(payer) + ' paid ' + esc(to[0]) + ' back' : esc(payer) + ' paid · ' + (it.split && it.split.length ? esc(to.join(', ')) : 'everyone') + ' · ' + M.eachText(it, GROUP, money)) + '</span></div>' +

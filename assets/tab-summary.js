@@ -6,7 +6,7 @@
 
   function draw(d) {
     var cats = d.cats.length, ppl = d.people || [];
-    var lines = ppl.reduce(function (n, p) { return n + 2 + d.plan.filter(function (t) { return t.from === p.name || t.to === p.name; }).length; }, 0);
+    var lines = d.plan.length + 2 * ppl.length + 2;
     var H = Math.max(1350, 760 + lines * 56 + ppl.length * 40 + cats * 70 + 200);
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d');
@@ -25,22 +25,22 @@
     x.fillStyle = 'rgba(244,241,234,0.65)'; x.font = '400 28px ' + SANS; x.fillText((d.per && d.per.length ? d.per.join(' + ') + ' each · ' : '') + 'split between ' + d.n, PAD + 40, y + 205);
     y += cardH + 80;
 
-    // each person: what they get back or owe, and from / to whom
-    x.fillStyle = INK; x.font = '400 40px ' + SANS; x.fillText('Who gets what', PAD, y); y += 30;
-    ppl.forEach(function (p) {
+    // who sends how much to whom: the one thing everyone needs
+    x.fillStyle = INK; x.font = '400 40px ' + SANS; x.fillText('Who sends what', PAD, y); y += 30;
+    var names = ppl.map(function (p) { return p.name; });
+    d.plan.forEach(function (t) { if (names.indexOf(t.from) < 0) names.push(t.from); if (names.indexOf(t.to) < 0) names.push(t.to); });
+    var senders = names.filter(function (n) { return d.plan.some(function (t) { return t.from === n; }); }), idle = names.filter(function (n) { return senders.indexOf(n) < 0; });
+    if (!senders.length) { y += 70; x.fillStyle = MUTED; x.font = '400 30px ' + SANS; x.fillText('Everyone’s square. Nothing to send.', PAD, y); }
+    senders.forEach(function (n) {
       y += 40; rule(x, y - 6); y += 58;
-      x.fillStyle = INK; x.font = '400 36px ' + SANS; x.fillText(p.name, PAD, y);
-      var st = p.up.length ? 'Gets back ' + p.up.join(' + ') : p.down.length ? 'Owes ' + p.down.join(' + ') : 'All square';
-      x.textAlign = 'right'; x.fillStyle = p.up.length ? '#3E6E5A' : p.down.length ? '#9E4C76' : MUTED; x.font = '400 34px ' + SANS; x.fillText(st, W - PAD, y); x.textAlign = 'left';
-      if (p.paid) { y += 44; x.fillStyle = MUTED; x.font = '400 26px ' + SANS; x.fillText('Paid ' + p.paid + '  ·  Their share ' + p.share, PAD, y); }
-      if (p.up.length && p.down.length) { y += 46; x.textAlign = 'right'; x.fillStyle = '#9E4C76'; x.fillText('Owes ' + p.down.join(' + '), W - PAD, y); x.textAlign = 'left'; }
+      x.fillStyle = INK; x.font = '400 36px ' + SANS; x.fillText(n + ' sends', PAD, y);
       d.plan.forEach(function (t) {
-        if (t.to !== p.name && t.from !== p.name) return;
-        y += 50; x.fillStyle = MUTED; x.font = '400 28px ' + SANS;
-        x.fillText(t.to === p.name ? 'From ' + t.from : 'Pays ' + t.to, PAD + 28, y);
-        x.textAlign = 'right'; x.fillText(t.amount, W - PAD, y); x.textAlign = 'left';
+        if (t.from !== n) return;
+        y += 54; x.fillStyle = INK; x.font = '400 30px ' + SANS; x.fillText(t.to, PAD + 28, y);
+        x.textAlign = 'right'; x.fillStyle = '#9E4C76'; x.font = '550 30px ' + SANS; x.fillText(t.amount, W - PAD, y); x.textAlign = 'left';
       });
     });
+    if (senders.length && idle.length) { y += 40; rule(x, y - 6); y += 54; x.fillStyle = MUTED; x.font = '400 28px ' + SANS; x.fillText('Nothing to send: ' + idle.join(', '), PAD, y); }
     rule(x, y + 30); y += 120;
 
     // where it went
@@ -55,8 +55,11 @@
       });
       y += 60;
     }
-    x.fillStyle = MUTED; x.font = '400 24px ' + SANS; x.fillText('openedition.vercel.app', PAD, H - PAD + 20);
-    return c;
+    // footer, then trim the canvas to what was drawn
+    y += 40; x.fillStyle = MUTED; x.font = '400 24px ' + SANS; x.fillText('openedition.vercel.app', PAD, y);
+    var out = document.createElement('canvas'); out.width = W; out.height = Math.min(H, y + PAD);
+    out.getContext('2d').drawImage(c, 0, 0);
+    return out;
   }
   function rule(x, y) { x.fillStyle = LINE; x.fillRect(PAD, y, W - PAD * 2, 2); }
   function round(x, l, t, w, h, r) { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); }

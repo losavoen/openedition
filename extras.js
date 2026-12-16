@@ -287,21 +287,28 @@
       tabPeople = people.map(function (p) { return { name: p.n, up: p.up, down: p.down, paid: p.paid, share: p.share }; });
       var plans = {}; plan.forEach(function (p, k) { p.k = k; (plans[p.from] = plans[p.from] || []).push(p); });
       tabPlan = plan;
+      // The main thing everyone needs: who sends how much to whom.
+      var order = GROUP.concat(R.people.filter(function (n) { return GROUP.indexOf(n) < 0; }));
+      var senders = order.filter(function (n) { return plans[n]; }), idle = order.filter(function (n) { return !plans[n]; });
+      var sendsHtml = '<div class="tb-send"><p class="mono cap">Who sends what</p>' + (plan.length ?
+        senders.map(function (n) { return '<div class="tb-sr"><b class="tb-sn">' + esc(n) + ' sends</b>' + plans[n].map(function (t) { return '<div class="tb-sl"><span>' + esc(t.to) + '</span><b>' + esc(money(t.amount, t.cur)) + '</b><button type="button" data-paid="' + t.k + '">Mark paid</button></div>'; }).join('') + '</div>'; }).join('') +
+        (idle.length ? '<p class="tb-none">Nothing to send: ' + esc(idle.join(', ')) + '.</p>' : '')
+        : '<p class="tb-none">Everyone’s square. Nothing to send.</p>') + '</div>';
       $('tab-balances').innerHTML = !items.length ? '<p class="mono cap">Nothing on the tab yet.</p>' :
         '<div class="tb-sum"><span class="mono cap">Total spent</span><p class="tb-total">' + (totals.length ? totals.map(esc).join('<i> + </i>') : '$0') + '</p><span class="cap">' + spentN + (spentN === 1 ? ' expense' : ' expenses') + ' · split between ' + tabNames.length + '</span><button type="button" class="tb-dl" id="tab-dl">Download summary</button><a class="tb-dl" href="/report?cad=' + (tabCad ? 1 : 0) + '&simple=' + (tabSimple ? 1 : 0) + '">Full report</a></div>' +
         '<div class="tb-seg" role="tablist"><button type="button" role="tab" data-v="people"' + (tabView === 'people' ? ' class="on" aria-selected="true"' : '') + '>Balances</button><button type="button" role="tab" data-v="exp"' + (tabView === 'exp' ? ' class="on" aria-selected="true"' : '') + '>Expenses</button><button type="button" role="tab" data-v="cat"' + (tabView === 'cat' ? ' class="on" aria-selected="true"' : '') + '>Breakdown</button></div>' +
         (tabView === 'cat' ? breakdown(items) : '') +
-        '<div class="tb-people"' + (tabView === 'people' ? '' : ' hidden') + '>' +
+        '<div class="tb-people"' + (tabView === 'people' ? '' : ' hidden') + '>' + sendsHtml +
         '<label class="tb-sw"><span><b>Simplify debts</b><i>' + (tabSimple ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="tab-simple"' + (tabSimple ? ' checked' : '') + '><em></em></label>' +
-        (hasUsd ? '<label class="tb-sw"><span><b>Settle everything in CAD</b><i>' + (tabCad ? 'USD converted at US$1 = CA$' + window.OETabMath.RATE + ', so it’s one payment.' : 'USD and CAD settle separately.') + '</i></span><input type="checkbox" id="tab-cad"' + (tabCad ? ' checked' : '') + '><em></em></label>' : '') + '<p class="tb-note">The amount on the right is each person’s total for the trip: what they paid minus their share. Simplify debts only changes who sends money to whom, not these totals.</p>' + people.map(function (p) {
+        (hasUsd ? '<label class="tb-sw"><span><b>Settle everything in CAD</b><i>' + (tabCad ? 'USD converted at US$1 = CA$' + window.OETabMath.RATE + ', so it’s one payment.' : 'USD and CAD settle separately.') + '</i></span><input type="checkbox" id="tab-cad"' + (tabCad ? ' checked' : '') + '><em></em></label>' : '') + '<details class="tb-more"><summary>Show the math for each person</summary><p class="tb-note">The amount on the right is each person’s total for the trip: what they paid minus their share. Simplify debts only changes who sends money to whom, not these totals.</p>' + people.map(function (p) {
           var g = p.up.map(function (a) { return '<b class="g">' + esc(a) + '</b>'; }).join(''), o = p.down.map(function (a) { return '<b class="o">' + esc(a) + '</b>'; }).join('');
           var amounts = (g ? '<span class="mono cap">Gets back in total</span>' + g : '') + (o ? '<span class="mono cap">Owes in total</span>' + o : '') + (!g && !o ? '<span class="mono cap">All square</span>' : '');
-          var pays = (plans[p.n] || []).map(function (t) { return '<span class="tb-pay">Pays ' + esc(t.to) + ' ' + esc(money(t.amount, t.cur)) + ' <button type="button" data-paid="' + t.k + '">Mark paid</button></span>'; }).join('') +
+          var pays = (plans[p.n] || []).map(function (t) { return '<span class="tb-pay">Pays ' + esc(t.to) + ' ' + esc(money(t.amount, t.cur)) + '</span>'; }).join('') +
             window.OETabMath.getsFor(plan, p.n).map(function (t) { return '<span class="tb-get">Gets ' + esc(money(t.amount, t.cur)) + ' from ' + esc(t.from) + '</span>'; }).join('') +
             window.OETabMath.sumLine(plan, p.n, money).map(function (l) { return '<span class="tb-net">' + esc(l) + '</span>'; }).join('');
           return '<div class="tb-p' + (p.up.length ? ' up' : p.down.length ? ' down' : ' sq') + '"><span class="tb-av" style="background:' + COL[p.k % COL.length] + '">' + esc(p.n.charAt(0)) + '</span>' +
             '<div class="tb-n"><b>' + esc(p.n) + '</b><span class="tb-ps">Paid ' + esc(p.paid) + ' · Their share ' + esc(p.share) + '</span>' + (pays || '') + '</div><div class="tb-a">' + amounts + '</div></div>';
-        }).join('') + '</div>';
+        }).join('') + '</details></div>';
       $('tab-list').hidden = tabView !== 'exp';
       $('tab-list').innerHTML = items.length ? items.slice().reverse().map(function (it) {
         var ppl = window.OETabMath.splitOf(it, GROUP), c = curOf(it);
