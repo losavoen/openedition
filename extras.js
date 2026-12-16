@@ -181,6 +181,7 @@
   function tabTokens() { try { return JSON.parse(localStorage.getItem('oe-tab') || '{}'); } catch (e) { return {}; } }
   function saveToken(id, t) { try { var o = tabTokens(); o[id] = t; localStorage.setItem('oe-tab', JSON.stringify(o)); } catch (e) {} }
   var tabSimple = (function () { try { return localStorage.getItem('oe-simplify') !== '0'; } catch (e) { return true; } })(), tabCat = 'Other', tabCatTouched = false;
+  var tabCad = (function () { try { return localStorage.getItem('oe-cad') === '1'; } catch (e) { return false; } })();
   // Without simplifying: everyone pays each person they owe directly (two-way debts netted).
   function pairwise(items) {
     var d = {};
@@ -270,7 +271,8 @@
       var items = j.items || [], mine = tabTokens();
       tabItems = items;
       var back = function (it) { return /^Paid back/.test(it.what); };
-      var R = window.OETabMath.compute(items, { group: tabNames, simplify: tabSimple });
+      var hasUsd = items.some(function (it) { return it.currency !== 'CAD'; });
+      var R = window.OETabMath.compute(items, { group: tabNames, simplify: tabSimple, into: tabCad && hasUsd ? 'CAD' : null });
       tabR = R;
       var plan = R.plan, totals = R.curs.filter(function (c) { return R.total[c]; }).map(function (c) { return money(R.total[c], c); });
       var amts = function (o, sign) { return R.curs.filter(function (c) { return sign * ((o || {})[c] || 0) > 0.004; }).map(function (c) { return money(sign * o[c], c); }); };
@@ -289,7 +291,8 @@
         '<div class="tb-seg" role="tablist"><button type="button" role="tab" data-v="people"' + (tabView === 'people' ? ' class="on" aria-selected="true"' : '') + '>Balances</button><button type="button" role="tab" data-v="exp"' + (tabView === 'exp' ? ' class="on" aria-selected="true"' : '') + '>Expenses</button><button type="button" role="tab" data-v="cat"' + (tabView === 'cat' ? ' class="on" aria-selected="true"' : '') + '>Breakdown</button></div>' +
         (tabView === 'cat' ? breakdown(items) : '') +
         '<div class="tb-people"' + (tabView === 'people' ? '' : ' hidden') + '>' +
-        '<label class="tb-sw"><span><b>Simplify debts</b><i>' + (tabSimple ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="tab-simple"' + (tabSimple ? ' checked' : '') + '><em></em></label>' + people.map(function (p) {
+        '<label class="tb-sw"><span><b>Simplify debts</b><i>' + (tabSimple ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="tab-simple"' + (tabSimple ? ' checked' : '') + '><em></em></label>' +
+        (hasUsd ? '<label class="tb-sw"><span><b>Settle everything in CAD</b><i>' + (tabCad ? 'USD converted at US$1 = CA$' + window.OETabMath.RATE + ', so it’s one payment.' : 'USD and CAD settle separately.') + '</i></span><input type="checkbox" id="tab-cad"' + (tabCad ? ' checked' : '') + '><em></em></label>' : '') + people.map(function (p) {
           var g = p.up.map(function (a) { return '<b class="g">' + esc(a) + '</b>'; }).join(''), o = p.down.map(function (a) { return '<b class="o">' + esc(a) + '</b>'; }).join('');
           var amounts = (g ? '<span class="mono cap">Gets back</span>' + g : '') + (o ? '<span class="mono cap">Owes</span>' + o : '') + (!g && !o ? '<span class="mono cap">All square</span>' : '');
           var pays = (plans[p.n] || []).map(function (t) { return '<span class="tb-pay">Pays ' + esc(t.to) + ' ' + esc(money(t.amount, t.cur)) + ' <button type="button" data-paid="' + t.k + '">Mark paid</button></span>'; }).join('');
@@ -334,7 +337,7 @@
     $('tab-cat').innerHTML = CATS.map(function (c) { return '<button type="button" class="pill" data-c="' + esc(c) + '" aria-pressed="false">' + esc(c) + '</button>'; }).join(''); setCatPills('Other');
     $('tab-cat').addEventListener('click', function (e) { var c = e.target.getAttribute && e.target.getAttribute('data-c'); if (!c) return; tabCatTouched = true; setCatPills(c); });
     f.what.addEventListener('input', function () { if (!tabCatTouched) setCatPills(guessCat(f.what.value)); });
-    $('tab-balances').addEventListener('change', function (e) { if (e.target.id !== 'tab-simple') return; tabSimple = e.target.checked; try { localStorage.setItem('oe-simplify', tabSimple ? '1' : '0'); } catch (x) {} loadTab(); });
+    $('tab-balances').addEventListener('change', function (e) { if (e.target.id === 'tab-cad') { tabCad = e.target.checked; try { localStorage.setItem('oe-cad', tabCad ? '1' : '0'); } catch (x) {} loadTab(); return; } if (e.target.id !== 'tab-simple') return; tabSimple = e.target.checked; try { localStorage.setItem('oe-simplify', tabSimple ? '1' : '0'); } catch (x) {} loadTab(); });
     $('tab-balances').addEventListener('click', function (e) {
       if (e.target.id === 'tab-dl') {
         if (!window.OETabSummary) return; var bt = e.target; bt.textContent = 'Making it…';

@@ -418,7 +418,8 @@
   // ---------- Split: the shared tab ----------
   // Every expense is split evenly between the people ticked. Paying someone back is saved as a small expense
   // from the payer to the person they paid, so the balances always add up. Nothing moves money; it's the record.
-  var TAB = null, SPV = 'people', SIMPLE = store.get('simplify', true) !== false;
+  var TAB = null, SPV = 'people', SIMPLE = store.get('simplify', true) !== false, CAD = store.get('cad', false) === true;
+  function hasUsd() { return (TAB || []).some(function (it) { return it.currency !== 'CAD'; }); }
   function myFirst() { return S.name ? window.OETabMath.canon(S.name, window.OETabMath.GROUP) : ''; }
   // Expenses are in USD or CAD. Each currency settles on its own, so nobody has to agree on an exchange rate.
   var money = function (n, cur) { return (cur === 'CAD' ? 'CA$' : '$') + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ''); };
@@ -440,7 +441,7 @@
   function curs() { var c = ['USD', 'CAD'].filter(function (k) { return (TAB || []).some(function (it) { return curOf(it) === k; }); }); return c.length ? c : ['USD']; }
   // All the money math lives in /assets/tab-math.js, shared with the website and the summary image.
   var M = window.OETabMath, GROUP = M.GROUP;
-  function tabMath() { return M.compute(TAB || [], { group: GROUP, simplify: SIMPLE }); }
+  function tabMath() { return M.compute(TAB || [], { group: GROUP, simplify: SIMPLE, into: CAD && hasUsd() ? 'CAD' : null }); }
   function people() { return tabMath().people; }
   function loadTab() {
     // Preview shows no money at all; the demo tab is only for screen recordings (?shot).
@@ -478,6 +479,7 @@
       '<div class="sp-seg" role="tablist"><button role="tab" data-v="people"' + (SPV === 'people' ? ' class="on"' : '') + '>Balances</button><button role="tab" data-v="exp"' + (SPV === 'exp' ? ' class="on"' : '') + '>Expenses</button><button role="tab" data-v="cat"' + (SPV === 'cat' ? ' class="on"' : '') + '>Breakdown</button></div>' +
       (SPV === 'cat' ? breakdown(R) : SPV === 'people' ?
         '<label class="sp-sw"><span><b>Simplify debts</b><i>' + (SIMPLE ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="sp-simple"' + (SIMPLE ? ' checked' : '') + '><em></em></label>' +
+        (hasUsd() ? '<label class="sp-sw"><span><b>Settle everything in CAD</b><i>' + (CAD ? 'USD converted at US$1 = CA$' + M.RATE + ', so it’s one payment.' : 'USD and CAD settle separately.') + '</i></span><input type="checkbox" id="sp-cad"' + (CAD ? ' checked' : '') + '><em></em></label>' : '') +
         '<div class="sp-list">' + rows.map(function (p) {
           var lab = p.up.length ? 'Gets back' : p.dn.length ? 'Owes' : 'All square';
           return '<div class="sp-p ' + (p.up.length ? 'up' : p.dn.length ? 'dn' : 'sq') + '"><span class="sp-av" style="background:' + COL[p.k % COL.length] + '">' + esc(p.n.charAt(0)) + '</span>' +
@@ -492,6 +494,7 @@
       '</div>';
     $$('.sp-edit', el).forEach(function (bt) { bt.onclick = function () { var it = TAB.filter(function (x) { return x.id === bt.getAttribute('data-id'); })[0]; if (it) addExpense(it); }; });
     if ($('#sp-copy')) $('#sp-copy').onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(TXT) : Promise.reject()).then(function () { toast('Copied'); }).catch(function () { toast('Couldn’t copy'); }); };
+    if ($('#sp-cad')) $('#sp-cad').onchange = function () { CAD = this.checked; store.set('cad', CAD); renderSplit(); };
     if ($('#sp-simple')) $('#sp-simple').onchange = function () { SIMPLE = this.checked; store.set('simplify', SIMPLE); renderSplit(); };
     if ($('#sp-dl')) $('#sp-dl').onclick = function () {
       if (!window.OETabSummary) return; var bt = this; bt.textContent = 'Making it…';

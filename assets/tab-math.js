@@ -5,6 +5,19 @@
 (function (root) {
   var GROUP = ['Ilelosa', 'Sayo', 'Simi', 'Chiara', 'Nicole'];
   var CURS = ['USD', 'CAD'];
+  // Fixed rate for settling everything in one currency: US$1 = CA$1.4469.
+  var RATE = 1.4469;
+  // Turn every item into one currency (opts.into) so people can pay in one go.
+  function convert(items, into, rate) {
+    if (!into) return items;
+    rate = rate || RATE;
+    return items.map(function (it) {
+      var c = curOf(it); if (c === into) return it;
+      var o = {}; for (var k in it) o[k] = it[k];
+      o.amount = into === 'CAD' ? (Number(it.amount) || 0) * rate : (Number(it.amount) || 0) / rate;
+      o.currency = into; return o;
+    });
+  }
   var cents = function (n) { return Math.round(n * 100) / 100; };
 
   function canon(name, group) {
@@ -23,6 +36,7 @@
 
   function compute(items, opts) {
     opts = opts || {};
+    items = convert(items || [], opts.into, opts.rate);
     var group = opts.group || GROUP;
     var people = group.slice();
     var add = function (n) { if (n && people.indexOf(n) < 0) people.push(n); };
@@ -88,5 +102,5 @@
     return out;
   }
 
-  root.OETabMath = { GROUP: GROUP, canon: canon, compute: compute, splitOf: splitOf, curOf: curOf, isRepay: isRepay, cents: cents };
+  root.OETabMath = { RATE: RATE, convert: convert, GROUP: GROUP, canon: canon, compute: compute, splitOf: splitOf, curOf: curOf, isRepay: isRepay, cents: cents };
 })(typeof window !== 'undefined' ? window : globalThis);
