@@ -155,7 +155,7 @@
   }
 
   // The tab: shared costs logged during the trip, settled into who-owes-who.
-  var tabNames = [], tabSplit = null, tabView = 'people', tabPlan = [], tabItems = [], tabEdit = null, tabPeople = [], tabR = null;
+  var tabNames = ['Ilelosa', 'Sayo', 'Simi', 'Chiara', 'Nicole'], tabSplit = null, tabView = 'people', tabPlan = [], tabItems = [], tabEdit = null, tabPeople = [], tabR = null;
   // USD or CAD per item; each currency settles on its own.
   var tabCur = 'USD';
   function money(n, cur) { return (cur === 'CAD' ? 'CA$' : '$') + (Math.round(n * 100) / 100).toFixed(2); }
@@ -234,6 +234,7 @@
   var tabTxt = '';
   // Totals, per person and category sums for the shareable summary image.
   function summaryData(items, plan) {
+    if (tabCad) items = window.OETabMath.convert(items, 'CAD'); // same currency as the balances on the image
     var its = items.filter(function (it) { return !/^Paid back/.test(it.what); }), C = ['USD', 'CAD'], by = {}, tot = {};
     its.forEach(function (it) { var k = catOf(it), c = curOf(it); by[k] = by[k] || {}; by[k][c] = (by[k][c] || 0) + it.amount; tot[c] = (tot[c] || 0) + it.amount; });
     var fmt = function (o) { return C.filter(function (c) { return o[c]; }).map(function (c) { return money(o[c], c); }).join(' + '); };
@@ -255,7 +256,7 @@
     var fmt = function (o) { return C.filter(function (c) { return o[c]; }).map(function (c) { return money(o[c], c); }).join(' + '); };
     var main = C.filter(function (c) { return tot[c]; })[0];
     var keys = CATS.filter(function (k) { return by[k]; }).sort(function (a, b) { return (by[b].sum[main] || 0) - (by[a].sum[main] || 0); });
-    var R = tabR || window.OETabMath.compute(items, { group: tabNames });
+    var R = window.OETabMath.compute(items, { group: GROUP }); // original currencies, same as the categories below
     var shares = R.people.map(function (p) { return '<div class="tb-ci"><span>' + esc(p) + '</span><span>' + esc(fmt(R.share[p] || {}) || '$0') + '</span></div>'; }).join('');
     tabTxt = 'Open Edition · Miami Art Week\nTotal: ' + fmt(tot) + '\nEach person’s share: ' + R.people.map(function (p) { return p + ' ' + (fmt(R.share[p] || {}) || '$0'); }).join(', ') + '\n\n' + keys.map(function (k) { return k + ': ' + fmt(by[k].sum) + '\n' + by[k].items.map(function (it) { return '  ' + it.what + ' · ' + money(it.amount, curOf(it)) + ' (' + first(it.paidBy) + ')'; }).join('\n'); }).join('\n\n');
     return '<div class="tb-bd"><div class="tb-cat"><div class="tb-cath"><b>Each person’s share</b></div>' + shares + '</div>' + keys.map(function (k) {
@@ -272,7 +273,7 @@
       tabItems = items;
       var back = function (it) { return /^Paid back/.test(it.what); };
       var hasUsd = items.some(function (it) { return it.currency !== 'CAD'; });
-      var R = window.OETabMath.compute(items, { group: tabNames, simplify: tabSimple, into: tabCad && hasUsd ? 'CAD' : null });
+      var R = window.OETabMath.compute(items, { group: GROUP, simplify: tabSimple, into: tabCad && hasUsd ? 'CAD' : null });
       tabR = R;
       var plan = R.plan, totals = R.curs.filter(function (c) { return R.total[c]; }).map(function (c) { return money(R.total[c], c); });
       var amts = function (o, sign) { return R.curs.filter(function (c) { return sign * ((o || {})[c] || 0) > 0.004; }).map(function (c) { return money(sign * o[c], c); }); };
@@ -303,8 +304,8 @@
         }).join('') + '</div>';
       $('tab-list').hidden = tabView !== 'exp';
       $('tab-list').innerHTML = items.length ? items.slice().reverse().map(function (it) {
-        var ppl = uniq(it.split && it.split.length ? it.split : tabNames), c = curOf(it);
-        var sub = back(it) ? first(it.paidBy) + ' paid ' + ppl[0] + ' back' : first(it.paidBy) + ' paid · ' + (it.split && it.split.length ? ppl.join(', ') : 'everyone') + ' · ' + money(it.amount / ppl.length, c) + ' each';
+        var ppl = window.OETabMath.splitOf(it, GROUP), c = curOf(it);
+        var sub = back(it) ? first(it.paidBy) + ' paid ' + ppl[0] + ' back' : first(it.paidBy) + ' paid · ' + (it.split && it.split.length ? ppl.join(', ') : 'everyone') + ' · ' + window.OETabMath.eachText(it, GROUP, money);
         return '<div class="tb-e"><div><b>' + esc(back(it) ? 'Settled up' : it.what) + '</b><span class="cap">' + esc(sub) + '</span></div><div class="tb-ea"><b>' + esc(money(it.amount, c)) + '</b>' + ('<span class="tb-acts">' + (back(it) ? '' : '<button type="button" data-edit="' + esc(it.id) + '">Edit</button>') + '<button type="button" data-del="' + esc(it.id) + '">Remove</button></span>') + '</div></div>';
       }).join('') : '';
     }).catch(function () {});

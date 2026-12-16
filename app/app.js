@@ -477,7 +477,7 @@
         '<p class="sp-sub">' + spent + (spent === 1 ? ' expense' : ' expenses') + ' · split between ' + GROUP.length + (me ? ' · ' + esc(myLine) : '') + '</p>' +
         '<div class="sp-btns"><button class="btn" id="sp-add">Add an expense</button>' + (spent ? '<button class="btn ghost light" id="sp-dl">Download summary</button><a class="btn ghost light" href="/report?cad=' + (CAD ? 1 : 0) + '&simple=' + (SIMPLE ? 1 : 0) + (GROUP.indexOf(me) > -1 ? '&for=' + encodeURIComponent(me) : '') + '">' + (GROUP.indexOf(me) > -1 ? 'My report' : 'Full report') + '</a>' : '') + '</div></section>' +
       '<div class="sp-seg" role="tablist"><button role="tab" data-v="people"' + (SPV === 'people' ? ' class="on"' : '') + '>Balances</button><button role="tab" data-v="exp"' + (SPV === 'exp' ? ' class="on"' : '') + '>Expenses</button><button role="tab" data-v="cat"' + (SPV === 'cat' ? ' class="on"' : '') + '>Breakdown</button></div>' +
-      (SPV === 'cat' ? breakdown(R) : SPV === 'people' ?
+      (SPV === 'cat' ? breakdown(M.compute(TAB, { group: GROUP })) : SPV === 'people' ?
         '<label class="sp-sw"><span><b>Simplify debts</b><i>' + (SIMPLE ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="sp-simple"' + (SIMPLE ? ' checked' : '') + '><em></em></label>' +
         (hasUsd() ? '<label class="sp-sw"><span><b>Settle everything in CAD</b><i>' + (CAD ? 'USD converted at US$1 = CA$' + M.RATE + ', so it’s one payment.' : 'USD and CAD settle separately.') + '</i></span><input type="checkbox" id="sp-cad"' + (CAD ? ' checked' : '') + '><em></em></label>' : '') +
         '<p class="sp-note">The amount on the right is each person’s total for the trip: what they paid minus their share. Simplify debts only changes who sends money to whom, not these totals.</p>' +
@@ -491,7 +491,7 @@
         }).join('') + '</div><p class="small">Pay however you like, then tap Mark paid.</p>'
       : (TAB.length ? '<div class="sp-list">' + TAB.slice().reverse().map(function (it) {
           var to = M.splitOf(it, GROUP), back = M.isRepay(it), payer = M.canon(it.paidBy, GROUP);
-          return '<div class="sp-row"><div><b>' + esc(back ? 'Settled up' : it.what) + '</b><span>' + (back ? esc(payer) + ' paid ' + esc(to[0]) + ' back' : esc(payer) + ' paid · ' + (it.split && it.split.length ? esc(to.join(', ')) : 'everyone') + ' · ' + money(it.amount / to.length, curOf(it)) + ' each') + '</span></div>' +
+          return '<div class="sp-row"><div><b>' + esc(back ? 'Settled up' : it.what) + '</b><span>' + (back ? esc(payer) + ' paid ' + esc(to[0]) + ' back' : esc(payer) + ' paid · ' + (it.split && it.split.length ? esc(to.join(', ')) : 'everyone') + ' · ' + M.eachText(it, GROUP, money)) + '</span></div>' +
             '<div class="sp-end"><span>' + money(it.amount, curOf(it)) + '</span>' + ('<span class="sp-acts">' + (back ? '' : '<button class="sp-edit" data-id="' + esc(it.id) + '">Edit</button>') + '<button class="sp-del" data-id="' + esc(it.id) + '">Remove</button></span>') + '</div></div>';
         }).join('') + '</div>' : '<p class="small">Nothing yet. Add the first one: groceries, an Uber, a dinner.</p>')) +
       '</div>';
@@ -501,7 +501,7 @@
     if ($('#sp-simple')) $('#sp-simple').onchange = function () { SIMPLE = this.checked; store.set('simplify', SIMPLE); renderSplit(); };
     if ($('#sp-dl')) $('#sp-dl').onclick = function () {
       if (!window.OETabSummary) return; var bt = this; bt.textContent = 'Making it…';
-      var its = TAB.filter(function (x) { return !/^Paid back/.test(x.what); }), by = {}, tot = {};
+      var its = M.convert(TAB, CAD && hasUsd() ? 'CAD' : null).filter(function (x) { return !/^Paid back/.test(x.what); }), by = {}, tot = {};
       its.forEach(function (it) { var k = catOf(it), c = curOf(it); by[k] = by[k] || {}; by[k][c] = (by[k][c] || 0) + it.amount; tot[c] = (tot[c] || 0) + it.amount; });
       var CC = C.filter(function (c) { return tot[c]; }), main = CC[0], fmt = function (o) { return CC.filter(function (c) { return o[c]; }).map(function (c) { return money(o[c], c); }).join(' + '); };
       window.OETabSummary.share({

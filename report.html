@@ -50,6 +50,14 @@ tr.sum td{border-bottom:0;border-top:1px solid var(--ink);font-weight:550}
 .pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--sage);margin-left:6px;vertical-align:2px}
 .empty{color:var(--mute);font-size:14px;padding:8px 0}
 .msg{margin-top:40px;color:var(--mute)}
+.why{color:var(--mute);font-size:12.5px;line-height:1.45;max-width:46ch}
+.story{font-size:15px;line-height:1.6;margin:6px 0 2px;max-width:66ch}
+ul.rules{margin:6px 0 0;padding-left:18px;font-size:15px;line-height:1.6;max-width:68ch}
+ul.rules li{margin-bottom:6px}
+.chk{list-style:none;margin:8px 0 0;padding:0;font-size:15px;line-height:1.5}
+.chk li{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.chk i{font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;margin-top:1px}
+.chk .ok i{background:var(--sage);color:var(--green)}.chk .bad i{background:var(--rose-bg);color:var(--rose)}.chk .info i{background:#EFE9DD;color:var(--mute)}
 .for{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0}
 .for span{width:100%;margin-bottom:2px}
 .for button{font:inherit;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid var(--rule);background:#fff;color:var(--ink);cursor:pointer}
@@ -125,6 +133,19 @@ tr.sum td{border-bottom:0;border-top:1px solid var(--ink);font-weight:550}
     var spend = rows.filter(function (r) { return !r.back; }), repay = rows.filter(function (r) { return r.back; });
     var origAmt = function (r) { return r.orig && cur(r.orig) !== r.c ? ' <span class="small">(' + money(Number(r.orig.amount), cur(r.orig)) + ')</span>' : ''; };
     var who = function (r) { return r.to.length === G.length ? 'Everyone (5)' : r.to.join(', ') + ' (' + r.to.length + ')'; };
+    // Plain-words working for one person's share of one expense.
+    var how = function (r, n) {
+      var parts = [];
+      if (r.orig && cur(r.orig) !== r.c) parts.push(money(Number(r.orig.amount), cur(r.orig)) + ' × ' + M.RATE + ' = ' + money(r.amt, r.c));
+      if (r.to.length === 1) parts.push('only ' + r.to[0] + ', so the full amount');
+      else {
+        var vals = r.to.map(function (x) { return Math.round(r.sh[x] * 100); }), lo = Math.min.apply(null, vals), hi = Math.max.apply(null, vals);
+        if (lo === hi) parts.push(money(r.amt, r.c) + ' ÷ ' + r.to.length + ' = ' + money(r.sh[n], r.c));
+        else { var extra = r.to.filter(function (x) { return Math.round(r.sh[x] * 100) === hi; }); parts.push(money(r.amt, r.c) + ' ÷ ' + r.to.length + ' doesn’t split evenly to the cent, so ' + extra.join(', ') + (extra.length === 1 ? ' pays' : ' pay') + ' ' + money(hi / 100, r.c) + ' and the others ' + money(lo / 100, r.c)); }
+      }
+      return parts.join(' · ');
+    };
+    var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
     var people = FOR ? [FOR] : R.people;
     var mine = function (r) { return !FOR || r.payer === FOR || r.sh[FOR] != null || (r.back && r.to[0] === FOR); };
     var plan = R.plan.filter(function (t) { return !FOR || t.from === FOR || t.to === FOR; });
@@ -136,23 +157,46 @@ tr.sum td{border-bottom:0;border-top:1px solid var(--ink);font-weight:550}
     h += '<div class="for"><span class="cap">Make a report for</span>' + [''].concat(G).map(function (n) { return '<button type="button" data-for="' + esc(n) + '"' + (n === FOR ? ' class="on"' : '') + '>' + (n ? esc(n) : 'Everyone') + '</button>'; }).join('') + '</div>';
     h += '<div class="acts"><button type="button" id="pdf">Save as PDF</button><button type="button" class="ghost" id="csv">Download spreadsheet</button><a class="ghost" href="javascript:history.back()">Back to the tab</a></div>';
     h += '<p class="small">Made ' + esc(new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ' · ' + R.count + ' expenses' + (repay.length ? ' · ' + repay.length + (repay.length === 1 ? ' payment' : ' payments') + ' already made' : '') + '</p>';
-    h += '<nav class="toc"><a href="#bottom">Bottom line</a><a href="#settle">How to settle</a><a href="#people">Person by person</a><a href="#pairs">Pair by pair</a><a href="#all">Every expense</a></nav>';
+    h += '<nav class="toc"><a href="#how">How it works</a><a href="#bottom">Bottom line</a><a href="#settle">How to settle</a><a href="#people">Person by person</a><a href="#pairs">Pair by pair</a><a href="#all">Every expense</a><a href="#checks">Checks</a></nav>';
+    h += '<section id="how"><h2>How the math works</h2><ul class="rules">' +
+      '<li><b>Each expense is split evenly</b> between the people it was split with (“Everyone” means all five). When it doesn’t divide to the cent, the leftover cent goes to the first name, so the shares always add up exactly to what was paid.</li>' +
+      '<li><b>Your result = what you paid − your share</b> of everything you were part of. If you paid more than your share, the group owes you the difference. If you paid less, you owe it.</li>' +
+      (repay.length ? '<li><b>Payments already made</b> (from “Mark paid”) move money between two people. They count toward results but not toward what we spent.</li>' : '') +
+      '<li><b>All five results add up to zero.</b> Every dollar someone gets back is a dollar someone else owes.</li>' +
+      (into ? '<li><b>USD is converted to CAD first</b>: each USD expense × ' + M.RATE + ', rounded to the cent, then split.</li>' : '<li><b>USD and CAD are kept separate.</b> Each currency is added up and settled on its own, so no exchange rate is used.</li>') +
+      '<li><b>' + (SIMPLE ? 'Simplify debts is on' : 'Simplify debts is off') + '.</b> ' + (SIMPLE ? 'Payments are combined into the fewest possible, so someone may pay a person they don’t owe directly. Each person still pays or receives exactly their result.' : 'Everyone pays back the people who actually covered them, as shown pair by pair.') + '</li></ul></section>';
 
     // 1. Bottom line
-    h += '<section id="bottom"><h2>The bottom line</h2><p class="sub">For each person: what they paid for, minus their share of everything they were part of. Positive means the group owes them; negative means they owe the group.</p>';
-    h += '<div class="tw"><table><tr><th>Person</th><th class="n">Paid</th><th class="n">Their share</th>' + (repay.length ? '<th class="n">Already sent / received</th>' : '') + '<th class="n">Result</th></tr>';
+    h += '<section id="bottom"><h2>The bottom line</h2><p class="sub">Paid − their share' + (repay.length ? ' + payments sent − payments received' : '') + ' = result. “Gets back” means the group owes them; “Owes” means they owe the group.</p>';
+    h += '<div class="tw"><table><tr><th>Person</th><th class="n">Paid</th><th class="n">Their share</th>' + (repay.length ? '<th class="n">Payments sent</th><th class="n">Payments received</th>' : '') + '<th class="n">Result</th></tr>';
     people.forEach(function (n) {
       var net = R.net[n] || {}, pos = CURS.some(function (c) { return (net[c] || 0) > 0.004; }), neg = CURS.some(function (c) { return (net[c] || 0) < -0.004; });
       var settled = {}; CURS.forEach(function (c) { var v = ((R.sent[n] || {})[c] || 0) - ((R.got[n] || {})[c] || 0); if (Math.abs(v) > 0.004) settled[c] = v; });
       var res = CURS.filter(function (c) { return Math.abs(net[c] || 0) > 0.004; }).map(function (c) { var v = net[c]; return '<span class="' + (v > 0 ? 'g' : 'o') + '">' + (v > 0 ? 'Gets back ' : 'Owes ') + money(Math.abs(v), c) + '</span>'; }).join('<br>') || 'All square';
-      h += '<tr><td>' + esc(n) + '</td><td class="n">' + fmt(R.paid[n]) + '</td><td class="n">' + fmt(R.share[n]) + '</td>' + (repay.length ? '<td class="n">' + (Object.keys(settled).length ? fmt(settled) : '—') + '</td>' : '') + '<td class="n">' + res + '</td></tr>';
+      h += '<tr><td>' + esc(n) + '</td><td class="n">' + fmt(R.paid[n]) + '</td><td class="n">' + fmt(R.share[n]) + '</td>' + (repay.length ? '<td class="n">' + ((R.sent[n] && Object.keys(R.sent[n]).length) ? fmt(R.sent[n]) : '—') + '</td><td class="n">' + ((R.got[n] && Object.keys(R.got[n]).length) ? fmt(R.got[n]) : '—') + '</td>' : '') + '<td class="n">' + res + '</td></tr>';
     });
-    if (!FOR) h += '<tr class="sum"><td>Total</td><td class="n">' + fmt(R.total) + '</td><td class="n">' + fmt(R.total) + '</td>' + (repay.length ? '<td></td>' : '') + '<td class="n">Balances to zero</td></tr>';
+    if (!FOR) h += '<tr class="sum"><td>Total</td><td class="n">' + fmt(R.total) + '</td><td class="n">' + fmt(R.total) + '</td>' + (repay.length ? '<td></td><td></td>' : '') + '<td class="n">Adds up to zero</td></tr>';
     h += '</table></div></section>';
 
     // 2. Settle up
     h += '<section id="settle"><h2>How to settle</h2><p class="sub">' + (SIMPLE ? 'Simplify debts is on: the fewest payments that square everyone up. Money can pass through someone, but nobody pays or receives more than their result above.' : 'Simplify debts is off: everyone pays back the people who actually paid for them, with two-way debts between a pair cancelled out.') + '</p>';
+    var D = M.compute(raw, { group: G, simplify: false, into: into }).plan;
+    var direct = function (a, b, c) { var v = 0; D.forEach(function (t) { if (t.cur !== c) return; if (t.from === a && t.to === b) v += t.amount; if (t.from === b && t.to === a) v -= t.amount; }); return v; };
     h += plan.length ? '<div class="tw"><table><tr><th>From</th><th>To</th><th class="n">Amount</th></tr>' + plan.map(function (t) { return '<tr><td>' + esc(t.from) + '</td><td>' + esc(t.to) + '</td><td class="n">' + money(t.amount, t.cur) + '</td></tr>'; }).join('') + '</table></div>' : '<p class="empty">Everyone is square.</p>';
+    if (SIMPLE && plan.length) {
+      // For each person: what they owe or are owed directly (pair by pair) next to the simplified payments. Both add up to their result.
+      var line = function (n, c, P) {
+        var pays = P.filter(function (t) { return t.cur === c && t.from === n; }), gets = P.filter(function (t) { return t.cur === c && t.to === n; });
+        var parts = pays.map(function (t) { return 'pays ' + t.to + ' ' + money(t.amount, c); }).concat(gets.map(function (t) { return 'gets ' + money(t.amount, c) + ' from ' + t.from; }));
+        return parts.length ? parts.join(', ') : 'nothing';
+      };
+      var cmp = [];
+      people.forEach(function (n) { R.curs.forEach(function (c) {
+        var v = (R.net[n] || {})[c] || 0; if (Math.abs(v) < 0.005) return;
+        cmp.push('<tr><td>' + esc(n) + '</td><td class="n">' + (v > 0 ? '<span class="g">Gets back ' : '<span class="o">Owes ') + money(Math.abs(v), c) + '</span></td><td class="why">' + esc(line(n, c, D)) + '</td><td class="why">' + esc(line(n, c, R.plan)) + '</td></tr>');
+      }); });
+      if (cmp.length) h += '<h3 style="margin-top:26px">Why these payments</h3><p class="sub">Paying everyone back directly would take ' + D.length + ' payment' + (D.length === 1 ? '' : 's') + '. Simplifying combines them into ' + R.plan.length + '. For each person, both ways add up to the same result, so nobody pays or gets a cent more; the money just takes a shorter route.</p><div class="tw"><table><tr><th>Person</th><th class="n">Result</th><th>Paying directly</th><th>Simplified</th></tr>' + cmp.join('') + '</table></div>';
+    }
     h += '</section>';
 
     // 3. Person by person
@@ -164,6 +208,12 @@ tr.sum td{border-bottom:0;border-top:1px solid var(--ink);font-weight:550}
       var sent = repay.filter(function (r) { return r.payer === n; }), got = repay.filter(function (r) { return r.to[0] === n; });
       var headline = CURS.filter(function (c) { return Math.abs(net[c] || 0) > 0.004; }).map(function (c) { var v = net[c]; return '<span class="' + (v > 0 ? 'g' : 'o') + '">' + (v > 0 ? 'Gets back ' : 'Owes ') + money(Math.abs(v), c) + '</span>'; }).join(' + ') || 'All square';
       h += '<div class="card" id="p-' + esc(n) + '"><div class="hd"><h3>' + esc(n) + '</h3><span class="big">' + headline + '</span></div>';
+      h += '<p class="story">' + CURS.filter(function (c) { return ((R.paid[n] || {})[c]) || ((R.share[n] || {})[c]); }).map(function (c) {
+        var p = (R.paid[n] || {})[c] || 0, s2 = (R.share[n] || {})[c] || 0, np = paidRows.filter(function (r) { return r.c === c; }).length, ni = inRows.filter(function (r) { return r.c === c; }).length, d = p - s2;
+        var se = (R.sent[n] || {})[c] || 0, g = (R.got[n] || {})[c] || 0, v = (net[c] || 0);
+        return esc(n) + ' paid for ' + np + (np === 1 ? ' expense' : ' expenses') + ' totalling ' + money(p, c) + ' and was part of ' + ni + (ni === 1 ? ' expense' : ' expenses') + ', with a share of ' + money(s2, c) + '. ' + (Math.abs(d) < 0.005 ? 'Those match.' : d > 0 ? 'That’s ' + money(d, c) + ' more than their share.' : 'That’s ' + money(-d, c) + ' less than their share.') +
+          ((se || g) ? ' Counting payments already made (' + [se ? 'sent ' + money(se, c) : '', g ? 'received ' + money(g, c) : ''].filter(Boolean).join(', ') + '), ' : ' So ') + (v > 0.004 ? 'the group owes them ' + money(v, c) + '.' : v < -0.004 ? 'they owe the group ' + money(-v, c) + '.' : 'they’re all square.');
+      }).join(' ') + '</p>';
       h += '<h4>What ' + esc(n) + ' paid for</h4>';
       if (paidRows.length) {
         var pt = {}, ot = {}, ft = {};
@@ -174,9 +224,9 @@ tr.sum td{border-bottom:0;border-top:1px solid var(--ink);font-weight:550}
       h += '<h4>' + esc(n) + '’s share of each expense</h4>';
       if (inRows.length) {
         var st = {};
-        h += '<div class="tw"><table><tr><th>Expense</th><th>Date</th><th>Paid by</th><th>Split between</th><th class="n">Cost</th><th class="n">' + esc(n) + '’s share</th></tr>';
-        inRows.forEach(function (r) { add(st, r.c, r.sh[n]); h += '<tr><td>' + esc(r.it.what) + '</td><td>' + day(r.it.createdAt) + '</td><td>' + esc(r.payer) + '</td><td>' + esc(who(r)) + '</td><td class="n">' + money(r.amt, r.c) + origAmt(r) + '</td><td class="n">' + money(r.sh[n], r.c) + '</td></tr>'; });
-        h += '<tr class="sum"><td colspan="5">Total share</td><td class="n">' + fmt(st) + '</td></tr></table></div>';
+        h += '<div class="tw"><table><tr><th>Expense</th><th>Date</th><th>Paid by</th><th>Split between</th><th class="n">Cost</th><th class="n">' + esc(n) + '’s share</th><th>How it’s worked out</th></tr>';
+        inRows.forEach(function (r) { add(st, r.c, r.sh[n]); h += '<tr><td>' + esc(r.it.what) + '</td><td>' + day(r.it.createdAt) + '</td><td>' + esc(r.payer) + '</td><td>' + esc(who(r)) + '</td><td class="n">' + money(r.amt, r.c) + origAmt(r) + '</td><td class="n">' + money(r.sh[n], r.c) + '</td><td class="why">' + esc(how(r, n)) + '</td></tr>'; });
+        h += '<tr class="sum"><td colspan="5">Total share</td><td class="n">' + fmt(st) + '</td><td></td></tr></table></div>';
       } else h += '<p class="empty">Not part of any expense yet.</p>';
       if (sent.length || got.length) {
         h += '<h4>Payments already made</h4><div class="tw"><table>' + sent.map(function (r) { return '<tr><td>Sent to ' + esc(r.to[0]) + '</td><td>' + day(r.it.createdAt) + '</td><td class="n">' + money(r.amt, r.c) + '</td></tr>'; }).join('') + got.map(function (r) { return '<tr><td>Received from ' + esc(r.payer) + '</td><td>' + day(r.it.createdAt) + '</td><td class="n">' + money(r.amt, r.c) + '</td></tr>'; }).join('') + '</table></div>';
@@ -212,7 +262,7 @@ tr.sum td{border-bottom:0;border-top:1px solid var(--ink);font-weight:550}
       h += '<div class="card"><div class="hd"><h3>' + esc(a) + ' &amp; ' + esc(b) + '</h3><span class="big">' + esc(res) + '</span></div><div class="tw"><table><tr><th>Expense</th><th>Date</th><th>What happened</th><th class="n">' + esc(b) + ' owes ' + esc(a) + '</th><th class="n">' + esc(a) + ' owes ' + esc(b) + '</th></tr>';
       lines.forEach(function (l) { var r = l[0], v = l[2]; if (v > 0) add(ta, r.c, v); else add(tb, r.c, -v); h += '<tr><td>' + esc(r.back ? 'Payment' : r.it.what) + '</td><td>' + day(r.it.createdAt) + '</td><td>' + esc(l[1]) + '</td><td class="n">' + (v > 0 ? money(v, r.c) : '') + '</td><td class="n">' + (v < 0 ? money(-v, r.c) : '') + '</td></tr>'; });
       h += '<tr class="sum"><td colspan="3">Totals</td><td class="n">' + (Object.keys(ta).length ? fmt(ta) : '—') + '</td><td class="n">' + (Object.keys(tb).length ? fmt(tb) : '—') + '</td></tr></table></div>';
-      h += '<div class="eq">' + CURS.filter(function (c) { return (ta[c] || 0) || (tb[c] || 0); }).map(function (c) { var x = ta[c] || 0, y = tb[c] || 0; return '<b>' + money(x, c) + '</b> − <b>' + money(y, c) + '</b> = ' + (x - y > 0.004 ? esc(b) + ' owes ' + esc(a) + ' <b>' + money(x - y, c) + '</b>' : y - x > 0.004 ? esc(a) + ' owes ' + esc(b) + ' <b>' + money(y - x, c) + '</b>' : 'even'); }).join('<br>') + '</div></div>';
+      h += '<div class="eq">' + CURS.filter(function (c) { return (ta[c] || 0) || (tb[c] || 0); }).map(function (c) { var x = ta[c] || 0, y = tb[c] || 0; return esc(a) + ' covered <b>' + money(x, c) + '</b> of ' + esc(b) + '’s costs' + ' and ' + esc(b) + ' covered <b>' + money(y, c) + '</b> of ' + esc(a) + '’s' + (lines.some(function (l) { return l[0].back; }) ? ', counting payments already made' : '') + '. <b>' + money(x, c) + '</b> − <b>' + money(y, c) + '</b> = ' + (x - y > 0.004 ? esc(b) + ' owes ' + esc(a) + ' <b>' + money(x - y, c) + '</b>' : y - x > 0.004 ? esc(a) + ' owes ' + esc(b) + ' <b>' + money(y - x, c) + '</b>' : 'even'); }).join('<br>') + '</div></div>';
     }
     if (!pairs) h += '<p class="empty">Nothing between anyone yet.</p>';
     h += '</section>';
@@ -225,6 +275,45 @@ tr.sum td{border-bottom:0;border-top:1px solid var(--ink);font-weight:550}
         G.map(function (n) { return '<td class="n">' + (r.back ? '' : r.sh[n] != null ? money(r.sh[n], r.c) : '') + '</td>'; }).join('') + '</tr>';
     });
     h += FOR ? '</table></div></section>' : '<tr class="sum"><td colspan="4">Total spent</td><td class="n">' + fmt(R.total) + '</td>' + G.map(function (n) { return '<td class="n">' + fmt(R.share[n]) + '</td>'; }).join('') + '</tr></table></div></section>';
+
+    // 6. Checks: everything recalculated a second way, in whole cents, straight from the expenses.
+    var ck = [], ok = function (pass, text) { ck.push([pass ? 'ok' : 'bad', text]); }, info = function (text) { ck.push(['info', text]); };
+    var C100 = function (v) { return Math.round(v * 100); }, by = {}, pairC = {}, badSplit = 0;
+    var bump = function (n, c, k, v) { by[n] = by[n] || {}; by[n][c] = by[n][c] || { paid: 0, share: 0, sent: 0, got: 0 }; by[n][c][k] += v; };
+    rows.forEach(function (r) {
+      var cents = C100(r.amt);
+      if (r.back) { bump(r.payer, r.c, 'sent', cents); bump(r.to[0], r.c, 'got', cents); var k1 = r.payer + '|' + r.to[0] + '|' + r.c; pairC[k1] = (pairC[k1] || 0) + cents; return; }
+      var sum = 0; r.to.forEach(function (x) { sum += C100(r.sh[x]); bump(x, r.c, 'share', C100(r.sh[x])); if (x !== r.payer) { var k2 = r.payer + '|' + x + '|' + r.c; pairC[k2] = (pairC[k2] || 0) + C100(r.sh[x]); } });
+      if (sum !== cents) badSplit++;
+      bump(r.payer, r.c, 'paid', cents);
+    });
+    ok(!badSplit, badSplit ? badSplit + ' expense(s) have shares that don’t add up to their cost.' : 'Every expense’s shares add up exactly to its cost (' + spend.length + ' checked).');
+    var mism = [];
+    R.people.forEach(function (n) { R.curs.forEach(function (c) { var x = (by[n] || {})[c] || { paid: 0, share: 0, sent: 0, got: 0 }, mine2 = x.paid - x.share + x.sent - x.got; if (mine2 !== C100((R.net[n] || {})[c] || 0)) mism.push(n + ' (' + c + ')'); }); });
+    ok(!mism.length, mism.length ? 'Recalculated results differ for ' + list(mism) + '.' : 'Recalculating paid − share' + (repay.length ? ' + sent − received' : '') + ' from scratch gives the same result for all five.');
+    var zero = R.curs.map(function (c) { var t = 0; R.people.forEach(function (n) { t += C100((R.net[n] || {})[c] || 0); }); return [c, t]; });
+    ok(zero.every(function (z) { return z[1] === 0; }), 'All results add up to ' + zero.map(function (z) { return money(z[1] / 100, z[0]); }).join(' and ') + ' (should be zero).');
+    var after = {}; R.people.forEach(function (n) { R.curs.forEach(function (c) { after[n + c] = C100((R.net[n] || {})[c] || 0); }); });
+    R.plan.forEach(function (t) { after[t.from + t.cur] += C100(t.amount); after[t.to + t.cur] -= C100(t.amount); });
+    var left = Object.keys(after).filter(function (k) { return after[k] !== 0; });
+    ok(!left.length, left.length ? 'After the settle-up payments, some balances are still off by a few cents.' : 'Making the ' + R.plan.length + ' settle-up payment' + (R.plan.length === 1 ? '' : 's') + ' leaves everyone at exactly zero.');
+    var pm = [];
+    R.people.forEach(function (n) { R.curs.forEach(function (c) { var t = 0; Object.keys(pairC).forEach(function (k) { var p3 = k.split('|'); if (p3[2] !== c) return; if (p3[0] === n) t += pairC[k]; if (p3[1] === n) t -= pairC[k]; }); if (t !== C100((R.net[n] || {})[c] || 0)) pm.push(n); }); });
+    ok(!pm.length, pm.length ? 'Pair-by-pair totals don’t match the results for ' + list(pm) + '.' : 'Adding up each person’s pair-by-pair amounts gives exactly their result.');
+    var tp = {}, ts = {}; R.people.forEach(function (n) { R.curs.forEach(function (c) { var x = (by[n] || {})[c]; if (x) { tp[c] = (tp[c] || 0) + x.paid; ts[c] = (ts[c] || 0) + x.share; } }); });
+    ok(R.curs.every(function (c) { return (tp[c] || 0) === C100(R.total[c] || 0) && (ts[c] || 0) === C100(R.total[c] || 0); }), 'What everyone paid and everyone’s shares both add up to the total spent: ' + fmt(R.total) + '.');
+    // Entries worth a second look
+    var seen = {}, dups = [];
+    spend.forEach(function (r) { var k = r.payer + '|' + r.c + '|' + C100(r.amt) + '|' + String(r.it.what || '').trim().toLowerCase(); if (seen[k]) dups.push('“' + r.it.what + '” (' + money(r.amt, r.c) + ', paid by ' + r.payer + ')'); seen[k] = 1; });
+    if (dups.length) info('Possible duplicate' + (dups.length === 1 ? '' : 's') + ': ' + list(dups) + '. If it was only bought once, remove the extra one.');
+    var solo = spend.filter(function (r) { return r.to.length === 1 && r.to[0] === r.payer; });
+    if (solo.length) info(list(solo.map(function (r) { return '“' + r.it.what + '”'; })) + (solo.length === 1 ? ' is' : ' are') + ' split only with the person who paid, so ' + (solo.length === 1 ? 'it counts' : 'they count') + ' toward what we spent but doesn’t change anyone’s balance.');
+    var skipped = raw.filter(function (it) { return !(Number(it.amount) > 0) || !M.canon(it.paidBy, G) || !M.splitOf(it, G).length; });
+    if (skipped.length) info(skipped.length + ' entr' + (skipped.length === 1 ? 'y has' : 'ies have') + ' no amount, payer or people to split with, so ' + (skipped.length === 1 ? 'it isn’t' : 'they aren’t') + ' counted: ' + list(skipped.map(function (it) { return '“' + (it.what || 'untitled') + '”'; })) + '.');
+    var strangers = R.people.filter(function (n) { return G.indexOf(n) < 0; });
+    if (strangers.length) info('Names that aren’t one of the five: ' + list(strangers) + '. Check the spelling on those expenses, or each one is counted as a separate person.');
+    if (!dups.length && !skipped.length && !strangers.length) info('No duplicates, missing details or misspelled names found.');
+    h += '<section id="checks"><h2>Checks</h2><p class="sub">Every time this report opens, it recalculates everything a second way, in whole cents, straight from the expenses, and compares. It also flags entries worth a second look.</p><ul class="chk">' + ck.map(function (x) { return '<li class="' + x[0] + '"><i>' + (x[0] === 'ok' ? '✓' : x[0] === 'bad' ? '!' : 'i') + '</i><span>' + esc(x[1]) + '</span></li>'; }).join('') + '</ul></section>';
 
     out.innerHTML = h;
     // Label each cell with its column name, so tables can stack into rows on a phone.

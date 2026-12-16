@@ -125,5 +125,12 @@
     });
     return out;
   }
-  root.OETabMath = { shares: shares, RATE: RATE, getsFor: getsFor, sumLine: sumLine, convert: convert, GROUP: GROUP, canon: canon, compute: compute, splitOf: splitOf, curOf: curOf, isRepay: isRepay, cents: cents };
+  // "$12.73 each", or "$18.42–$18.43 each" when the cents don't divide evenly.
+  function eachText(it, group, money) {
+    var sh = shares(it, group || GROUP); if (!sh.length) return '';
+    var lo = sh[sh.length - 1].c, hi = sh[0].c, c = curOf(it);
+    if (sh.length === 1) return money(hi / 100, c) + ', all theirs';
+    return (lo === hi ? money(lo / 100, c) : money(lo / 100, c) + '–' + money(hi / 100, c)) + ' each';
+  }
+  root.OETabMath = { eachText: eachText, shares: shares, RATE: RATE, getsFor: getsFor, sumLine: sumLine, convert: convert, GROUP: GROUP, canon: canon, compute: compute, splitOf: splitOf, curOf: curOf, isRepay: isRepay, cents: cents };
 })(typeof window !== 'undefined' ? window : globalThis);
