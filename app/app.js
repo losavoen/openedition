@@ -419,7 +419,7 @@
   // Every expense is split evenly between the people ticked. Paying someone back is saved as a small expense
   // from the payer to the person they paid, so the balances always add up. Nothing moves money; it's the record.
   var TAB = null, SPV = 'people', SIMPLE = store.get('simplify', true) !== false;
-  function myFirst() { return String(S.name || '').trim().split(/\s+/)[0]; }
+  function myFirst() { return S.name ? window.OETabMath.canon(S.name, window.OETabMath.GROUP) : ''; }
   // Expenses are in USD or CAD. Each currency settles on its own, so nobody has to agree on an exchange rate.
   var money = function (n, cur) { return (cur === 'CAD' ? 'CA$' : '$') + (Math.round(n * 100) / 100).toFixed(2).replace(/\.00$/, ''); };
   var curOf = function (it) { return it.currency === 'CAD' ? 'CAD' : 'USD'; };
@@ -438,54 +438,14 @@
   function guessCat(what) { var w = String(what || '').toLowerCase(); for (var i = 0; i < CAT_WORDS.length; i++) if (CAT_WORDS[i][1].test(w)) return CAT_WORDS[i][0]; return 'Other'; }
   function catOf(it) { return CATS.indexOf(it.category) > -1 ? it.category : guessCat(it.what); }
   function curs() { var c = ['USD', 'CAD'].filter(function (k) { return (TAB || []).some(function (it) { return curOf(it) === k; }); }); return c.length ? c : ['USD']; }
-  function people() {
-    var set = {}, out = [];
-    var add = function (n) { n = String(n || '').trim().split(/\s+/)[0]; if (n && !set[n.toLowerCase()]) { set[n.toLowerCase()] = 1; out.push(n); } };
-    if (S.name) add(S.name);
-    // the five of us, always
-    ['Ilelosa', 'Sayo', 'Simi', 'Chiara', 'Nicole'].forEach(add);
-    (TAB || []).forEach(function (it) { add(it.paidBy); (it.split || []).forEach(add); });
-    return out;
-  }
-  function balances(items, everyone) {
-    var b = {}; everyone.forEach(function (n) { b[n] = 0; });
-    items.forEach(function (it) {
-      var seen = {}, to = (it.split && it.split.length ? it.split : everyone).map(function (n) { return String(n).trim().split(/\s+/)[0]; }).filter(function (n) { var k = n.toLowerCase(); if (!n || seen[k]) return false; seen[k] = 1; return true; });
-      if (!to.length) return;
-      var payer = String(it.paidBy).split(/\s+/)[0], share = it.amount / to.length;
-      b[payer] = (b[payer] || 0) + it.amount; to.forEach(function (n) { b[n] = (b[n] || 0) - share; });
-    });
-    return b;
-  }
-  // Without simplifying: everyone pays each person they owe directly (two-way debts netted).
-  function pairwise(items, everyone) {
-    var d = {};
-    items.forEach(function (it) {
-      var seen = {}, to = (it.split && it.split.length ? it.split : everyone).map(function (n) { return String(n).trim().split(/\s+/)[0]; }).filter(function (n) { var k = n.toLowerCase(); if (!n || seen[k]) return false; seen[k] = 1; return true; });
-      if (!to.length) return;
-      var payer = String(it.paidBy).split(/\s+/)[0], share = it.amount / to.length;
-      to.forEach(function (n) { if (n === payer) return; d[n + '>' + payer] = (d[n + '>' + payer] || 0) + share; });
-    });
-    var out = [], done = {};
-    Object.keys(d).forEach(function (k) {
-      if (done[k]) return; var ab = k.split('>'), back = ab[1] + '>' + ab[0], v = d[k] - (d[back] || 0); done[k] = done[back] = 1;
-      if (v > 0.009) out.push({ from: ab[0], to: ab[1], amount: Math.round(v * 100) / 100 });
-      else if (v < -0.009) out.push({ from: ab[1], to: ab[0], amount: Math.round(-v * 100) / 100 });
-    });
-    return out;
-  }
-  function settle(b) {
-    var cr = [], db = [];
-    Object.keys(b).forEach(function (n) { var v = Math.round(b[n] * 100) / 100; if (v > 0.009) cr.push([n, v]); else if (v < -0.009) db.push([n, -v]); });
-    cr.sort(function (a, c) { return c[1] - a[1]; }); db.sort(function (a, c) { return c[1] - a[1]; });
-    var out = [], i = 0, j = 0;
-    while (i < db.length && j < cr.length) { var x = Math.min(db[i][1], cr[j][1]); out.push({ from: db[i][0], to: cr[j][0], amount: Math.round(x * 100) / 100 }); db[i][1] -= x; cr[j][1] -= x; if (db[i][1] < 0.01) i++; if (cr[j][1] < 0.01) j++; }
-    return out;
-  }
+  // All the money math lives in /assets/tab-math.js, shared with the website and the summary image.
+  var M = window.OETabMath, GROUP = M.GROUP;
+  function tabMath() { return M.compute(TAB || [], { group: GROUP, simplify: SIMPLE }); }
+  function people() { return tabMath().people; }
   function loadTab() {
     // Preview shows no money at all; the demo tab is only for screen recordings (?shot).
     if (SAMPLE && !Q.has('shot')) { TAB = []; return Promise.resolve(); }
-    if (SAMPLE) { if (!TAB) TAB = [{ id: 'd1', what: 'Groceries for the house', amount: 186.4, paidBy: 'Ilelosa', split: [], createdAt: '2026-12-04T15:00:00Z' }, { id: 'd2', what: 'Uber to Faena', amount: 38.2, paidBy: 'S.', split: ['S.', 'Ilelosa', 'N.'], createdAt: '2026-12-04T21:40:00Z' }, { id: 'd3', what: 'Mangrove', amount: 412, paidBy: 'N.', split: [], createdAt: '2026-12-05T04:10:00Z' }]; return Promise.resolve(); }
+    if (SAMPLE) { if (!TAB) TAB = [{ id: 'd1', what: 'Groceries for the house', amount: 186.4, paidBy: 'Ilelosa', split: [], createdAt: '2026-12-04T15:00:00Z' }, { id: 'd2', what: 'Uber to Faena', amount: 38.2, paidBy: 'Sayo', split: ['Sayo', 'Ilelosa', 'Nicole'], createdAt: '2026-12-04T21:40:00Z' }, { id: 'd3', what: 'Mangrove', amount: 412, paidBy: 'Nicole', split: [], createdAt: '2026-12-05T04:10:00Z' }]; return Promise.resolve(); }
     return api('/api/tab').then(function (j) { TAB = j.items || []; }).catch(function () { TAB = TAB || []; });
   }
   function renderSplit() {
@@ -497,15 +457,10 @@
         '<a class="btn" href="/login?next=' + encodeURIComponent('/app/') + '">Sign in</a></section></div>';
       return;
     }
-    var everyone = people(), me = myFirst(), mine = store.get('tab', {}), C = curs();
-    var B = {}, plan = [], totals = [];
-    C.forEach(function (c) {
-      var its = TAB.filter(function (x) { return curOf(x) === c; });
-      B[c] = balances(its, everyone);
-      (SIMPLE ? settle(B[c]) : pairwise(its, everyone)).forEach(function (t) { t.cur = c; plan.push(t); });
-      var tot = its.filter(function (x) { return !/^Paid back/.test(x.what); }).reduce(function (n, x) { return n + x.amount; }, 0);
-      if (tot || C.length === 1) totals.push(money(tot, c));
-    });
+    var R = tabMath(), everyone = R.people, me = myFirst(), C = R.curs.length ? R.curs : ['USD'];
+    var plan = R.plan, totals = C.filter(function (c) { return R.total[c] || C.length === 1; }).map(function (c) { return money(R.total[c] || 0, c); });
+    var B = {}; C.forEach(function (c) { B[c] = {}; everyone.forEach(function (n) { B[c][n] = (R.net[n] || {})[c] || 0; }); });
+    var fmtO = function (o) { var a = C.filter(function (c) { return (o || {})[c]; }).map(function (c) { return money(o[c], c); }); return a.length ? a.join(' + ') : '$0'; };
     var myLine = !me ? 'Add your name' : (function () {
       var parts = C.map(function (c) { var v = Math.round((B[c][me] || 0) * 100) / 100; return v > 0.009 ? 'You’re owed ' + money(v, c) : v < -0.009 ? 'You owe ' + money(-v, c) : ''; }).filter(Boolean);
       return parts.length ? parts.join(' · ') : 'All square';
@@ -514,23 +469,23 @@
     var COL = ['#D8E2DC', '#E6C6D6', '#DCE2BE', '#F8ECEA', '#E8E3D9'];
     var pays = {}; plan.forEach(function (t, k) { t.k = k; (pays[t.from] = pays[t.from] || []).push(t); });
     var rows = everyone.map(function (n, k) { var up = amts(n, 1), dn = amts(n, -1); return { n: n, k: k, up: up, dn: dn, r: up.length ? 0 : dn.length ? 1 : 2 }; }).sort(function (a, b) { return a.r - b.r; });
-    var spent = TAB.filter(function (x) { return !/^Paid back/.test(x.what); }).length;
+    var spent = R.count;
     el.innerHTML = '<div class="page">' +
       '<div class="stack"><p class="eyebrow">The tab</p><h1 class="h1">Split</h1></div>' +
       '<section class="sp-me"><p class="eyebrow">Total spent</p><p class="sp-big">' + totals.map(esc).join('<i class="sp-plus"> + </i>') + '</p>' +
-        '<p class="sp-sub">' + spent + (spent === 1 ? ' expense' : ' expenses') + ' · split between ' + everyone.length + (me ? ' · ' + esc(myLine) : '') + '</p>' +
+        '<p class="sp-sub">' + spent + (spent === 1 ? ' expense' : ' expenses') + ' · split between ' + GROUP.length + (me ? ' · ' + esc(myLine) : '') + '</p>' +
         '<div class="sp-btns"><button class="btn" id="sp-add">Add an expense</button>' + (spent ? '<button class="btn ghost light" id="sp-dl">Download summary</button>' : '') + '</div></section>' +
       '<div class="sp-seg" role="tablist"><button role="tab" data-v="people"' + (SPV === 'people' ? ' class="on"' : '') + '>Balances</button><button role="tab" data-v="exp"' + (SPV === 'exp' ? ' class="on"' : '') + '>Expenses</button><button role="tab" data-v="cat"' + (SPV === 'cat' ? ' class="on"' : '') + '>Breakdown</button></div>' +
-      (SPV === 'cat' ? breakdown(everyone) : SPV === 'people' ?
+      (SPV === 'cat' ? breakdown(R) : SPV === 'people' ?
         '<label class="sp-sw"><span><b>Simplify debts</b><i>' + (SIMPLE ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="sp-simple"' + (SIMPLE ? ' checked' : '') + '><em></em></label>' +
         '<div class="sp-list">' + rows.map(function (p) {
           var lab = p.up.length ? 'Gets back' : p.dn.length ? 'Owes' : 'All square';
           return '<div class="sp-p ' + (p.up.length ? 'up' : p.dn.length ? 'dn' : 'sq') + '"><span class="sp-av" style="background:' + COL[p.k % COL.length] + '">' + esc(p.n.charAt(0)) + '</span>' +
-            '<div class="sp-pn"><b>' + esc(p.n) + (p.n === me ? ' <i>(you)</i>' : '') + '</b>' + (pays[p.n] || []).map(function (t) { return '<span>Pays ' + esc(t.to) + ' ' + money(t.amount, t.cur) + ' <button class="sp-paid" data-k="' + t.k + '">Mark paid</button></span>'; }).join('') + '</div>' +
+            '<div class="sp-pn"><b>' + esc(p.n) + (p.n === me ? ' <i>(you)</i>' : '') + '</b><span class="sp-ps">Paid ' + fmtO(R.paid[p.n]) + ' · Their share ' + fmtO(R.share[p.n]) + '</span>' + (pays[p.n] || []).map(function (t) { return '<span>Pays ' + esc(t.to) + ' ' + money(t.amount, t.cur) + ' <button class="sp-paid" data-k="' + t.k + '">Mark paid</button></span>'; }).join('') + '</div>' +
             '<div class="sp-pa">' + (p.up.length ? '<span>Gets back</span>' + p.up.map(function (a) { return '<b class="g">' + a + '</b>'; }).join('') : '') + (p.dn.length ? '<span>Owes</span>' + p.dn.map(function (a) { return '<b class="o">' + a + '</b>'; }).join('') : '') + (!p.up.length && !p.dn.length ? '<span>' + lab + '</span>' : '') + '</div></div>';
         }).join('') + '</div><p class="small">Pay however you like, then tap Mark paid.</p>'
       : (TAB.length ? '<div class="sp-list">' + TAB.slice().reverse().map(function (it) {
-          var seen = {}, to = (it.split && it.split.length ? it.split : everyone).map(function (n) { return String(n).trim().split(/\s+/)[0]; }).filter(function (n) { var k = n.toLowerCase(); if (!n || seen[k]) return false; seen[k] = 1; return true; }), back = /^Paid back/.test(it.what), payer = String(it.paidBy).trim().split(/\s+/)[0];
+          var to = M.splitOf(it, GROUP), back = M.isRepay(it), payer = M.canon(it.paidBy, GROUP);
           return '<div class="sp-row"><div><b>' + esc(back ? 'Settled up' : it.what) + '</b><span>' + (back ? esc(payer) + ' paid ' + esc(to[0]) + ' back' : esc(payer) + ' paid · ' + (it.split && it.split.length ? esc(to.join(', ')) : 'everyone') + ' · ' + money(it.amount / to.length, curOf(it)) + ' each') + '</span></div>' +
             '<div class="sp-end"><span>' + money(it.amount, curOf(it)) + '</span>' + ('<span class="sp-acts">' + (back ? '' : '<button class="sp-edit" data-id="' + esc(it.id) + '">Edit</button>') + '<button class="sp-del" data-id="' + esc(it.id) + '">Remove</button></span>') + '</div></div>';
         }).join('') + '</div>' : '<p class="small">Nothing yet. Add the first one: groceries, an Uber, a dinner.</p>')) +
@@ -544,11 +499,11 @@
       its.forEach(function (it) { var k = catOf(it), c = curOf(it); by[k] = by[k] || {}; by[k][c] = (by[k][c] || 0) + it.amount; tot[c] = (tot[c] || 0) + it.amount; });
       var CC = C.filter(function (c) { return tot[c]; }), main = CC[0], fmt = function (o) { return CC.filter(function (c) { return o[c]; }).map(function (c) { return money(o[c], c); }).join(' + '); };
       window.OETabSummary.share({
-        n: everyone.length,
+        n: GROUP.length,
         totals: CC.map(function (c) { return money(tot[c], c); }),
-        per: CC.map(function (c) { return money(tot[c] / everyone.length, c); }),
+        per: [],
         plan: plan.map(function (t) { return { from: t.from, to: t.to, amount: money(t.amount, t.cur) }; }),
-        people: rows.map(function (p) { return { name: p.n, up: p.up, down: p.dn }; }),
+        people: rows.map(function (p) { return { name: p.n, up: p.up, down: p.dn, paid: fmtO(R.paid[p.n]), share: fmtO(R.share[p.n]) }; }),
         cats: CATS.filter(function (k) { return by[k]; }).sort(function (a, b) { return (by[b][main] || 0) - (by[a][main] || 0); }).map(function (k) { return { name: k, amount: fmt(by[k]), pct: Math.round(Math.max.apply(null, CC.map(function (c) { return (by[k][c] || 0) / tot[c]; })) * 100) }; })
       }).then(function () { bt.textContent = 'Download summary'; }).catch(function () { bt.textContent = 'Try again'; });
     };
@@ -565,7 +520,7 @@
   function addExpense(ed) {
     if (ed && ed.target) ed = null;
     var everyone = people(), me = myFirst() || everyone[0] || '';
-    var first1 = function (n) { return String(n || '').trim().split(/\s+/)[0].toLowerCase(); };
+    var first1 = function (n) { return M.canon(n, GROUP).toLowerCase(); };
     var edPayer = ed ? first1(ed.paidBy) : '', edWho = ed && ed.split && ed.split.length ? ed.split.map(first1) : null;
     sheet('<div class="stack"><p class="eyebrow">The tab</p><h2 class="h2">' + (ed ? 'Edit expense' : 'Add an expense') + '</h2></div>' +
       '<form id="sp-f" class="stack" autocomplete="off">' +
@@ -598,7 +553,7 @@
       e.preventDefault();
       var payer = $('#sp-payer button.on'), who = $$('#sp-who button.on[data-n]').map(function (x) { return x.getAttribute('data-n'); }), a = parseFloat(String(f.amount.value).replace(/[^0-9.]/g, ''));
       if (!payer) return toast('Pick who paid'); if (!who.length) return toast('Pick who it’s split between'); if (!(a > 0)) return toast('Add the amount');
-      var cb = $('#sp-cat button.on'), body = { what: f.what.value.trim(), category: cb ? cb.getAttribute('data-c') : guessCat(f.what.value), amount: a, currency: cur(), paidBy: payer.getAttribute('data-n'), split: who.length === everyone.length ? [] : who };
+      var cb = $('#sp-cat button.on'), body = { what: f.what.value.trim(), category: cb ? cb.getAttribute('data-c') : guessCat(f.what.value), amount: a, currency: cur(), paidBy: payer.getAttribute('data-n'), split: who.length === GROUP.length && GROUP.every(function (g) { return who.indexOf(g) > -1; }) ? [] : who };
       if (ed) return putTab(ed, body);
       postTab(body, 'Added ' + money(a, cur()));
     };
@@ -606,17 +561,17 @@
   }
   // What we spent on, by category: for the recap video.
   var TXT = '';
-  function breakdown(everyone) {
+  function breakdown(R) {
     var its = TAB.filter(function (x) { return !/^Paid back/.test(x.what); });
     if (!its.length) return '<p class="small">Nothing yet.</p>';
     var C = curs(), by = {}, tot = {};
     its.forEach(function (it) { var k = catOf(it), c = curOf(it); (by[k] = by[k] || { items: [], sum: {} }).items.push(it); by[k].sum[c] = (by[k].sum[c] || 0) + it.amount; tot[c] = (tot[c] || 0) + it.amount; });
     var fmt = function (o) { return C.filter(function (c) { return o[c]; }).map(function (c) { return money(o[c], c); }).join(' + '); };
-    var n = everyone.length, per = {}; C.forEach(function (c) { if (tot[c]) per[c] = tot[c] / n; });
     var main = C.filter(function (c) { return tot[c]; })[0];
     var keys = CATS.filter(function (k) { return by[k]; }).sort(function (a, b) { return (by[b].sum[main] || 0) - (by[a].sum[main] || 0); });
-    TXT = 'Open Edition · Miami Art Week\nTotal: ' + fmt(tot) + ' · ' + fmt(per) + ' each (' + n + ' of us)\n\n' + keys.map(function (k) { return k + ': ' + fmt(by[k].sum) + '\n' + by[k].items.map(function (it) { return '  ' + it.what + ' · ' + money(it.amount, curOf(it)); }).join('\n'); }).join('\n\n');
-    return '<div class="sp-bd"><div class="sp-bdh"><span>Per person, ' + n + ' of us</span><b>' + fmt(per) + '</b></div>' + keys.map(function (k) {
+    var shareOf = function (p) { return fmt(R.share[p] || {}) || '$0'; };
+    TXT = 'Open Edition · Miami Art Week\nTotal: ' + fmt(tot) + '\nEach person’s share: ' + R.people.map(function (p) { return p + ' ' + shareOf(p); }).join(', ') + '\n\n' + keys.map(function (k) { return k + ': ' + fmt(by[k].sum) + '\n' + by[k].items.map(function (it) { return '  ' + it.what + ' · ' + money(it.amount, curOf(it)) + ' (' + M.canon(it.paidBy, GROUP) + ')'; }).join('\n'); }).join('\n\n');
+    return '<div class="sp-bd"><div class="sp-cat"><div class="sp-cath"><b>Each person’s share</b></div>' + R.people.map(function (p) { return '<div class="sp-ci"><span>' + esc(p) + '</span><span>' + shareOf(p) + '</span></div>'; }).join('') + '</div>' + keys.map(function (k) {
       var pct = main && tot[main] ? Math.round((by[k].sum[main] || 0) / tot[main] * 100) : 0;
       return '<div class="sp-cat"><div class="sp-cath"><b>' + esc(k) + '</b><span>' + fmt(by[k].sum) + '</span></div><i class="sp-bar"><i style="width:' + Math.max(2, pct) + '%"></i></i>' +
         by[k].items.map(function (it) { return '<div class="sp-ci"><span>' + esc(it.what) + '</span><span>' + money(it.amount, curOf(it)) + '</span></div>'; }).join('') + '</div>';

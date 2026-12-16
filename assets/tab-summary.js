@@ -6,7 +6,7 @@
 
   function draw(d) {
     var cats = d.cats.length, ppl = d.people || [];
-    var lines = ppl.reduce(function (n, p) { return n + 1 + d.plan.filter(function (t) { return t.from === p.name || t.to === p.name; }).length; }, 0);
+    var lines = ppl.reduce(function (n, p) { return n + 2 + d.plan.filter(function (t) { return t.from === p.name || t.to === p.name; }).length; }, 0);
     var H = Math.max(1350, 760 + lines * 56 + ppl.length * 40 + cats * 70 + 200);
     var c = document.createElement('canvas'); c.width = W; c.height = H;
     var x = c.getContext('2d');
@@ -22,7 +22,7 @@
     var cardH = 250; round(x, PAD, y, W - PAD * 2, cardH, 28); x.fillStyle = INK; x.fill();
     x.fillStyle = 'rgba(244,241,234,0.65)'; x.font = '400 26px ' + SANS; x.fillText('The final tab', PAD + 40, y + 60);
     x.fillStyle = CREAM; x.font = '400 ' + fit(x, d.totals.join(' + '), 84, W - PAD * 2 - 80) + 'px ' + SANS; x.fillText(d.totals.join(' + '), PAD + 40, y + 150);
-    x.fillStyle = 'rgba(244,241,234,0.65)'; x.font = '400 28px ' + SANS; x.fillText(d.per.join(' + ') + ' each · split between ' + d.n, PAD + 40, y + 205);
+    x.fillStyle = 'rgba(244,241,234,0.65)'; x.font = '400 28px ' + SANS; x.fillText((d.per && d.per.length ? d.per.join(' + ') + ' each · ' : '') + 'split between ' + d.n, PAD + 40, y + 205);
     y += cardH + 80;
 
     // each person: what they get back or owe, and from / to whom
@@ -32,6 +32,7 @@
       x.fillStyle = INK; x.font = '400 36px ' + SANS; x.fillText(p.name, PAD, y);
       var st = p.up.length ? 'Gets back ' + p.up.join(' + ') : p.down.length ? 'Owes ' + p.down.join(' + ') : 'All square';
       x.textAlign = 'right'; x.fillStyle = p.up.length ? '#3E6E5A' : p.down.length ? '#9E4C76' : MUTED; x.font = '400 34px ' + SANS; x.fillText(st, W - PAD, y); x.textAlign = 'left';
+      if (p.paid) { y += 44; x.fillStyle = MUTED; x.font = '400 26px ' + SANS; x.fillText('Paid ' + p.paid + '  ·  Their share ' + p.share, PAD, y); }
       if (p.up.length && p.down.length) { y += 46; x.textAlign = 'right'; x.fillStyle = '#9E4C76'; x.fillText('Owes ' + p.down.join(' + '), W - PAD, y); x.textAlign = 'left'; }
       d.plan.forEach(function (t) {
         if (t.to !== p.name && t.from !== p.name) return;

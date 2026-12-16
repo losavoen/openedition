@@ -155,7 +155,7 @@
   }
 
   // The tab: shared costs logged during the trip, settled into who-owes-who.
-  var tabNames = [], tabSplit = null, tabView = 'people', tabPlan = [], tabItems = [], tabEdit = null, tabPeople = [];
+  var tabNames = [], tabSplit = null, tabView = 'people', tabPlan = [], tabItems = [], tabEdit = null, tabPeople = [], tabR = null;
   // USD or CAD per item; each currency settles on its own.
   var tabCur = 'USD';
   function money(n, cur) { return (cur === 'CAD' ? 'CA$' : '$') + (Math.round(n * 100) / 100).toFixed(2); }
@@ -176,7 +176,7 @@
   function catOf(it) { return CATS.indexOf(it.category) > -1 ? it.category : guessCat(it.what); }
   // Everyone is counted by first name, once, so "Sayo" and "Sayo Osonaike" are the same person.
   var GROUP = ['Ilelosa', 'Sayo', 'Simi', 'Chiara', 'Nicole'];
-  function first(n) { n = String(n || '').trim().split(/\s+/)[0]; return n ? n.charAt(0).toUpperCase() + n.slice(1) : ''; }
+  function first(n) { return window.OETabMath.canon(n, GROUP); }
   function uniq(a) { var seen = {}, out = []; a.forEach(function (n) { n = first(n); if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; out.push(n); } }); return out; }
   function tabTokens() { try { return JSON.parse(localStorage.getItem('oe-tab') || '{}'); } catch (e) { return {}; } }
   function saveToken(id, t) { try { var o = tabTokens(); o[id] = t; localStorage.setItem('oe-tab', JSON.stringify(o)); } catch (e) {} }
@@ -240,7 +240,7 @@
     return {
       n: n,
       totals: C.filter(function (c) { return tot[c]; }).map(function (c) { return money(tot[c], c); }),
-      per: C.filter(function (c) { return tot[c]; }).map(function (c) { return money(tot[c] / n, c); }),
+      per: [],
       plan: plan.map(function (p) { return { from: p.from, to: p.to, amount: money(p.amount, p.cur) }; }),
       people: tabPeople,
       cats: CATS.filter(function (k) { return by[k]; }).sort(function (a, b) { return (by[b][main] || 0) - (by[a][main] || 0); }).map(function (k) { return { name: k, amount: fmt(by[k]), pct: Math.round(Math.max.apply(null, C.map(function (c) { return tot[c] ? (by[k][c] || 0) / tot[c] : 0; })) * 100) }; })
@@ -252,11 +252,12 @@
     var C = ['USD', 'CAD'], by = {}, tot = {};
     its.forEach(function (it) { var k = catOf(it), c = curOf(it); (by[k] = by[k] || { items: [], sum: {} }).items.push(it); by[k].sum[c] = (by[k].sum[c] || 0) + it.amount; tot[c] = (tot[c] || 0) + it.amount; });
     var fmt = function (o) { return C.filter(function (c) { return o[c]; }).map(function (c) { return money(o[c], c); }).join(' + '); };
-    var n = tabNames.length, per = {}; C.forEach(function (c) { if (tot[c]) per[c] = tot[c] / n; });
     var main = C.filter(function (c) { return tot[c]; })[0];
     var keys = CATS.filter(function (k) { return by[k]; }).sort(function (a, b) { return (by[b].sum[main] || 0) - (by[a].sum[main] || 0); });
-    tabTxt = 'Open Edition · Miami Art Week\nTotal: ' + fmt(tot) + ' · ' + fmt(per) + ' each (' + n + ' of us)\n\n' + keys.map(function (k) { return k + ': ' + fmt(by[k].sum) + '\n' + by[k].items.map(function (it) { return '  ' + it.what + ' · ' + money(it.amount, curOf(it)); }).join('\n'); }).join('\n\n');
-    return '<div class="tb-bd"><div class="tb-bdh"><span class="mono cap">Per person, ' + n + ' of us</span><b>' + esc(fmt(per)) + '</b></div>' + keys.map(function (k) {
+    var R = tabR || window.OETabMath.compute(items, { group: tabNames });
+    var shares = R.people.map(function (p) { return '<div class="tb-ci"><span>' + esc(p) + '</span><span>' + esc(fmt(R.share[p] || {}) || '$0') + '</span></div>'; }).join('');
+    tabTxt = 'Open Edition · Miami Art Week\nTotal: ' + fmt(tot) + '\nEach person’s share: ' + R.people.map(function (p) { return p + ' ' + (fmt(R.share[p] || {}) || '$0'); }).join(', ') + '\n\n' + keys.map(function (k) { return k + ': ' + fmt(by[k].sum) + '\n' + by[k].items.map(function (it) { return '  ' + it.what + ' · ' + money(it.amount, curOf(it)) + ' (' + first(it.paidBy) + ')'; }).join('\n'); }).join('\n\n');
+    return '<div class="tb-bd"><div class="tb-cat"><div class="tb-cath"><b>Each person’s share</b></div>' + shares + '</div>' + keys.map(function (k) {
       var pct = main && tot[main] ? Math.round((by[k].sum[main] || 0) / tot[main] * 100) : 0;
       return '<div class="tb-cat"><div class="tb-cath"><b>' + esc(k) + '</b><span>' + esc(fmt(by[k].sum)) + '</span></div><i class="tb-bar"><i style="width:' + Math.max(2, pct) + '%"></i></i>' +
         by[k].items.map(function (it) { return '<div class="tb-ci"><span>' + esc(it.what) + '</span><span>' + esc(money(it.amount, curOf(it))) + '</span></div>'; }).join('') + '</div>';
@@ -269,30 +270,18 @@
       var items = j.items || [], mine = tabTokens();
       tabItems = items;
       var back = function (it) { return /^Paid back/.test(it.what); };
-      var plan = [], totals = [];
-      ['USD', 'CAD'].forEach(function (c) {
-        var its = items.filter(function (it) { return curOf(it) === c; }); if (!its.length) return;
-        settle(its).forEach(function (p) { p.cur = c; plan.push(p); });
-        var spent = its.filter(function (it) { return !back(it); }).reduce(function (a, it) { return a + it.amount; }, 0);
-        if (spent) totals.push(money(spent, c));
-      });
-      // each person's net position, per currency
-      var net = {};
-      tabNames.forEach(function (n) { net[n] = {}; });
-      items.forEach(function (it) {
-        var c = curOf(it), ppl = uniq(it.split && it.split.length ? it.split : tabNames); if (!ppl.length) return;
-        var payer = first(it.paidBy), share = it.amount / ppl.length;
-        net[payer] = net[payer] || {}; net[payer][c] = (net[payer][c] || 0) + it.amount;
-        ppl.forEach(function (n) { net[n] = net[n] || {}; net[n][c] = (net[n][c] || 0) - share; });
-      });
-      var amts = function (o, sign) { return ['USD', 'CAD'].filter(function (c) { return sign * (o[c] || 0) > 0.009; }).map(function (c) { return money(sign * o[c], c); }); };
-      var spentN = items.filter(function (it) { return !back(it); }).length;
+      var R = window.OETabMath.compute(items, { group: tabNames, simplify: tabSimple });
+      tabR = R;
+      var plan = R.plan, totals = R.curs.filter(function (c) { return R.total[c]; }).map(function (c) { return money(R.total[c], c); });
+      var amts = function (o, sign) { return R.curs.filter(function (c) { return sign * ((o || {})[c] || 0) > 0.004; }).map(function (c) { return money(sign * o[c], c); }); };
+      var fmtO = function (o) { var a = R.curs.filter(function (c) { return (o || {})[c]; }).map(function (c) { return money(o[c], c); }); return a.length ? a.join(' + ') : '$0'; };
+      var spentN = R.count;
       var COL = ['#D8E2DC', '#E6C6D6', '#DCE2BE', '#F8ECEA', '#E8E3D9'];
-      var people = Object.keys(net).map(function (n, k) {
-        var up = amts(net[n], 1), down = amts(net[n], -1);
-        return { n: n, k: k, up: up, down: down, rank: up.length ? 0 : down.length ? 1 : 2 };
+      var people = R.people.map(function (n, k) {
+        var up = amts(R.net[n], 1), down = amts(R.net[n], -1);
+        return { n: n, k: k, up: up, down: down, paid: fmtO(R.paid[n]), share: fmtO(R.share[n]), rank: up.length ? 0 : down.length ? 1 : 2 };
       }).sort(function (a, b) { return a.rank - b.rank; });
-      tabPeople = people.map(function (p) { return { name: p.n, up: p.up, down: p.down }; });
+      tabPeople = people.map(function (p) { return { name: p.n, up: p.up, down: p.down, paid: p.paid, share: p.share }; });
       var plans = {}; plan.forEach(function (p, k) { p.k = k; (plans[p.from] = plans[p.from] || []).push(p); });
       tabPlan = plan;
       $('tab-balances').innerHTML = !items.length ? '<p class="mono cap">Nothing on the tab yet.</p>' :
@@ -305,7 +294,7 @@
           var amounts = (g ? '<span class="mono cap">Gets back</span>' + g : '') + (o ? '<span class="mono cap">Owes</span>' + o : '') + (!g && !o ? '<span class="mono cap">All square</span>' : '');
           var pays = (plans[p.n] || []).map(function (t) { return '<span class="tb-pay">Pays ' + esc(t.to) + ' ' + esc(money(t.amount, t.cur)) + ' <button type="button" data-paid="' + t.k + '">Mark paid</button></span>'; }).join('');
           return '<div class="tb-p' + (p.up.length ? ' up' : p.down.length ? ' down' : ' sq') + '"><span class="tb-av" style="background:' + COL[p.k % COL.length] + '">' + esc(p.n.charAt(0)) + '</span>' +
-            '<div class="tb-n"><b>' + esc(p.n) + '</b>' + (pays || '') + '</div><div class="tb-a">' + amounts + '</div></div>';
+            '<div class="tb-n"><b>' + esc(p.n) + '</b><span class="tb-ps">Paid ' + esc(p.paid) + ' · Their share ' + esc(p.share) + '</span>' + (pays || '') + '</div><div class="tb-a">' + amounts + '</div></div>';
         }).join('') + '</div>';
       $('tab-list').hidden = tabView !== 'exp';
       $('tab-list').innerHTML = items.length ? items.slice().reverse().map(function (it) {
