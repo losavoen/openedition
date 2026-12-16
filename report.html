@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The full tab · Open Edition</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F1EA">
+<style>
+@font-face{font-family:'Monsieur La Doulaise';src:url('/assets/fonts/MonsieurLaDoulaise-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Aspekta';src:url('/assets/fonts/Aspekta-550.woff2') format('woff2');font-weight:550;font-display:swap}
+/* The full tab: every expense, each person's math and each pair's back-and-forth, for the group to read or save as a PDF. */
+:root{--paper:#F4F1EA;--ink:#1C1C1A;--mute:#6E6A66;--rule:rgba(28,28,26,.14);--green:#3E6E5A;--rose:#9E4C76;--rose-bg:#E6C6D6;--sage:#D8E2DC}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:'Aspekta',-apple-system,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+p,h1,h2,h3{margin:0;font-weight:400}
+a{color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:28px 20px 80px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:18px;border-bottom:1px solid var(--ink)}
+.wm{font-family:'Monsieur La Doulaise',cursive;font-size:40px;line-height:.9;text-decoration:none}
+.cap{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--mute)}
+h1{font-size:clamp(30px,6vw,44px);letter-spacing:-.03em;line-height:1.05;margin:28px 0 8px}
+.lede{color:var(--mute);font-size:15px;line-height:1.5;max-width:60ch}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.acts button,.acts a{font:inherit;font-size:14px;padding:11px 16px;border-radius:99px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);cursor:pointer;text-decoration:none}
+.acts .ghost{background:none;color:var(--ink)}
+.toc{display:flex;flex-wrap:wrap;gap:6px 14px;margin:14px 0 0;font-size:14px}
+.toc a{color:var(--mute);text-underline-offset:3px}
+section{margin-top:44px}
+h2{font-size:24px;letter-spacing:-.02em;margin-bottom:6px}
+h3{font-size:19px;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:14px;line-height:1.5;margin-bottom:14px;max-width:62ch}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:0 20px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:400;text-align:left;color:var(--mute);font-size:11px;letter-spacing:.08em;text-transform:uppercase;padding:8px 10px 8px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;padding-right:0}
+td.n+td,th.n+th{padding-left:14px}
+tr.sum td{border-bottom:0;border-top:1px solid var(--ink);font-weight:550}
+.g{color:var(--green)}.o{color:var(--rose)}
+.small{font-size:12.5px;color:var(--mute)}
+.card{background:#fff;border:1px solid var(--rule);border-radius:18px;padding:20px;margin-top:16px}
+.card .hd,.card h4,.eq{break-after:avoid;break-inside:avoid}
+.card .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.card .big{font-size:20px;letter-spacing:-.01em}
+.card h4{font-weight:400;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:18px 0 4px}
+.eq{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--paper);font-size:15px;line-height:1.55}
+.eq b{font-weight:550}
+.pill{display:inline-block;font-size:12px;padding:3px 9px;border-radius:99px;background:var(--sage);margin-left:6px;vertical-align:2px}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+.msg{margin-top:40px;color:var(--mute)}
+.for{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0}
+.for span{width:100%;margin-bottom:2px}
+.for button{font:inherit;font-size:14px;padding:8px 14px;border-radius:99px;border:1px solid var(--rule);background:#fff;color:var(--ink);cursor:pointer}
+.for button.on{background:var(--rose-bg);border-color:var(--rose-bg)}
+@media (max-width:640px){
+  .tw{margin:0;padding:0;overflow:visible}
+  table,tbody,tr,td{display:block;width:100%}
+  tr.colh{display:none}
+  tr{padding:10px 0;border-bottom:1px solid var(--rule)}
+  tr.sum{border-top:1px solid var(--ink);border-bottom:0}
+  td,td.n{display:flex;justify-content:space-between;gap:16px;border:0;padding:2px 0;text-align:right;white-space:normal}
+  td.n+td{padding-left:0}
+  td::before{content:attr(data-l);color:var(--mute);font-size:12.5px;text-align:left;flex:none;max-width:48%}
+  td:first-child{font-weight:550;text-align:left}
+  td:first-child::before{display:none}
+  td:empty{display:none}
+  tr.sum td{border:0}
+  .card{padding:16px}
+}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff}
+  .acts,.toc,.for{display:none}
+  .wrap{padding:0;max-width:none}
+  .card{border-color:#ddd}
+  section{margin-top:28px}
+  .tw{overflow:visible;margin:0;padding:0}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="wm" href="/">open edition</a><span class="cap">miami art week · december 4–7</span></div>
+  <div id="out"><p class="msg">Loading the tab…</p></div>
+</div>
+<script src="/assets/tab-math.js"></script>
+<script>
+(function () {
+  var M = window.OETabMath, G = M.GROUP, Q = new URLSearchParams(location.search);
+  var ls = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  var CAD = Q.has('cad') ? Q.get('cad') === '1' : ls('oe-cad') === '1';
+  var SIMPLE = Q.has('simple') ? Q.get('simple') !== '0' : ls('oe-simplify') !== '0';
+  var out = document.getElementById('out'), ALL = [];
+  var pick = function (v) { var c = v ? M.canon(v, G) : ''; return G.indexOf(c) > -1 ? c : ''; };
+  var FOR = pick(Q.get('for'));
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var money = function (n, c) { var v = Math.round(n * 100) / 100; return (v < 0 ? '−' : '') + (c === 'CAD' ? 'CA$' : '$') + Math.abs(v).toFixed(2); };
+  var CURS = ['USD', 'CAD'];
+  var fmt = function (o) { var a = CURS.filter(function (c) { return o && Math.abs(o[c] || 0) > 0.004; }).map(function (c) { return money(o[c], c); }); return a.length ? a.join(' + ') : '$0.00'; };
+  var add = function (o, c, v) { o[c] = (o[c] || 0) + v; return o; };
+  var day = function (t) { if (!t) return ''; var d = new Date(t); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }); };
+  var cur = M.curOf;
+
+  fetch('/api/tab', { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status === 401 ? 'Sign in to see the tab.' : 'Couldn’t load the tab.'); return r.json(); })
+    .then(function (j) { ALL = j.items || []; render(ALL); })
+    .catch(function (e) { out.innerHTML = '<p class="msg">' + esc(e.message) + ' <a href="/login?next=/report">Sign in</a></p>'; });
+
+  function render(raw) {
+    raw = raw.slice().sort(function (a, b) { return String(a.createdAt || '').localeCompare(String(b.createdAt || '')); });
+    var hasUsd = raw.some(function (it) { return cur(it) === 'USD'; });
+    var into = CAD && hasUsd ? 'CAD' : null;
+    var items = M.convert(raw, into);
+    var R = M.compute(raw, { group: G, simplify: SIMPLE, into: into });
+    if (!R.count) { out.innerHTML = '<p class="msg">Nothing on the tab yet.</p>'; return; }
+
+    // Each expense, with exact-cent shares (the same split the tab uses).
+    var rows = items.map(function (it, i) {
+      var c = cur(it), sh = {}, back = M.isRepay(it);
+      M.shares(it, G).forEach(function (x) { sh[x.n] = x.c / 100; });
+      return { it: it, orig: raw[i], c: c, amt: Math.round((Number(it.amount) || 0) * 100) / 100, payer: M.canon(it.paidBy, G), to: M.splitOf(it, G), sh: sh, back: back };
+    }).filter(function (r) { return r.payer && r.to.length && r.amt > 0; });
+    var spend = rows.filter(function (r) { return !r.back; }), repay = rows.filter(function (r) { return r.back; });
+    var origAmt = function (r) { return r.orig && cur(r.orig) !== r.c ? ' <span class="small">(' + money(Number(r.orig.amount), cur(r.orig)) + ')</span>' : ''; };
+    var who = function (r) { return r.to.length === G.length ? 'Everyone (5)' : r.to.join(', ') + ' (' + r.to.length + ')'; };
+    var people = FOR ? [FOR] : R.people;
+    var mine = function (r) { return !FOR || r.payer === FOR || r.sh[FOR] != null || (r.back && r.to[0] === FOR); };
+    var plan = R.plan.filter(function (t) { return !FOR || t.from === FOR || t.to === FOR; });
+    var setting = into ? 'All amounts in CAD. USD expenses converted at US$1 = CA$' + M.RATE + '; the original USD price is in brackets.' : 'USD and CAD are settled separately, each in its own currency.';
+
+    var h = '';
+    h += FOR ? '<h1>' + esc(FOR) + '’s tab</h1><p class="lede">Every expense ' + esc(FOR) + ' paid for or was part of, their share of each one, and how that adds up with each person in the group. ' + esc(setting) + '</p>'
+             : '<h1>The full tab</h1><p class="lede">Every expense we added, what each person paid, their share of each thing, and how that adds up to what they owe or get back. ' + esc(setting) + '</p>';
+    h += '<div class="for"><span class="cap">Make a report for</span>' + [''].concat(G).map(function (n) { return '<button type="button" data-for="' + esc(n) + '"' + (n === FOR ? ' class="on"' : '') + '>' + (n ? esc(n) : 'Everyone') + '</button>'; }).join('') + '</div>';
+    h += '<div class="acts"><button type="button" id="pdf">Save as PDF</button><button type="button" class="ghost" id="csv">Download spreadsheet</button><a class="ghost" href="javascript:history.back()">Back to the tab</a></div>';
+    h += '<p class="small">Made ' + esc(new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ' · ' + R.count + ' expenses' + (repay.length ? ' · ' + repay.length + (repay.length === 1 ? ' payment' : ' payments') + ' already made' : '') + '</p>';
+    h += '<nav class="toc"><a href="#bottom">Bottom line</a><a href="#settle">How to settle</a><a href="#people">Person by person</a><a href="#pairs">Pair by pair</a><a href="#all">Every expense</a></nav>';
+
+    // 1. Bottom line
+    h += '<section id="bottom"><h2>The bottom line</h2><p class="sub">For each person: what they paid for, minus their share of everything they were part of. Positive means the group owes them; negative means they owe the group.</p>';
+    h += '<div class="tw"><table><tr><th>Person</th><th class="n">Paid</th><th class="n">Their share</th>' + (repay.length ? '<th class="n">Already sent / received</th>' : '') + '<th class="n">Result</th></tr>';
+    people.forEach(function (n) {
+      var net = R.net[n] || {}, pos = CURS.some(function (c) { return (net[c] || 0) > 0.004; }), neg = CURS.some(function (c) { return (net[c] || 0) < -0.004; });
+      var settled = {}; CURS.forEach(function (c) { var v = ((R.sent[n] || {})[c] || 0) - ((R.got[n] || {})[c] || 0); if (Math.abs(v) > 0.004) settled[c] = v; });
+      var res = CURS.filter(function (c) { return Math.abs(net[c] || 0) > 0.004; }).map(function (c) { var v = net[c]; return '<span class="' + (v > 0 ? 'g' : 'o') + '">' + (v > 0 ? 'Gets back ' : 'Owes ') + money(Math.abs(v), c) + '</span>'; }).join('<br>') || 'All square';
+      h += '<tr><td>' + esc(n) + '</td><td class="n">' + fmt(R.paid[n]) + '</td><td class="n">' + fmt(R.share[n]) + '</td>' + (repay.length ? '<td class="n">' + (Object.keys(settled).length ? fmt(settled) : '—') + '</td>' : '') + '<td class="n">' + res + '</td></tr>';
+    });
+    if (!FOR) h += '<tr class="sum"><td>Total</td><td class="n">' + fmt(R.total) + '</td><td class="n">' + fmt(R.total) + '</td>' + (repay.length ? '<td></td>' : '') + '<td class="n">Balances to zero</td></tr>';
+    h += '</table></div></section>';
+
+    // 2. Settle up
+    h += '<section id="settle"><h2>How to settle</h2><p class="sub">' + (SIMPLE ? 'Simplify debts is on: the fewest payments that square everyone up. Money can pass through someone, but nobody pays or receives more than their result above.' : 'Simplify debts is off: everyone pays back the people who actually paid for them, with two-way debts between a pair cancelled out.') + '</p>';
+    h += plan.length ? '<div class="tw"><table><tr><th>From</th><th>To</th><th class="n">Amount</th></tr>' + plan.map(function (t) { return '<tr><td>' + esc(t.from) + '</td><td>' + esc(t.to) + '</td><td class="n">' + money(t.amount, t.cur) + '</td></tr>'; }).join('') + '</table></div>' : '<p class="empty">Everyone is square.</p>';
+    h += '</section>';
+
+    // 3. Person by person
+    h += '<section id="people"><h2>Person by person</h2><p class="sub">Each card lists what that person paid for and their share of every expense they were part of, so you can see exactly where their number comes from.</p>';
+    people.forEach(function (n) {
+      var net = R.net[n] || {};
+      var paidRows = spend.filter(function (r) { return r.payer === n; });
+      var inRows = spend.filter(function (r) { return r.sh[n] != null; });
+      var sent = repay.filter(function (r) { return r.payer === n; }), got = repay.filter(function (r) { return r.to[0] === n; });
+      var headline = CURS.filter(function (c) { return Math.abs(net[c] || 0) > 0.004; }).map(function (c) { var v = net[c]; return '<span class="' + (v > 0 ? 'g' : 'o') + '">' + (v > 0 ? 'Gets back ' : 'Owes ') + money(Math.abs(v), c) + '</span>'; }).join(' + ') || 'All square';
+      h += '<div class="card" id="p-' + esc(n) + '"><div class="hd"><h3>' + esc(n) + '</h3><span class="big">' + headline + '</span></div>';
+      h += '<h4>What ' + esc(n) + ' paid for</h4>';
+      if (paidRows.length) {
+        var pt = {}, ot = {}, ft = {};
+        h += '<div class="tw"><table><tr><th>Expense</th><th>Date</th><th>Split between</th><th class="n">Paid</th><th class="n">Own share</th><th class="n">Covered for others</th></tr>';
+        paidRows.forEach(function (r) { var own = r.sh[n] || 0; add(pt, r.c, r.amt); add(ot, r.c, own); add(ft, r.c, r.amt - own); h += '<tr><td>' + esc(r.it.what) + '</td><td>' + day(r.it.createdAt) + '</td><td>' + esc(who(r)) + '</td><td class="n">' + money(r.amt, r.c) + origAmt(r) + '</td><td class="n">' + (own ? money(own, r.c) : '—') + '</td><td class="n">' + money(r.amt - own, r.c) + '</td></tr>'; });
+        h += '<tr class="sum"><td colspan="3">Total</td><td class="n">' + fmt(pt) + '</td><td class="n">' + fmt(ot) + '</td><td class="n">' + fmt(ft) + '</td></tr></table></div>';
+      } else h += '<p class="empty">Nothing yet.</p>';
+      h += '<h4>' + esc(n) + '’s share of each expense</h4>';
+      if (inRows.length) {
+        var st = {};
+        h += '<div class="tw"><table><tr><th>Expense</th><th>Date</th><th>Paid by</th><th>Split between</th><th class="n">Cost</th><th class="n">' + esc(n) + '’s share</th></tr>';
+        inRows.forEach(function (r) { add(st, r.c, r.sh[n]); h += '<tr><td>' + esc(r.it.what) + '</td><td>' + day(r.it.createdAt) + '</td><td>' + esc(r.payer) + '</td><td>' + esc(who(r)) + '</td><td class="n">' + money(r.amt, r.c) + origAmt(r) + '</td><td class="n">' + money(r.sh[n], r.c) + '</td></tr>'; });
+        h += '<tr class="sum"><td colspan="5">Total share</td><td class="n">' + fmt(st) + '</td></tr></table></div>';
+      } else h += '<p class="empty">Not part of any expense yet.</p>';
+      if (sent.length || got.length) {
+        h += '<h4>Payments already made</h4><div class="tw"><table>' + sent.map(function (r) { return '<tr><td>Sent to ' + esc(r.to[0]) + '</td><td>' + day(r.it.createdAt) + '</td><td class="n">' + money(r.amt, r.c) + '</td></tr>'; }).join('') + got.map(function (r) { return '<tr><td>Received from ' + esc(r.payer) + '</td><td>' + day(r.it.createdAt) + '</td><td class="n">' + money(r.amt, r.c) + '</td></tr>'; }).join('') + '</table></div>';
+      }
+      h += '<div class="eq">' + CURS.filter(function (c) { return ((R.paid[n] || {})[c]) || ((R.share[n] || {})[c]) || ((R.sent[n] || {})[c]) || ((R.got[n] || {})[c]); }).map(function (c) {
+        var p = (R.paid[n] || {})[c] || 0, s = (R.share[n] || {})[c] || 0, se = (R.sent[n] || {})[c] || 0, g = (R.got[n] || {})[c] || 0, v = (net[c] || 0);
+        return 'Paid <b>' + money(p, c) + '</b> − share <b>' + money(s, c) + '</b>' + (se ? ' + sent <b>' + money(se, c) + '</b>' : '') + (g ? ' − received <b>' + money(g, c) + '</b>' : '') + ' = ' + (v > 0.004 ? '<b class="g">gets back ' + money(v, c) + '</b>' : v < -0.004 ? '<b class="o">owes ' + money(-v, c) + '</b>' : '<b>all square</b>');
+      }).join('<br>') + '</div></div>';
+    });
+    h += '</section>';
+
+    // 4. Pair by pair
+    h += '<section id="pairs"><h2>Pair by pair</h2><p class="sub">For every two people: each time one paid for something the other was part of, the other’s share is what they owe. The two directions cancel out, leaving one amount between them. These match the payments when Simplify debts is off.</p>';
+    var pairs = 0;
+    for (var i = 0; i < R.people.length; i++) for (var k = i + 1; k < R.people.length; k++) {
+      var a = R.people[i], b = R.people[k], lines = [], bal = {};
+      if (FOR && a !== FOR && b !== FOR) continue;
+      if (FOR && b === FOR) { b = a; a = FOR; }
+      // bal[c] > 0 means b owes a
+      rows.forEach(function (r) {
+        if (r.back) {
+          if (r.payer === b && r.to[0] === a) { lines.push([r, b + ' sent ' + a + ' a payment', -r.amt]); add(bal, r.c, -r.amt); }
+          else if (r.payer === a && r.to[0] === b) { lines.push([r, a + ' sent ' + b + ' a payment', r.amt]); add(bal, r.c, r.amt); }
+          return;
+        }
+        if (r.payer === a && r.sh[b] != null) { lines.push([r, a + ' paid · ' + b + '’s share', r.sh[b]]); add(bal, r.c, r.sh[b]); }
+        else if (r.payer === b && r.sh[a] != null) { lines.push([r, b + ' paid · ' + a + '’s share', -r.sh[a]]); add(bal, r.c, -r.sh[a]); }
+      });
+      if (!lines.length) continue;
+      pairs++;
+      var res = CURS.filter(function (c) { return Math.abs(bal[c] || 0) > 0.004; }).map(function (c) { var v = bal[c]; return (v > 0 ? b + ' owes ' + a + ' ' : a + ' owes ' + b + ' ') + money(Math.abs(v), c); }).join(' · ') || 'Even';
+      var ta = {}, tb = {};
+      h += '<div class="card"><div class="hd"><h3>' + esc(a) + ' &amp; ' + esc(b) + '</h3><span class="big">' + esc(res) + '</span></div><div class="tw"><table><tr><th>Expense</th><th>Date</th><th>What happened</th><th class="n">' + esc(b) + ' owes ' + esc(a) + '</th><th class="n">' + esc(a) + ' owes ' + esc(b) + '</th></tr>';
+      lines.forEach(function (l) { var r = l[0], v = l[2]; if (v > 0) add(ta, r.c, v); else add(tb, r.c, -v); h += '<tr><td>' + esc(r.back ? 'Payment' : r.it.what) + '</td><td>' + day(r.it.createdAt) + '</td><td>' + esc(l[1]) + '</td><td class="n">' + (v > 0 ? money(v, r.c) : '') + '</td><td class="n">' + (v < 0 ? money(-v, r.c) : '') + '</td></tr>'; });
+      h += '<tr class="sum"><td colspan="3">Totals</td><td class="n">' + (Object.keys(ta).length ? fmt(ta) : '—') + '</td><td class="n">' + (Object.keys(tb).length ? fmt(tb) : '—') + '</td></tr></table></div>';
+      h += '<div class="eq">' + CURS.filter(function (c) { return (ta[c] || 0) || (tb[c] || 0); }).map(function (c) { var x = ta[c] || 0, y = tb[c] || 0; return '<b>' + money(x, c) + '</b> − <b>' + money(y, c) + '</b> = ' + (x - y > 0.004 ? esc(b) + ' owes ' + esc(a) + ' <b>' + money(x - y, c) + '</b>' : y - x > 0.004 ? esc(a) + ' owes ' + esc(b) + ' <b>' + money(y - x, c) + '</b>' : 'even'); }).join('<br>') + '</div></div>';
+    }
+    if (!pairs) h += '<p class="empty">Nothing between anyone yet.</p>';
+    h += '</section>';
+
+    // 5. Every expense
+    var shown = rows.filter(mine);
+    h += '<section id="all"><h2>Every expense</h2><p class="sub">' + (FOR ? 'Everything ' + esc(FOR) + ' paid for or was part of, in the order it was added, with each person’s share.' : 'Everything added to the tab, in the order it was added, with each person’s share.') + '</p><div class="tw"><table><tr><th>Date</th><th>Expense</th><th>Category</th><th>Paid by</th><th class="n">Amount</th>' + G.map(function (n) { return '<th class="n">' + esc(n) + '</th>'; }).join('') + '</tr>';
+    shown.forEach(function (r) {
+      h += '<tr><td>' + day(r.it.createdAt) + '</td><td>' + esc(r.back ? 'Payment to ' + r.to[0] : r.it.what) + '</td><td>' + esc(r.back ? '—' : (r.it.category || 'Other')) + '</td><td>' + esc(r.payer) + '</td><td class="n">' + money(r.amt, r.c) + origAmt(r) + '</td>' +
+        G.map(function (n) { return '<td class="n">' + (r.back ? '' : r.sh[n] != null ? money(r.sh[n], r.c) : '') + '</td>'; }).join('') + '</tr>';
+    });
+    h += FOR ? '</table></div></section>' : '<tr class="sum"><td colspan="4">Total spent</td><td class="n">' + fmt(R.total) + '</td>' + G.map(function (n) { return '<td class="n">' + fmt(R.share[n]) + '</td>'; }).join('') + '</tr></table></div></section>';
+
+    out.innerHTML = h;
+    // Label each cell with its column name, so tables can stack into rows on a phone.
+    Array.prototype.forEach.call(out.querySelectorAll('table'), function (t) {
+      var head = t.rows[0], labels = []; if (!head || !head.querySelector('th')) return; head.className = 'colh';
+      Array.prototype.forEach.call(head.cells, function (c) { labels.push(c.textContent); });
+      Array.prototype.forEach.call(t.rows, function (r, i) { if (!i) return; var col = 0; Array.prototype.forEach.call(r.cells, function (c) { var span = c.colSpan || 1; c.setAttribute('data-l', labels[col + span - 1] || ''); if (c.innerHTML) c.innerHTML = '<span>' + c.innerHTML + '</span>'; col += span; }); });
+    });
+    document.title = (FOR ? FOR + '’s tab' : 'The full tab') + ' · Open Edition';
+    document.getElementById('pdf').onclick = function () { window.print(); };
+    Array.prototype.forEach.call(document.querySelectorAll('.for button'), function (bt) { bt.onclick = function () {
+      FOR = pick(bt.getAttribute('data-for')); var u = new URL(location.href); if (FOR) u.searchParams.set('for', FOR); else u.searchParams.delete('for');
+      history.replaceState(null, '', u); render(ALL); window.scrollTo(0, 0);
+    }; });
+    document.getElementById('csv').onclick = function () {
+      var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var L = [['Date', 'Expense', 'Category', 'Paid by', 'Currency', 'Amount', 'Original amount', 'Split between'].concat(G.map(function (n) { return n + ' share'; }))];
+      shown.forEach(function (r) { L.push([r.it.createdAt ? r.it.createdAt.slice(0, 10) : '', r.back ? 'Payment to ' + r.to[0] : r.it.what, r.back ? 'Payment' : (r.it.category || 'Other'), r.payer, r.c, r.amt.toFixed(2), r.orig && cur(r.orig) !== r.c ? Number(r.orig.amount).toFixed(2) + ' ' + cur(r.orig) : '', r.to.join(' / ')].concat(G.map(function (n) { return !r.back && r.sh[n] != null ? r.sh[n].toFixed(2) : ''; }))); });
+      L.push([]); L.push(['Person', 'Currency', 'Paid', 'Share', 'Sent', 'Received', 'Result (+ gets back, − owes)']);
+      people.forEach(function (n) { R.curs.forEach(function (c) { L.push([n, c, ((R.paid[n] || {})[c] || 0).toFixed(2), ((R.share[n] || {})[c] || 0).toFixed(2), ((R.sent[n] || {})[c] || 0).toFixed(2), ((R.got[n] || {})[c] || 0).toFixed(2), ((R.net[n] || {})[c] || 0).toFixed(2)]); }); });
+      L.push([]); L.push(['From', 'To', 'Currency', 'Amount', SIMPLE ? 'Simplified' : 'Direct']);
+      plan.forEach(function (t) { L.push([t.from, t.to, t.cur, t.amount.toFixed(2)]); });
+      var blob = new Blob(['\ufeff' + L.map(function (r) { return r.map(q).join(','); }).join('\n')], { type: 'text/csv' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = FOR ? 'open-edition-tab-' + FOR.toLowerCase() + '.csv' : 'open-edition-full-tab.csv'; document.body.appendChild(a); a.click(); a.remove();
+    };
+  }
+})();
+</script>
+</body>
+</html>

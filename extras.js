@@ -287,7 +287,7 @@
       var plans = {}; plan.forEach(function (p, k) { p.k = k; (plans[p.from] = plans[p.from] || []).push(p); });
       tabPlan = plan;
       $('tab-balances').innerHTML = !items.length ? '<p class="mono cap">Nothing on the tab yet.</p>' :
-        '<div class="tb-sum"><span class="mono cap">Total spent</span><p class="tb-total">' + (totals.length ? totals.map(esc).join('<i> + </i>') : '$0') + '</p><span class="cap">' + spentN + (spentN === 1 ? ' expense' : ' expenses') + ' · split between ' + tabNames.length + '</span><button type="button" class="tb-dl" id="tab-dl">Download summary</button></div>' +
+        '<div class="tb-sum"><span class="mono cap">Total spent</span><p class="tb-total">' + (totals.length ? totals.map(esc).join('<i> + </i>') : '$0') + '</p><span class="cap">' + spentN + (spentN === 1 ? ' expense' : ' expenses') + ' · split between ' + tabNames.length + '</span><button type="button" class="tb-dl" id="tab-dl">Download summary</button><a class="tb-dl" href="/report?cad=' + (tabCad ? 1 : 0) + '&simple=' + (tabSimple ? 1 : 0) + '">Full report</a></div>' +
         '<div class="tb-seg" role="tablist"><button type="button" role="tab" data-v="people"' + (tabView === 'people' ? ' class="on" aria-selected="true"' : '') + '>Balances</button><button type="button" role="tab" data-v="exp"' + (tabView === 'exp' ? ' class="on" aria-selected="true"' : '') + '>Expenses</button><button type="button" role="tab" data-v="cat"' + (tabView === 'cat' ? ' class="on" aria-selected="true"' : '') + '>Breakdown</button></div>' +
         (tabView === 'cat' ? breakdown(items) : '') +
         '<div class="tb-people"' + (tabView === 'people' ? '' : ' hidden') + '>' +

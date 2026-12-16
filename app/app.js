@@ -475,7 +475,7 @@
       '<div class="stack"><p class="eyebrow">The tab</p><h1 class="h1">Split</h1></div>' +
       '<section class="sp-me"><p class="eyebrow">Total spent</p><p class="sp-big">' + totals.map(esc).join('<i class="sp-plus"> + </i>') + '</p>' +
         '<p class="sp-sub">' + spent + (spent === 1 ? ' expense' : ' expenses') + ' · split between ' + GROUP.length + (me ? ' · ' + esc(myLine) : '') + '</p>' +
-        '<div class="sp-btns"><button class="btn" id="sp-add">Add an expense</button>' + (spent ? '<button class="btn ghost light" id="sp-dl">Download summary</button>' : '') + '</div></section>' +
+        '<div class="sp-btns"><button class="btn" id="sp-add">Add an expense</button>' + (spent ? '<button class="btn ghost light" id="sp-dl">Download summary</button><a class="btn ghost light" href="/report?cad=' + (CAD ? 1 : 0) + '&simple=' + (SIMPLE ? 1 : 0) + (GROUP.indexOf(me) > -1 ? '&for=' + encodeURIComponent(me) : '') + '">' + (GROUP.indexOf(me) > -1 ? 'My report' : 'Full report') + '</a>' : '') + '</div></section>' +
       '<div class="sp-seg" role="tablist"><button role="tab" data-v="people"' + (SPV === 'people' ? ' class="on"' : '') + '>Balances</button><button role="tab" data-v="exp"' + (SPV === 'exp' ? ' class="on"' : '') + '>Expenses</button><button role="tab" data-v="cat"' + (SPV === 'cat' ? ' class="on"' : '') + '>Breakdown</button></div>' +
       (SPV === 'cat' ? breakdown(R) : SPV === 'people' ?
         '<label class="sp-sw"><span><b>Simplify debts</b><i>' + (SIMPLE ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="sp-simple"' + (SIMPLE ? ' checked' : '') + '><em></em></label>' +

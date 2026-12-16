@@ -125,5 +125,5 @@
     });
     return out;
   }
-  root.OETabMath = { RATE: RATE, getsFor: getsFor, sumLine: sumLine, convert: convert, GROUP: GROUP, canon: canon, compute: compute, splitOf: splitOf, curOf: curOf, isRepay: isRepay, cents: cents };
+  root.OETabMath = { shares: shares, RATE: RATE, getsFor: getsFor, sumLine: sumLine, convert: convert, GROUP: GROUP, canon: canon, compute: compute, splitOf: splitOf, curOf: curOf, isRepay: isRepay, cents: cents };
 })(typeof window !== 'undefined' ? window : globalThis);
