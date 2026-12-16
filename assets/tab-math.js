@@ -34,6 +34,13 @@
     return out;
   }
 
+  // Split an item into whole-cent shares that add up exactly to its amount (leftover cents go to the first names).
+  function shares(it, group) {
+    var to = splitOf(it, group), total = Math.round((Number(it.amount) || 0) * 100), n = to.length;
+    if (!n) return [];
+    var base = Math.floor(total / n), extra = total - base * n;
+    return to.map(function (name, i) { return { n: name, c: base + (i < extra ? 1 : 0) }; });
+  }
   function compute(items, opts) {
     opts = opts || {};
     items = convert(items || [], opts.into, opts.rate);
@@ -47,13 +54,16 @@
       if (!payer || !to.length || !(amt > 0)) return;
       add(payer); to.forEach(add);
       if (R.curs.indexOf(c) < 0) R.curs.push(c);
+      amt = Math.round(amt * 100);
       if (isRepay(it)) { bump(R.sent, payer, c, amt); bump(R.got, to[0], c, amt); return; }
       R.count++;
       R.total[c] = (R.total[c] || 0) + amt;
       bump(R.paid, payer, c, amt);
-      to.forEach(function (n) { bump(R.share, n, c, amt / to.length); });
+      shares(it, group).forEach(function (x) { bump(R.share, x.n, c, x.c); });
     });
     R.curs.sort(function (a, b) { return CURS.indexOf(a) - CURS.indexOf(b); });
+    var toD = function (o) { Object.keys(o).forEach(function (n) { if (typeof o[n] === 'number') o[n] = o[n] / 100; else Object.keys(o[n]).forEach(function (c) { o[n][c] = o[n][c] / 100; }); }); };
+    [R.total, R.paid, R.share, R.sent, R.got].forEach(toD);
     // net > 0: gets money back; net < 0: owes
     people.forEach(function (n) {
       R.net[n] = {};
@@ -90,17 +100,30 @@
       if (curOf(it) !== c) return;
       var amt = Number(it.amount) || 0, payer = canon(it.paidBy, group), to = splitOf(it, group);
       if (!payer || !to.length || !(amt > 0)) return;
-      if (isRepay(it)) { d[payer + '>' + to[0]] = (d[payer + '>' + to[0]] || 0) - amt; return; }
-      to.forEach(function (n) { if (n !== payer) d[n + '>' + payer] = (d[n + '>' + payer] || 0) + amt / to.length; });
+      if (isRepay(it)) { d[payer + '>' + to[0]] = (d[payer + '>' + to[0]] || 0) - Math.round(amt * 100); return; }
+      shares(it, group).forEach(function (x) { if (x.n !== payer) d[x.n + '>' + payer] = (d[x.n + '>' + payer] || 0) + x.c; });
     });
     Object.keys(d).forEach(function (k) {
       if (done[k]) return;
-      var ab = k.split('>'), back = ab[1] + '>' + ab[0], v = cents(d[k] - (d[back] || 0)); done[k] = done[back] = 1;
+      var ab = k.split('>'), back = ab[1] + '>' + ab[0], v = (d[k] - (d[back] || 0)) / 100; done[k] = done[back] = 1;
       if (v > 0.005) out.push({ from: ab[0], to: ab[1], amount: v });
       else if (v < -0.005) out.push({ from: ab[1], to: ab[0], amount: -v });
     });
     return out;
   }
 
-  root.OETabMath = { RATE: RATE, convert: convert, GROUP: GROUP, canon: canon, compute: compute, splitOf: splitOf, curOf: curOf, isRepay: isRepay, cents: cents };
+  // Who someone receives from in the plan, and the plain-words sum when they both pay and receive.
+  function getsFor(plan, name) { return plan.filter(function (t) { return t.to === name; }); }
+  function sumLine(plan, name, money) {
+    var out = [];
+    CURS.forEach(function (c) {
+      var p = 0, g = 0, np = 0, ng = 0;
+      plan.forEach(function (t) { if (t.cur !== c) return; if (t.from === name) { p += t.amount; np++; } if (t.to === name) { g += t.amount; ng++; } });
+      if (!np || !ng) return;
+      var n = cents(p - g);
+      out.push('Pays ' + money(cents(p), c) + ' − gets ' + money(cents(g), c) + ' = ' + (n > 0.005 ? 'owes ' + money(n, c) : n < -0.005 ? 'gets back ' + money(-n, c) : 'all square'));
+    });
+    return out;
+  }
+  root.OETabMath = { RATE: RATE, getsFor: getsFor, sumLine: sumLine, convert: convert, GROUP: GROUP, canon: canon, compute: compute, splitOf: splitOf, curOf: curOf, isRepay: isRepay, cents: cents };
 })(typeof window !== 'undefined' ? window : globalThis);

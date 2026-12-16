@@ -480,11 +480,14 @@
       (SPV === 'cat' ? breakdown(R) : SPV === 'people' ?
         '<label class="sp-sw"><span><b>Simplify debts</b><i>' + (SIMPLE ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="sp-simple"' + (SIMPLE ? ' checked' : '') + '><em></em></label>' +
         (hasUsd() ? '<label class="sp-sw"><span><b>Settle everything in CAD</b><i>' + (CAD ? 'USD converted at US$1 = CA$' + M.RATE + ', so it’s one payment.' : 'USD and CAD settle separately.') + '</i></span><input type="checkbox" id="sp-cad"' + (CAD ? ' checked' : '') + '><em></em></label>' : '') +
+        '<p class="sp-note">The amount on the right is each person’s total for the trip: what they paid minus their share. Simplify debts only changes who sends money to whom, not these totals.</p>' +
         '<div class="sp-list">' + rows.map(function (p) {
           var lab = p.up.length ? 'Gets back' : p.dn.length ? 'Owes' : 'All square';
           return '<div class="sp-p ' + (p.up.length ? 'up' : p.dn.length ? 'dn' : 'sq') + '"><span class="sp-av" style="background:' + COL[p.k % COL.length] + '">' + esc(p.n.charAt(0)) + '</span>' +
-            '<div class="sp-pn"><b>' + esc(p.n) + (p.n === me ? ' <i>(you)</i>' : '') + '</b><span class="sp-ps">Paid ' + fmtO(R.paid[p.n]) + ' · Their share ' + fmtO(R.share[p.n]) + '</span>' + (pays[p.n] || []).map(function (t) { return '<span>Pays ' + esc(t.to) + ' ' + money(t.amount, t.cur) + ' <button class="sp-paid" data-k="' + t.k + '">Mark paid</button></span>'; }).join('') + '</div>' +
-            '<div class="sp-pa">' + (p.up.length ? '<span>Gets back</span>' + p.up.map(function (a) { return '<b class="g">' + a + '</b>'; }).join('') : '') + (p.dn.length ? '<span>Owes</span>' + p.dn.map(function (a) { return '<b class="o">' + a + '</b>'; }).join('') : '') + (!p.up.length && !p.dn.length ? '<span>' + lab + '</span>' : '') + '</div></div>';
+            '<div class="sp-pn"><b>' + esc(p.n) + (p.n === me ? ' <i>(you)</i>' : '') + '</b><span class="sp-ps">Paid ' + fmtO(R.paid[p.n]) + ' · Their share ' + fmtO(R.share[p.n]) + '</span>' + (pays[p.n] || []).map(function (t) { return '<span>Pays ' + esc(t.to) + ' ' + money(t.amount, t.cur) + ' <button class="sp-paid" data-k="' + t.k + '">Mark paid</button></span>'; }).join('') +
+            M.getsFor(plan, p.n).map(function (t) { return '<span class="sp-get">Gets ' + money(t.amount, t.cur) + ' from ' + esc(t.from) + '</span>'; }).join('') +
+            M.sumLine(plan, p.n, money).map(function (l) { return '<span class="sp-net">' + esc(l) + '</span>'; }).join('') + '</div>' +
+            '<div class="sp-pa">' + (p.up.length ? '<span>Gets back in total</span>' + p.up.map(function (a) { return '<b class="g">' + a + '</b>'; }).join('') : '') + (p.dn.length ? '<span>Owes in total</span>' + p.dn.map(function (a) { return '<b class="o">' + a + '</b>'; }).join('') : '') + (!p.up.length && !p.dn.length ? '<span>' + lab + '</span>' : '') + '</div></div>';
         }).join('') + '</div><p class="small">Pay however you like, then tap Mark paid.</p>'
       : (TAB.length ? '<div class="sp-list">' + TAB.slice().reverse().map(function (it) {
           var to = M.splitOf(it, GROUP), back = M.isRepay(it), payer = M.canon(it.paidBy, GROUP);

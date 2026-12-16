@@ -292,10 +292,12 @@
         (tabView === 'cat' ? breakdown(items) : '') +
         '<div class="tb-people"' + (tabView === 'people' ? '' : ' hidden') + '>' +
         '<label class="tb-sw"><span><b>Simplify debts</b><i>' + (tabSimple ? 'Fewest payments: money can pass through someone.' : 'Everyone pays back the person who paid for them.') + '</i></span><input type="checkbox" id="tab-simple"' + (tabSimple ? ' checked' : '') + '><em></em></label>' +
-        (hasUsd ? '<label class="tb-sw"><span><b>Settle everything in CAD</b><i>' + (tabCad ? 'USD converted at US$1 = CA$' + window.OETabMath.RATE + ', so it’s one payment.' : 'USD and CAD settle separately.') + '</i></span><input type="checkbox" id="tab-cad"' + (tabCad ? ' checked' : '') + '><em></em></label>' : '') + people.map(function (p) {
+        (hasUsd ? '<label class="tb-sw"><span><b>Settle everything in CAD</b><i>' + (tabCad ? 'USD converted at US$1 = CA$' + window.OETabMath.RATE + ', so it’s one payment.' : 'USD and CAD settle separately.') + '</i></span><input type="checkbox" id="tab-cad"' + (tabCad ? ' checked' : '') + '><em></em></label>' : '') + '<p class="tb-note">The amount on the right is each person’s total for the trip: what they paid minus their share. Simplify debts only changes who sends money to whom, not these totals.</p>' + people.map(function (p) {
           var g = p.up.map(function (a) { return '<b class="g">' + esc(a) + '</b>'; }).join(''), o = p.down.map(function (a) { return '<b class="o">' + esc(a) + '</b>'; }).join('');
-          var amounts = (g ? '<span class="mono cap">Gets back</span>' + g : '') + (o ? '<span class="mono cap">Owes</span>' + o : '') + (!g && !o ? '<span class="mono cap">All square</span>' : '');
-          var pays = (plans[p.n] || []).map(function (t) { return '<span class="tb-pay">Pays ' + esc(t.to) + ' ' + esc(money(t.amount, t.cur)) + ' <button type="button" data-paid="' + t.k + '">Mark paid</button></span>'; }).join('');
+          var amounts = (g ? '<span class="mono cap">Gets back in total</span>' + g : '') + (o ? '<span class="mono cap">Owes in total</span>' + o : '') + (!g && !o ? '<span class="mono cap">All square</span>' : '');
+          var pays = (plans[p.n] || []).map(function (t) { return '<span class="tb-pay">Pays ' + esc(t.to) + ' ' + esc(money(t.amount, t.cur)) + ' <button type="button" data-paid="' + t.k + '">Mark paid</button></span>'; }).join('') +
+            window.OETabMath.getsFor(plan, p.n).map(function (t) { return '<span class="tb-get">Gets ' + esc(money(t.amount, t.cur)) + ' from ' + esc(t.from) + '</span>'; }).join('') +
+            window.OETabMath.sumLine(plan, p.n, money).map(function (l) { return '<span class="tb-net">' + esc(l) + '</span>'; }).join('');
           return '<div class="tb-p' + (p.up.length ? ' up' : p.down.length ? ' down' : ' sq') + '"><span class="tb-av" style="background:' + COL[p.k % COL.length] + '">' + esc(p.n.charAt(0)) + '</span>' +
             '<div class="tb-n"><b>' + esc(p.n) + '</b><span class="tb-ps">Paid ' + esc(p.paid) + ' · Their share ' + esc(p.share) + '</span>' + (pays || '') + '</div><div class="tb-a">' + amounts + '</div></div>';
         }).join('') + '</div>';
